@@ -5,35 +5,43 @@ _Overwrite this file at the end of every session. Keep it short and actionable._
 ## Last Session
 
 - **Date:** 2026-11-19
-- **Branch:** `chore/playwright-mcp` (from `main` at 1e144a6), PR into `main` open and unmerged.
-- **Goal:** Configure the project Playwright MCP for visual QA.
+- **Branch:** `chore/playwright-mcp` (PR #3). `main` is at 1e144a6 (PRs #1 and #2 merged).
+- **Goal:** Make sure all work is on GitHub for continuing from another device.
 
-## Done
+## State
 
-- Confirmed PR #2 merged.
-- Chose `@playwright/mcp@0.0.86` (npm `latest`, published 2026-11-18). Read the README security and options sections.
-- Added `.mcp.json` (project scope): `npx -y @playwright/mcp@0.0.86 --isolated --allowed-origins http://localhost:5173`. No secrets, unrestricted-file-access, caps, or code-execution options.
-- Installed Playwright Chromium (`npx -y playwright@1.66.0-alpha-2026-11-18 install chromium`: Chrome for Testing 159.0.8154.6 plus headless shell). The command also pruned older cached Playwright browsers.
-- Updated `docs/SKILLS.md`, `CLAUDE.md` (Skills note, layout), status docs.
-
-## Not Done
-
-- **Screenshots (390x844 and 1280x800, light and dark) were NOT taken.** `claude mcp list` shows the `playwright` server as "Pending approval", so its tools are unavailable in this session. Placeholder appearance remains unverified.
+- **Open PR:** #3 `chore: add project-scoped Playwright MCP for visual QA` (`chore/playwright-mcp`), CI passed on e025aaa, unmerged. Merging is the user's call.
+- **Merged:** #1 foundation scaffold and CI; #2 typed versioned storage layer.
+- **Branches:** `main`, `chore/playwright-mcp`, `feat/foundation` (merged), `feat/storage` (merged); all in sync with origin. No stashes, no uncommitted work.
+- **Done so far (M1):** Vite + React + strict TS + Tailwind scaffold, ESLint/Prettier/Vitest/RTL, README, CI, storage plumbing (no domain models), Playwright MCP config.
+- **Not done:** the Playwright MCP has never run (pending approval), so the placeholder screen has not been viewed (390x844 and 1280x800, light and dark). App shell, Playwright Test, Vercel, branch protection.
 
 ## Next Step
 
-1. User runs `claude` in this repo and approves the project `playwright` MCP server (restart the session if needed).
-2. In that session: start `npm run dev -- --port 5173 --strictPort` (the allowed origin is exactly `http://localhost:5173`), take the four screenshots, inspect for overflow, contrast, and safe-area clipping, and record findings. Then tick the visual-verification note.
-3. After that, M1 app shell (use `frontend-design`), then Playwright Test and Vercel.
+1. Approve the project `playwright` MCP server, start the dev server on port 5173, and take the four screenshots; record findings.
+2. Merge PR #3 (user).
+3. M1 app shell: responsive navigation, light/dark theme. Use `frontend-design`; verify visually.
+
+## Setting up a new device
+
+1. Install Node 22.13 or newer.
+2. `gh auth login`
+3. `git clone https://github.com/aababel/snag` and `cd snag`
+4. `npm ci`
+5. Run `claude` in the repo and approve the project `playwright` MCP server (and sign in to Claude Code).
+6. `npx -y playwright@1.66.0-alpha-2026-11-18 install chromium` (the version `@playwright/mcp@0.0.86` depends on; update if the pin in `.mcp.json` changes).
+7. `npm run dev -- --port 5173 --strictPort` (the MCP only allows `http://localhost:5173`).
+
+Does **not** travel through GitHub: uncommitted local changes, `node_modules`, Playwright browsers, MCP approvals, Claude Code login, and `.env` files (none exist yet). Start each session with `git fetch` and `git status`; use a separate branch or worktree per session.
 
 ## Open Questions
 
-- Keep 0.0.86 (published the day it was pinned) or pin 0.0.85 (2026-11-09)?
-- Add `--headless`?
-- Default Christmas 2026 budget; tax/shipping model; recommendation thresholds; Node upgrade; branch protection requiring CI.
+- Keep `@playwright/mcp@0.0.86` (published 2026-11-18) or pin 0.0.85? Add `--headless`?
+- Default Christmas 2026 budget; tax/shipping model; recommendation thresholds.
+- Node upgrade (>=22.22.2) and TypeScript 7 / jsdom 31; branch protection requiring CI.
 
 ## Gotchas
 
-- Allowed origin is `http://localhost:5173` only; Vite's default port. A different dev port will be blocked.
-- `--allowed-origins` is not a security boundary and ignores redirects; Playwright MCP is not a security boundary.
-- Screenshots must not be saved into the repo.
+- Playwright MCP is not a security boundary; screenshots must not be saved into the repo.
+- Storage has no domain models yet; changing the data model needs approval.
+- `src/features/.gitkeep` remains until the first feature lands.
