@@ -1,0 +1,214 @@
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react'
+import { useStore } from '../app/StorageContext'
+import { createSeedData, parseSnagData, type SnagData } from '../domain'
+import { err, ok, type Result } from '../shared/storage/result'
+import type { StorageError } from '../shared/storage'
+import { Button } from '../shared/ui/Button'
+import type { Deps, Mutation } from './mutations'
+
+export const DATA_KEY = 'data'
+
+type LoadState =
+  | { status: 'loading' }
+  | { status: 'error'; message: string; canReset: boolean }
+  | { status: 'ready'; data: SnagData }
+
+interface DataContextValue {
+  data: SnagData
+  /** Applies a mutation, saves the result, and updates the screen if it saved. */
+  commit: <T>(mutation: Mutation<T>) => Promise<Result<T, string>>
+  /** Set when the last save failed; the screen still shows the saved data. */
+  saveError: string | null
+  /** Writes the same, already validated data, used after a failed save to retry. */
+  dismissSaveError: () => void
+}
+
+const DataContext = createContext<DataContextValue | null>(null)
+
+const realDeps: Deps = { clock: { nowIso: () => new Date().toISOString() } }
+
+function describeStorageError(error: StorageError): string {
+  switch (error.kind) {
+    case 'quota-exceeded':
+      return 'Your browser storage is full, so this change was not saved. Free up space, or export your data and clear old site data.'
+    case 'unavailable':
+      return "This browser isn't letting Snag save anything (private browsing can cause this). Your change was not saved."
+    case 'unsupported-version':
+      return 'Your saved data was made by a newer version of Snag. Update the app before changing it.'
+    case 'corrupt-json':
+    case 'invalid-envelope':
+      return 'Your saved data is damaged and could not be read.'
+    case 'validation-failed':
+      return `Your saved data did not pass checks: ${error.message}`
+    case 'migration-failed':
+      return `Your saved data could not be upgraded: ${error.message}`
+    case 'serialization-failed':
+      return `Your data could not be saved: ${error.message}`
+  }
+}
+
+export function DataProvider({ children }: { children: ReactNode }) {
+  const store = useStore()
+  const [state, setState] = useState<LoadState>({ status: 'loading' })
+  const [saveError, setSaveError] = useState<string | null>(null)
+  const dataRef = useRef<SnagData | null>(null)
+  const queue = useRef<Promise<unknown>>(Promise.resolve())
+  const [attempt, setAttempt] = useState(0)
+
+  useEffect(() => {
+    let cancelled = false
+    void (async () => {
+      const read = await store.read(DATA_KEY, parseSnagData)
+      if (cancelled) return
+      if (!read.ok) {
+        setState({
+          status: 'error',
+          message: describeStorageError(read.error),
+          // Never offer to overwrite data we could not read because the browser
+          // refused access: the data may be fine.
+          canReset: read.error.kind !== 'unavailable',
+        })
+        return
+      }
+      if (read.value !== null) {
+        dataRef.current = read.value
+        setState({ status: 'ready', data: read.value })
+        return
+      }
+      // First run: start with the Christmas 2026 planning data.
+      const seeded = createSeedData(realDeps.clock)
+      const written = await store.write(DATA_KEY, seeded)
+      if (cancelled) return
+      if (!written.ok) setSaveError(describeStorageError(written.error))
+      dataRef.current = seeded
+      setState({ status: 'ready', data: seeded })
+    })()
+    return () => {
+      cancelled = true
+    }
+  }, [store, attempt])
+
+  const commit = useCallback(
+    <T,>(mutation: Mutation<T>): Promise<Result<T, string>> => {
+      const run = async (): Promise<Result<T, string>> => {
+        const current = dataRef.current
+        if (!current) return err('Your data is still loading.')
+        const applied = mutation(current, realDeps)
+        if (!applied.ok) return err(applied.error)
+        const written = await store.write(DATA_KEY, applied.value.data)
+        if (!written.ok) {
+          const message = describeStorageError(written.error)
+          setSaveError(message)
+          return err(message)
+        }
+        setSaveError(null)
+        dataRef.current = applied.value.data
+        setState({ status: 'ready', data: applied.value.data })
+        return ok(applied.value.value)
+      }
+      // One write at a time, so two quick taps cannot overwrite each other.
+      const result = queue.current.then(run)
+      queue.current = result.catch(() => undefined)
+      return result
+    },
+    [store],
+  )
+
+  const resetToSeed = useCallback(async () => {
+    const seeded = createSeedData(realDeps.clock)
+    const written = await store.write(DATA_KEY, seeded)
+    if (!written.ok) {
+      setState({
+        status: 'error',
+        message: describeStorageError(written.error),
+        canReset: false,
+      })
+      return
+    }
+    dataRef.current = seeded
+    setState({ status: 'ready', data: seeded })
+  }, [store])
+
+  const value = useMemo<DataContextValue | null>(
+    () =>
+      state.status === 'ready'
+        ? {
+            data: state.data,
+            commit,
+            saveError,
+            dismissSaveError: () => setSaveError(null),
+          }
+        : null,
+    [state, commit, saveError],
+  )
+
+  if (state.status === 'loading') {
+    return (
+      <p role="status" className="px-safe-gutter pt-safe text-muted">
+        Loading your lists…
+      </p>
+    )
+  }
+  if (state.status === 'error') {
+    return (
+      <main className="px-safe-gutter pt-safe mx-auto max-w-prose">
+        <h1 className="font-serif text-2xl text-ink">
+          We couldn&apos;t open your data
+        </h1>
+        <p role="alert" className="mt-3 text-muted">
+          {state.message}
+        </p>
+        <p className="mt-3 text-muted">
+          Nothing has been changed. Try again, and if it keeps happening, your
+          saved data is still in this browser until you replace it.
+        </p>
+        <div className="mt-6 flex flex-wrap gap-3">
+          <Button onClick={() => setAttempt((n) => n + 1)}>Try again</Button>
+          {state.canReset ? (
+            <ResetButton onConfirm={() => void resetToSeed()} />
+          ) : null}
+        </div>
+      </main>
+    )
+  }
+  return <DataContext value={value}>{children}</DataContext>
+}
+
+function ResetButton({ onConfirm }: { onConfirm: () => void }) {
+  const [confirming, setConfirming] = useState(false)
+  if (!confirming) {
+    return (
+      <Button variant="secondary" onClick={() => setConfirming(true)}>
+        Start over with sample data
+      </Button>
+    )
+  }
+  return (
+    <span className="flex flex-wrap items-center gap-3">
+      <span className="text-sm text-muted">
+        This replaces the unreadable data for good.
+      </span>
+      <Button variant="danger" onClick={onConfirm}>
+        Replace it
+      </Button>
+      <Button variant="secondary" onClick={() => setConfirming(false)}>
+        Cancel
+      </Button>
+    </span>
+  )
+}
+
+export function useData(): DataContextValue {
+  const value = useContext(DataContext)
+  if (!value) throw new Error('useData must be used inside DataProvider')
+  return value
+}

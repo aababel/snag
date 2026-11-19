@@ -107,6 +107,7 @@
   --spacing-touch: 2.75rem;
   --container-page: 68rem;
   --container-prose: 40rem;
+  --container-chart: 28rem;
 
   --ease-settle: cubic-bezier(0.2, 0.8, 0.2, 1);
   --animate-settle: settle 240ms var(--ease-settle) both;

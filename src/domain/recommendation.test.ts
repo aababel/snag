@@ -115,6 +115,6 @@ describe('recommend', () => {
   it('includes the observation date in the reason', () => {
     expect(
       recommend(ugg, [seen(14500, '2026-11-17')], settings)?.reason,
-    ).toContain('2026-11-17')
+    ).toContain('Nov 17, 2026')
   })
 })

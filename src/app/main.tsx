@@ -2,6 +2,7 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter } from 'react-router'
 import './index.css'
+import { DataProvider } from '../data/DataProvider'
 import { ThemeProvider } from '../features/settings/ThemeProvider'
 import { createLocalStorageAdapter } from '../shared/storage'
 import { App } from './App'
@@ -17,9 +18,11 @@ createRoot(root).render(
   <StrictMode>
     <StorageProvider store={store}>
       <ThemeProvider>
-        <BrowserRouter>
-          <App />
-        </BrowserRouter>
+        <DataProvider>
+          <BrowserRouter>
+            <App />
+          </BrowserRouter>
+        </DataProvider>
       </ThemeProvider>
     </StorageProvider>
   </StrictMode>,

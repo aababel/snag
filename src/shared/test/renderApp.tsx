@@ -3,6 +3,7 @@ import { MemoryRouter } from 'react-router'
 import { App } from '../../app/App'
 import { createAppStore } from '../../app/appStore'
 import { StorageProvider } from '../../app/StorageContext'
+import { DataProvider } from '../../data/DataProvider'
 import { ThemeProvider } from '../../features/settings/ThemeProvider'
 import { createMemoryAdapter } from '../storage'
 import type { StorageAdapter } from '../storage'
@@ -18,9 +19,11 @@ export function renderApp(
     ...render(
       <StorageProvider store={store}>
         <ThemeProvider>
-          <MemoryRouter initialEntries={[path]}>
-            <App />
-          </MemoryRouter>
+          <DataProvider>
+            <MemoryRouter initialEntries={[path]}>
+              <App />
+            </MemoryRouter>
+          </DataProvider>
         </ThemeProvider>
       </StorageProvider>,
     ),

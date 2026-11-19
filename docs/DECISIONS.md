@@ -71,3 +71,14 @@ Lightweight ADR log. Newest at the bottom. Format: date, decision, alternatives,
 
 - **Decision:** `playwright.config.ts` sets `channel: 'msedge'` outside CI so no browser download is needed; CI installs Playwright Chromium. Real mobile Safari (WebKit) is not tested.
 - **Reason:** Avoids installing browsers outside the repo during an unattended run.
+
+## 2026-11-19 — Single `data` document, mutations as pure functions (provisional, owner review)
+
+- **Decision:** All user data is one validated `SnagData` document under the storage key `data` (schema version 1), written atomically. Every change is a pure `Mutation` (`src/data/mutations.ts`) applied by `DataProvider.commit`, which validates the whole dataset (including referential integrity), persists, and only then updates the screen. Writes are serialized. On first run with no stored data the Christmas 2026 seed is written. Unreadable stored data is never overwritten automatically: the user sees what failed, can retry, and may replace it only after confirming.
+- **Alternatives:** one storage key per collection (risk of partial writes); a store library.
+- **Reason:** Small dataset, atomic consistency, and the same validation used for import. Repositories are thin because the storage layer already abstracts the backend.
+
+## 2026-11-19 — Product images are user-supplied links only (provisional)
+
+- **Decision:** A product may have an `imageUrl` the user typed; the browser loads it with `referrerPolicy="no-referrer"` and a monogram tile is shown if there is none or it fails. Snag never fetches or scrapes retailer images, and the seed has none.
+- **Reason:** Hard limit on scraping and retailer network access.

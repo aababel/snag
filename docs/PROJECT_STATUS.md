@@ -28,6 +28,7 @@ React, TypeScript (strict), Vite, Tailwind CSS, React Router, localStorage behin
 
 ## Recent Changes
 
+- 2026-11-19: M3 lists and products UI, data layer, seeded Christmas 2026 data (203 tests).
 - 2026-11-19: M2 core logic merged into `feat/mvp-build` (`src/domain/`): 161 tests, domain coverage 99.55% statements / 96.98% branches.
 - 2026-11-19: Playwright Test added with a smoke e2e; 3/3 local runs passed; CI e2e job added.
 - 2026-11-19 (`feat/mvp-build`): design doc and tokens (`docs/DESIGN.md`); app shell with routing, responsive nav, fonts, persisted light/dark theme. Viewed in Playwright MCP at 390x844 and 1280x800, light and dark.

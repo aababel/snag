@@ -1,0 +1,317 @@
+import { createSeedData, SEED_LIST_ID, SEED_PRODUCT_IDS } from '../domain'
+import type { SnagData } from '../domain'
+import { counterTokens, fixedClock } from '../shared/test/factories'
+import {
+  addList,
+  addObservation,
+  addProduct,
+  addTask,
+  deleteList,
+  deleteProduct,
+  deleteTask,
+  recordPurchase,
+  replaceAll,
+  setAvailability,
+  setBudget,
+  setConsiderMargin,
+  setProductStatus,
+  setTaskDone,
+  undoPurchase,
+  updateList,
+  updateProduct,
+  type Deps,
+  type Mutation,
+  type ProductInput,
+} from './mutations'
+
+// One counter for the whole file so ids never repeat across mutations.
+const token = counterTokens()
+function deps(): Deps {
+  return { clock: fixedClock, token }
+}
+
+function run<T>(data: SnagData, mutation: Mutation<T>) {
+  const result = mutation(data, deps())
+  if (!result.ok) throw new Error(`Expected success: ${result.error}`)
+  return result.value
+}
+
+function fails<T>(data: SnagData, mutation: Mutation<T>): string {
+  const result = mutation(data, deps())
+  if (result.ok) throw new Error('Expected failure')
+  return result.error
+}
+
+const seed = () => createSeedData(fixedClock)
+
+const input: ProductInput = {
+  name: 'Test jacket',
+  referenceCents: 20000,
+  targetCents: 15000,
+  considerCents: null,
+  availability: 'unknown',
+}
+
+describe('lists', () => {
+  it('adds, renames, and deletes a list with all of its data', () => {
+    const added = run(seed(), addList({ name: 'Birthdays', occasion: '' }))
+    expect(added.value.name).toBe('Birthdays')
+    expect(added.value.occasion).toBeUndefined()
+    expect(added.data.lists).toHaveLength(2)
+
+    const renamed = run(
+      added.data,
+      updateList(added.value.id, { name: 'Birthdays 2027' }),
+    )
+    expect(renamed.value.name).toBe('Birthdays 2027')
+
+    const emptied = run(seed(), deleteList(SEED_LIST_ID))
+    expect(emptied.data.lists).toHaveLength(0)
+    expect(emptied.data.products).toHaveLength(0)
+    expect(emptied.data.purchases).toHaveLength(0)
+  })
+
+  it('rejects blank names and unknown lists', () => {
+    expect(fails(seed(), addList({ name: '   ' }))).toMatch(/name/i)
+    expect(fails(seed(), updateList('list_nope', { name: 'x' }))).toMatch(
+      /no longer/,
+    )
+    expect(fails(seed(), deleteList('list_nope'))).toMatch(/no longer/)
+  })
+})
+
+describe('products', () => {
+  it('adds a wanted product to a list', () => {
+    const { data, value } = run(seed(), addProduct(SEED_LIST_ID, input))
+    expect(value.status).toBe('wanted')
+    expect(value.listId).toBe(SEED_LIST_ID)
+    expect(data.products).toHaveLength(8)
+  })
+
+  it('rejects a product for a missing list or with a bad consider price', () => {
+    expect(fails(seed(), addProduct('list_nope', input))).toMatch(/no longer/)
+    expect(
+      fails(seed(), addProduct(SEED_LIST_ID, { ...input, considerCents: 100 })),
+    ).toMatch(/consider/i)
+  })
+
+  it('updates fields but keeps id, status, and creation time', () => {
+    const { value } = run(
+      seed(),
+      updateProduct(SEED_PRODUCT_IDS.ugg, { ...input, name: 'UGG renamed' }),
+    )
+    expect(value).toMatchObject({
+      id: SEED_PRODUCT_IDS.ugg,
+      name: 'UGG renamed',
+      status: 'wanted',
+      createdAt: '2026-11-19T12:00:00.000Z',
+    })
+    expect(fails(seed(), updateProduct('product_nope', input))).toMatch(
+      /no longer/,
+    )
+  })
+
+  it('changes availability', () => {
+    const { value } = run(
+      seed(),
+      setAvailability(SEED_PRODUCT_IDS.ugg, 'out-of-stock'),
+    )
+    expect(value.availability).toBe('out-of-stock')
+  })
+
+  it('skips and restores a product', () => {
+    const skipped = run(
+      seed(),
+      setProductStatus(SEED_PRODUCT_IDS.hoodie, 'skipped'),
+    )
+    expect(skipped.value.status).toBe('skipped')
+    const back = run(
+      skipped.data,
+      setProductStatus(SEED_PRODUCT_IDS.hoodie, 'wanted'),
+    )
+    expect(back.value.status).toBe('wanted')
+    expect(
+      fails(seed(), setProductStatus(SEED_PRODUCT_IDS.backpack, 'skipped')),
+    ).toMatch(/undo the purchase/i)
+  })
+
+  it('deletes a product with its observations, purchase, and tasks', () => {
+    let data = seed()
+    data = run(
+      data,
+      addObservation({
+        productId: SEED_PRODUCT_IDS.ugg,
+        observedCents: 15000,
+        observedOn: '2026-11-18',
+      }),
+    ).data
+    data = run(
+      data,
+      addTask({
+        title: 'Check UGG',
+        kind: 'price-check',
+        dueOn: null,
+        productId: SEED_PRODUCT_IDS.ugg,
+        sourceNote: null,
+      }),
+    ).data
+    const afterUgg = run(data, deleteProduct(SEED_PRODUCT_IDS.ugg)).data
+    expect(afterUgg.observations).toHaveLength(0)
+    expect(afterUgg.tasks).toHaveLength(0)
+    const afterBackpack = run(
+      data,
+      deleteProduct(SEED_PRODUCT_IDS.backpack),
+    ).data
+    expect(afterBackpack.purchases).toHaveLength(0)
+    expect(fails(data, deleteProduct('product_nope'))).toMatch(/no longer/)
+  })
+})
+
+describe('observations', () => {
+  it('appends dated observations and keeps all of them', () => {
+    let data = seed()
+    for (const cents of [16000, 15500]) {
+      data = run(
+        data,
+        addObservation({
+          productId: SEED_PRODUCT_IDS.ugg,
+          observedCents: cents,
+          observedOn: '2026-11-18',
+        }),
+      ).data
+    }
+    expect(data.observations.map((o) => o.observedCents)).toEqual([
+      16000, 15500,
+    ])
+  })
+
+  it('rejects unknown products and bad prices', () => {
+    expect(
+      fails(
+        seed(),
+        addObservation({
+          productId: 'product_nope',
+          observedCents: 1,
+          observedOn: '2026-11-18',
+        }),
+      ),
+    ).toMatch(/no longer/)
+    expect(
+      fails(
+        seed(),
+        addObservation({
+          productId: SEED_PRODUCT_IDS.ugg,
+          observedCents: -1,
+          observedOn: '2026-11-18',
+        }),
+      ),
+    ).toBeTruthy()
+  })
+})
+
+describe('purchases', () => {
+  it('records and undoes a purchase', () => {
+    const bought = run(
+      seed(),
+      recordPurchase(SEED_PRODUCT_IDS.ugg, {
+        purchasedOn: '2026-11-18',
+        itemCents: 14500,
+        taxCents: 1160,
+      }),
+    )
+    expect(bought.data.purchases).toHaveLength(2)
+    expect(
+      bought.data.products.find((p) => p.id === SEED_PRODUCT_IDS.ugg)?.status,
+    ).toBe('purchased')
+    const undone = run(bought.data, undoPurchase(SEED_PRODUCT_IDS.ugg))
+    expect(undone.data.purchases).toHaveLength(1)
+    expect(
+      undone.data.products.find((p) => p.id === SEED_PRODUCT_IDS.ugg)?.status,
+    ).toBe('wanted')
+  })
+
+  it('rejects double purchases and unknown products', () => {
+    expect(
+      fails(
+        seed(),
+        recordPurchase(SEED_PRODUCT_IDS.backpack, {
+          purchasedOn: null,
+          itemCents: 1,
+        }),
+      ),
+    ).toMatch(/already/)
+    expect(
+      fails(
+        seed(),
+        recordPurchase('product_nope', { purchasedOn: null, itemCents: 1 }),
+      ),
+    ).toMatch(/no longer/)
+    expect(fails(seed(), undoPurchase(SEED_PRODUCT_IDS.ugg))).toMatch(
+      /no purchase/,
+    )
+    expect(fails(seed(), undoPurchase('product_nope'))).toMatch(/no longer/)
+  })
+})
+
+describe('settings', () => {
+  it('sets and clears the budget', () => {
+    const set = run(seed(), setBudget(100000))
+    expect(set.data.settings.budgetCents).toBe(100000)
+    expect(run(set.data, setBudget(null)).data.settings.budgetCents).toBeNull()
+  })
+
+  it('sets the consider margin within bounds', () => {
+    expect(
+      run(seed(), setConsiderMargin(20)).data.settings.considerMarginPercent,
+    ).toBe(20)
+    expect(fails(seed(), setConsiderMargin(150))).toBeTruthy()
+  })
+})
+
+describe('tasks', () => {
+  it('adds, completes, reopens, and deletes a task', () => {
+    const added = run(
+      seed(),
+      addTask({
+        title: 'Check Nordstrom',
+        kind: 'price-check',
+        dueOn: '2026-11-27',
+        productId: SEED_PRODUCT_IDS.ugg,
+        sourceNote: null,
+      }),
+    )
+    const done = run(added.data, setTaskDone(added.value.id, true))
+    expect(done.value.done).toBe(true)
+    expect(done.value.completedAt).not.toBeNull()
+    const reopened = run(done.data, setTaskDone(added.value.id, false))
+    expect(reopened.value.completedAt).toBeNull()
+    expect(
+      run(reopened.data, deleteTask(added.value.id)).data.tasks,
+    ).toHaveLength(0)
+    expect(fails(seed(), setTaskDone('task_nope', true))).toMatch(/no longer/)
+    expect(fails(seed(), deleteTask('task_nope'))).toMatch(/no longer/)
+  })
+
+  it('requires a source for promotions', () => {
+    expect(
+      fails(
+        seed(),
+        addTask({
+          title: 'Sale',
+          kind: 'promotion',
+          dueOn: null,
+          productId: null,
+          sourceNote: null,
+        }),
+      ),
+    ).toMatch(/source/i)
+  })
+})
+
+describe('replaceAll', () => {
+  it('accepts valid data and rejects invalid data without partial changes', () => {
+    const incoming = JSON.parse(JSON.stringify(seed())) as unknown
+    expect(run(seed(), replaceAll(incoming)).data.products).toHaveLength(7)
+    expect(fails(seed(), replaceAll({ lists: 1 }))).toBeTruthy()
+  })
+})

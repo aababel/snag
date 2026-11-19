@@ -31,10 +31,10 @@ _Last updated: 2026-11-18. Milestone-based; check items only when verified compl
 
 ## M3 — Lists and Products
 
-- [ ] Shopping lists CRUD; products with image, retailer link, color, size, price
-- [ ] Product cards and list views; empty/loading/error states
-- [ ] Manual price entry with observation dates
-- [ ] Seed Christmas 2026 dataset (7 items; see PRODUCT_REQUIREMENTS)
+- [x] Shopping lists CRUD; products with image, retailer link, color, size, price (2026-11-19)
+- [x] Product cards and list views; empty/loading/error states (2026-11-19)
+- [x] Manual price entry with observation dates (2026-11-19)
+- [x] Seed Christmas 2026 dataset (7 items; see PRODUCT_REQUIREMENTS) (2026-11-19)
 
 ## M4 — Dashboard, Calendar, Purchases
 

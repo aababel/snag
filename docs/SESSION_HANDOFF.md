@@ -15,9 +15,11 @@ _Overwritten after every task of the unattended MVP build._
 
 - Task 4: M2 core logic in `src/domain/` (money, ids, dates, zod schema + integrity checks, pricing/observations, recommendation engine, budget summary, product state + purchases, Christmas 2026 seed). 161 tests; domain coverage 99.55% statements, 96.98% branches (threshold 80 enforced by `npm run test:coverage`). Provisional ADRs recorded.
 
+- Task 5: M3. `src/data/` (pure mutations, `DataProvider` with seed-on-first-run, serialized writes, error/loading states), lists CRUD, product add/edit/delete/skip, product cards with monogram fallback, manual price entry with dates, availability, accessible SVG price chart + dated table. Seed totals asserted in `budget.test.ts` (67995 / 57995 / 57100). 203 tests; domain coverage 99.57% stmts / 97.72% branches. Viewed at 390x844 (light list, dark product) and 1280x800 (light and dark list); fixed a chart label collision and long ISO dates in reasons.
+
 ## Next
 
-Task 5: M3 repositories over storage, lists/products CRUD UI, seeding, product cards, price entry, SVG chart.
+Task 6: dashboard, calendar/tasks, purchase recording UI.
 
 ## Unverified
 

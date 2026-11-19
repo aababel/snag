@@ -1,4 +1,4 @@
-import { addDays, toIsoDate } from './dates'
+import { addDays, formatDate, toIsoDate } from './dates'
 
 describe('dates', () => {
   it('formats local dates with zero padding', () => {
@@ -13,5 +13,11 @@ describe('dates', () => {
 
   it('rejects malformed dates', () => {
     expect(() => addDays('nope', 1)).toThrow(RangeError)
+  })
+
+  it('formats dates for display', () => {
+    expect(formatDate('2026-11-18')).toBe('Nov 18, 2026')
+    expect(formatDate('2026-01-05', false)).toBe('Jan 5')
+    expect(() => formatDate('2026-13-01')).toThrow(RangeError)
   })
 })

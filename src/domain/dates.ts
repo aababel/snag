@@ -14,3 +14,28 @@ export function addDays(isoDate: string, days: number): string {
   }
   return toIsoDate(new Date(y, m - 1, d + days))
 }
+
+const MONTHS = [
+  'Jan',
+  'Feb',
+  'Mar',
+  'Apr',
+  'May',
+  'Jun',
+  'Jul',
+  'Aug',
+  'Sep',
+  'Oct',
+  'Nov',
+  'Dec',
+] as const
+
+/** "Nov 18, 2026" (or "Nov 18" when `withYear` is false). No locale lookups. */
+export function formatDate(isoDate: string, withYear = true): string {
+  const [y, m, d] = isoDate.split('-').map(Number)
+  const month = m === undefined ? undefined : MONTHS[m - 1]
+  if (y === undefined || month === undefined || d === undefined) {
+    throw new RangeError(`Not an ISO date: ${isoDate}`)
+  }
+  return withYear ? `${month} ${d}, ${y}` : `${month} ${d}`
+}

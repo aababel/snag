@@ -1,3 +1,4 @@
+import { formatDate } from './dates'
 import { formatMoney, type Cents } from './money'
 import { considerCeilingCents, latestObservation } from './pricing'
 import type { PriceObservation, Product, Settings } from './schema'
@@ -56,7 +57,7 @@ export function recommend(
     }
   }
 
-  const seen = `${formatMoney(latest.observedCents)} on ${latest.observedOn}`
+  const seen = `${formatMoney(latest.observedCents)} on ${formatDate(latest.observedOn)}`
   if (target === null || ceiling === null) {
     return {
       ...base,
