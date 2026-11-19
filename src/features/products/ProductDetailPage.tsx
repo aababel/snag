@@ -19,6 +19,7 @@ import { ConfirmButton } from '../../shared/ui/ConfirmButton'
 import { EmptyState } from '../../shared/ui/EmptyState'
 import { SelectField } from '../../shared/ui/Field'
 import { Money } from '../../shared/ui/Money'
+import { PurchaseSection } from '../purchases/PurchaseSection'
 import { ObservationForm } from './ObservationForm'
 import { PriceChart } from './PriceChart'
 import { ProductImage } from './ProductImage'
@@ -149,6 +150,8 @@ export function ProductDetailPage() {
           <ObservationForm productId={product.id} />
         </section>
       ) : null}
+
+      <PurchaseSection product={product} />
 
       <section aria-labelledby="stock-heading" className="mb-10 max-w-prose">
         <h2 id="stock-heading" className="mb-3 font-serif text-xl text-ink">

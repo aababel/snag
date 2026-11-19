@@ -1,4 +1,5 @@
 import { PageHeader } from '../../shared/ui/PageHeader'
+import { BudgetSettings } from './BudgetSettings'
 import { useTheme } from './ThemeProvider'
 import { THEME_PREFERENCES, type ThemePreference } from './theme'
 
@@ -14,6 +15,7 @@ export function SettingsPage() {
   return (
     <>
       <PageHeader title="Settings" />
+      <BudgetSettings />
       <section aria-labelledby="appearance-heading" className="max-w-prose">
         <h2 id="appearance-heading" className="font-serif text-lg text-ink">
           Appearance

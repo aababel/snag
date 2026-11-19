@@ -38,9 +38,9 @@ _Last updated: 2026-11-18. Milestone-based; check items only when verified compl
 
 ## M4 — Dashboard, Calendar, Purchases
 
-- [ ] Dashboard: spending, budget, savings, upcoming tasks
-- [ ] Shopping calendar and daily task checklist
-- [ ] Purchase tracking UI
+- [x] Dashboard: spending, budget, savings, upcoming tasks (2026-11-19)
+- [x] Shopping calendar and daily task checklist (2026-11-19)
+- [x] Purchase tracking UI (2026-11-19)
 
 ## M5 — Data Portability and Polish
 

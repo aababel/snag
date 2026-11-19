@@ -82,3 +82,9 @@ Lightweight ADR log. Newest at the bottom. Format: date, decision, alternatives,
 
 - **Decision:** A product may have an `imageUrl` the user typed; the browser loads it with `referrerPolicy="no-referrer"` and a monogram tile is shown if there is none or it fails. Snag never fetches or scrapes retailer images, and the seed has none.
 - **Reason:** Hard limit on scraping and retailer network access.
+
+## 2026-11-19 — Calendar separates your checks from confirmed promotions (provisional, owner review)
+
+- **Decision:** Tasks are either your own (price check, time to buy, reminder; labelled "My check") or a retailer promotion, which can only be saved with a source note and is labelled "Confirmed promotion" with that source shown. The calendar legend states that Snag does not know retailer sale dates. No dates are pre-filled, and Black Friday or other dates are never guessed. Attention items on Home: Buy now, return windows closing within 14 days, items missing a target, items with no price. "Today" lists open tasks due today or overdue.
+- **Alternatives:** pre-seeded holiday sale dates; one undifferentiated task list.
+- **Reason:** Hard rule: never present guessed sale dates as official.

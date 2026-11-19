@@ -1,4 +1,5 @@
 import type { ProductInput } from '../../data/mutations'
+import type { PurchaseInput } from '../../domain'
 import { AVAILABILITY, type Availability, type Product } from '../../domain'
 import { formatMoneyInput, parseMoney, type Cents } from '../../domain/money'
 
@@ -169,6 +170,92 @@ export function parseObservationForm(
     value: {
       observedCents: price.value,
       observedOn: values.observedOn,
+      retailer: optionalText(values.retailer),
+      note: optionalText(values.note),
+    },
+  }
+}
+
+export interface PurchaseFormValues {
+  item: string
+  purchasedOn: string
+  discount: string
+  tax: string
+  shipping: string
+  returnDeadline: string
+  retailer: string
+  note: string
+}
+
+export type PurchaseFormResult =
+  | { ok: true; value: PurchaseInput }
+  | { ok: false; errors: FieldErrors<keyof PurchaseFormValues> }
+
+/**
+ * Tax, shipping, and discount are optional and left unset when blank: Snag
+ * never estimates them. `today` is `YYYY-MM-DD`.
+ */
+export function parsePurchaseForm(
+  values: PurchaseFormValues,
+  today: string,
+): PurchaseFormResult {
+  const errors: FieldErrors<keyof PurchaseFormValues> = {}
+
+  const item = parseMoney(values.item)
+  if (!item.ok) errors.item = item.error
+
+  const optionalMoney = (
+    field: 'discount' | 'tax' | 'shipping',
+  ): Cents | null => {
+    if (values[field].trim() === '') return null
+    const parsed = parseMoney(values[field])
+    if (!parsed.ok) {
+      errors[field] = parsed.error
+      return null
+    }
+    return parsed.value
+  }
+  const discountCents = optionalMoney('discount')
+  const taxCents = optionalMoney('tax')
+  const shippingCents = optionalMoney('shipping')
+  if (
+    item.ok &&
+    discountCents !== null &&
+    !errors.discount &&
+    discountCents > item.value
+  ) {
+    errors.discount = 'The discount cannot be more than the item price.'
+  }
+
+  const isDate = (v: string) => /^\d{4}-\d{2}-\d{2}$/.test(v)
+  if (!isDate(values.purchasedOn)) {
+    errors.purchasedOn = 'Pick the date you bought it.'
+  } else if (values.purchasedOn > today) {
+    errors.purchasedOn = 'You can only record a purchase you have already made.'
+  }
+  if (values.returnDeadline !== '') {
+    if (!isDate(values.returnDeadline)) {
+      errors.returnDeadline = 'Pick a valid return deadline, or leave it blank.'
+    } else if (
+      isDate(values.purchasedOn) &&
+      values.returnDeadline < values.purchasedOn
+    ) {
+      errors.returnDeadline =
+        'The return deadline cannot be before the purchase date.'
+    }
+  }
+
+  if (Object.keys(errors).length > 0 || !item.ok) return { ok: false, errors }
+  return {
+    ok: true,
+    value: {
+      purchasedOn: values.purchasedOn,
+      itemCents: item.value,
+      discountCents,
+      taxCents,
+      shippingCents,
+      returnDeadline:
+        values.returnDeadline === '' ? null : values.returnDeadline,
       retailer: optionalText(values.retailer),
       note: optionalText(values.note),
     },

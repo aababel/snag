@@ -4,6 +4,7 @@ import {
   formValuesFromProduct,
   parseObservationForm,
   parseProductForm,
+  parsePurchaseForm,
 } from './formParsing'
 
 describe('parseProductForm', () => {
@@ -124,5 +125,85 @@ describe('parseObservationForm', () => {
       expect(r.errors.price).toBeTruthy()
       expect(r.errors.observedOn).toBeTruthy()
     }
+  })
+})
+
+describe('parsePurchaseForm', () => {
+  const base = {
+    item: '145',
+    purchasedOn: '2026-11-18',
+    discount: '',
+    tax: '',
+    shipping: '',
+    returnDeadline: '',
+    retailer: '',
+    note: '',
+  }
+  const today = '2026-11-19'
+
+  it('leaves blank tax, shipping, and discount unset instead of guessing', () => {
+    const r = parsePurchaseForm(base, today)
+    expect(r).toEqual({
+      ok: true,
+      value: {
+        purchasedOn: '2026-11-18',
+        itemCents: 14500,
+        discountCents: null,
+        taxCents: null,
+        shippingCents: null,
+        returnDeadline: null,
+        retailer: undefined,
+        note: undefined,
+      },
+    })
+  })
+
+  it('keeps an explicit zero distinct from blank', () => {
+    const r = parsePurchaseForm({ ...base, shipping: '0' }, today)
+    expect(r.ok && r.value.shippingCents).toBe(0)
+  })
+
+  it('parses tax, shipping, discount, and a return deadline', () => {
+    const r = parsePurchaseForm(
+      {
+        ...base,
+        discount: '5',
+        tax: '11.60',
+        shipping: '8',
+        returnDeadline: '2026-12-18',
+      },
+      today,
+    )
+    expect(r.ok && r.value).toMatchObject({
+      discountCents: 500,
+      taxCents: 1160,
+      shippingCents: 800,
+      returnDeadline: '2026-12-18',
+    })
+  })
+
+  it('validates each field with a helpful message', () => {
+    const r = parsePurchaseForm(
+      {
+        ...base,
+        item: '',
+        tax: 'lots',
+        purchasedOn: '2026-11-20',
+        returnDeadline: '2026-11-01',
+      },
+      today,
+    )
+    expect(r.ok).toBe(false)
+    if (!r.ok) {
+      expect(r.errors.item).toBeTruthy()
+      expect(r.errors.tax).toBeTruthy()
+      expect(r.errors.purchasedOn).toMatch(/already made/)
+      expect(r.errors.returnDeadline).toMatch(/before the purchase date/)
+    }
+  })
+
+  it('rejects a discount bigger than the item price', () => {
+    const r = parsePurchaseForm({ ...base, discount: '200' }, today)
+    expect(!r.ok && r.errors.discount).toMatch(/more than the item price/)
   })
 })

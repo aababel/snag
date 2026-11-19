@@ -17,9 +17,11 @@ _Overwritten after every task of the unattended MVP build._
 
 - Task 5: M3. `src/data/` (pure mutations, `DataProvider` with seed-on-first-run, serialized writes, error/loading states), lists CRUD, product add/edit/delete/skip, product cards with monogram fallback, manual price entry with dates, availability, accessible SVG price chart + dated table. Seed totals asserted in `budget.test.ts` (67995 / 57995 / 57100). 203 tests; domain coverage 99.57% stmts / 97.72% branches. Viewed at 390x844 (light list, dark product) and 1280x800 (light and dark list); fixed a chart label collision and long ISO dates in reasons.
 
+- Task 6: M4. Dashboard (prose summary, budget meter, Today, Needs your attention), calendar month grid + task checklist (own checks vs confirmed promotions with source), purchase recording with discount/tax/shipping/return deadline and undo, Purchases page, budget + consider margin in Settings. 231 tests; domain coverage 99.22% stmts / 96.8% branches. Viewed: Home 390 light and 1280 dark, Calendar 390 light, Purchases 1280 dark (QA data injected into localStorage). A test found duplicate checkbox ids when a task rendered twice; fixed with `useId` and de-duplicated calendar lists.
+
 ## Next
 
-Task 6: dashboard, calendar/tasks, purchase recording UI.
+Task 7: export/import (zod), axe pass, critical-flow e2e.
 
 ## Unverified
 
