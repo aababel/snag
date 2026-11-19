@@ -13,7 +13,7 @@ _Last updated: 2026-11-18. Milestone-based; check items only when verified compl
 
 - [x] Scaffold Vite + React + strict TypeScript + Tailwind; verify current stable versions (2026-11-18)
 - [x] ESLint, Prettier, Vitest, React Testing Library configured (2026-11-18)
-- [ ] Playwright configured
+- [x] Playwright configured (2026-11-19; smoke e2e passed 3/3 locally on desktop and mobile projects using Edge)
 - [x] Typed storage abstraction (localStorage) with schema versioning (plumbing only, no domain models; 2026-11-18)
 - [x] App shell: responsive navigation, light/dark theme (2026-11-19; viewed at mobile and desktop, light and dark)
 - [x] `README.md` (install, run, test)

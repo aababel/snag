@@ -11,9 +11,11 @@ _Overwritten after every task of the unattended MVP build._
 - Task 1: `docs/DESIGN.md` (plan, tokens, measured contrast). frontend-design skill loaded.
 - Task 2: app shell. Tailwind tokens, self-hosted Newsreader + Instrument Sans, light/dark with system default and persisted override (`snag:theme`), react-router, bottom tab bar under 1024px, sidebar from 1024px, placeholder pages. Viewed at 390x844 and 1280x800, light and dark: no overflow, fonts loaded, theme persists across reload.
 
+- Task 3: Playwright Test (`playwright.config.ts`, `e2e/smoke.spec.ts`; desktop and mobile projects). Passed 3/3 locally using the installed Edge (`channel: msedge` when not in CI). CI `e2e` job installs Playwright Chromium.
+
 ## Next
 
-Task 3: Playwright Test config + smoke e2e (3 local runs before adding CI job).
+Task 4: M2 core logic with tests.
 
 ## Unverified
 
