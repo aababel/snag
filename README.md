@@ -2,34 +2,58 @@
 
 _Know when to snag it._
 
-Snag is a mobile-first shopping intelligence and gift-planning web app: shopping lists, manual price tracking, buy/wait recommendations, a shopping calendar, and purchase and budget tracking. It is in early development; only a placeholder screen exists so far. See [docs/PRODUCT_REQUIREMENTS.md](docs/PRODUCT_REQUIREMENTS.md) for scope and [docs/ROADMAP.md](docs/ROADMAP.md) for progress.
+Snag is a mobile-first shopping intelligence and gift-planning web app. You keep shopping lists, record the prices you see, and Snag tells you whether to buy now, consider it, or wait. It also has a shopping calendar with a task checklist, purchase tracking (including tax and shipping), a budget, and JSON backup and restore.
+
+Everything is stored in your browser (localStorage). There is no backend, no account, and Snag never fetches live retailer prices: every price is one you entered. The first run starts with the owner's Christmas 2026 planning list (historical planning prices, not live prices).
+
+Status: MVP build, not yet released. See [docs/PROJECT_STATUS.md](docs/PROJECT_STATUS.md) and [docs/ROADMAP.md](docs/ROADMAP.md). Scope is in [docs/PRODUCT_REQUIREMENTS.md](docs/PRODUCT_REQUIREMENTS.md).
+
+## What it does
+
+- **Lists and items:** lists per person or occasion; items with color, size, retailer, links, reference price, buy target, optional consider-up-to price, and availability.
+- **Price history:** dated, append-only observations with an accessible SVG chart and a table.
+- **Recommendations:** Buy now (at or below target), Consider (up to target + 15% by default, adjustable globally and per item), Wait, or Unknown (no price or no target). Out-of-stock items are never Buy now. Every verdict explains itself.
+- **Home:** where you stand against your budget, today's tasks, and what needs attention.
+- **Calendar and tasks:** your own price checks and reminders, kept separate from promotions a retailer has confirmed (which require a source). Snag never guesses sale dates.
+- **Purchases and budget:** record what you paid with discount, tax, shipping, and a return deadline. The budget is optional and only what you set.
+- **Backup:** export to JSON; import with validation and a confirmation step.
+- Light and dark themes (follows your device, with a manual override).
 
 ## Requirements
 
-Node.js 22.13 or newer (jsdom 29 and Vitest 5 need it) and npm.
+Node.js 22.13 or newer and npm.
 
-## Install
+## Install and run
 
 ```sh
 npm install
-```
-
-## Run
-
-```sh
-npm run dev      # start the dev server
-npm run build    # typecheck and build for production
+npm run dev -- --port 5173 --strictPort   # dev server at http://localhost:5173
+npm run build                             # typecheck and production build
 ```
 
 ## Test and check
 
 ```sh
 npm test               # unit and component tests (Vitest)
+npm run test:coverage  # unit tests with coverage (domain logic must stay above 80%)
+npm run test:e2e       # Playwright end-to-end and accessibility (axe) tests
 npm run typecheck      # TypeScript
 npm run lint           # ESLint
 npm run format:check   # Prettier (npm run format to fix)
 ```
 
-## Project docs
+End-to-end tests start the dev server themselves. Locally they use the installed Microsoft Edge (`channel: msedge`); in CI they use Playwright's Chromium (`npx playwright install --with-deps chromium`). Real mobile Safari is not tested.
 
-Project instructions are in [CLAUDE.md](CLAUDE.md); architecture and decisions are in `docs/`.
+## Where things are
+
+```
+src/domain/      money, ids, dates, schemas, pricing, recommendations, budget, purchases, seed
+src/data/        pure mutations and the data provider (load, seed, validate, save)
+src/features/    dashboard, lists, products, calendar, purchases, settings
+src/shared/      storage layer, UI primitives, test helpers
+src/app/         entry point, shell, routing, theme tokens (index.css)
+e2e/             Playwright specs
+docs/            status, roadmap, requirements, architecture, design, decisions
+```
+
+Design tokens are in [docs/DESIGN.md](docs/DESIGN.md); architecture is in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md); decisions (including provisional ones awaiting owner review) are in [docs/DECISIONS.md](docs/DECISIONS.md). Project instructions are in [CLAUDE.md](CLAUDE.md).

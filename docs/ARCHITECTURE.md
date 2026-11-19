@@ -1,41 +1,72 @@
 # Architecture — Snag
 
-_Last updated: 2026-11-18. Principles only; no code exists yet. Update as structure is built._
+_Last updated: 2026-11-19. Describes the code on `feat/mvp-build`._
 
 ## Stack
 
-React + TypeScript (strict) + Vite + Tailwind CSS; React Router when routing is needed. Tests: Vitest, React Testing Library, Playwright. Tooling: ESLint, Prettier, npm. CI: GitHub Actions. Hosting: Vercel. No backend or database in the MVP.
+React 19 + strict TypeScript + Vite + Tailwind CSS 4; React Router (`react-router`); zod for runtime validation; lucide-react icons; self-hosted variable fonts (Newsreader, Instrument Sans via `@fontsource-variable`). Tests: Vitest + React Testing Library (unit and component), Playwright with `@axe-core/playwright` (e2e and accessibility). Tooling: ESLint, Prettier, npm. CI: GitHub Actions (`check` job and `e2e` job). Hosting: Vercel is planned but not set up. No backend or database.
 
 ## Principles
 
-- **Feature-based organization** where practical. Domains: dashboard, shopping lists, products, pricing and recommendations, calendar and shopping tasks, purchases and budgets, settings and preferences.
-- **Logic separate from UI.** Business rules live in plain TypeScript modules; components render and dispatch.
-- **Centralized pricing and budgeting layer** — the only place totals, savings, thresholds, and recommendations are computed.
-- **Integer cents** for all money. Format only at the display edge.
-- **Strong types and stable unique IDs** for every persisted entity.
-- **Price history is append-only.** Distinguish reference price, observed price (with observation date), projected sale target, and actual purchase total (including tax and shipping).
-- **Persistence behind a typed data-access abstraction** (localStorage for MVP) so storage can be swapped for Supabase later without touching feature code. Include a schema version to support migrations.
-- **Runtime validation of imported JSON** at the boundary; reject or report invalid data explicitly, never partially corrupt state.
-- Recommendations (BUY NOW / CONSIDER / WAIT / UNKNOWN) are derived from configurable thresholds and observed data; UNKNOWN when there is insufficient data.
+- **Feature-based organization.** Pages and components live in `src/features/<feature>`; business rules live in plain TypeScript with no React.
+- **Centralized pricing and budgeting layer.** `src/domain` is the only place totals, savings, thresholds, and recommendations are computed.
+- **Integer cents** for all money. Text is parsed to cents and cents are formatted only at the display edge (`src/domain/money.ts`, `shared/ui/Money`).
+- **Four distinct price concepts:** reference price (`Product.referenceCents`), observed price (`PriceObservation`, dated, append-only), projected sale target (`Product.targetCents`), actual purchase total (`Purchase` amounts, see `purchaseTotalCents`).
+- **Validate untrusted data at every boundary.** Stored data and imports pass through the same zod schemas and integrity checks (`parseSnagData`).
+- **Errors are values.** Storage and domain operations return `Result` values; the UI shows what happened and what to do.
+- **Never invent business values.** Budget, tax, shipping, purchase dates, and sale dates are optional and stay unset until the user enters them.
 
-## Storage (`src/shared/storage/`)
-
-Plumbing only; no domain models yet.
-
-- `StorageAdapter`: Promise-based raw string get/set/remove returning `Result` values. Adapters: `createLocalStorageAdapter` (browser) and `createMemoryAdapter` (tests, with injectable failures). A Supabase adapter can implement the same interface later.
-- `createVersionedStore({ adapter, schemaVersion, migrations })`: keys are namespaced `snag:<key>`; values are stored as `{ schemaVersion, data }`.
-- Reads take a caller-supplied `Validator<T>` and run it after migrations; stored data is never trusted. Reads never write; a migrated value is persisted only when the caller calls `write`.
-- Migrations map "from version N" to a function yielding N + 1 and are applied stepwise. Newer versions, or older ones with no migration path, return `unsupported-version`.
-- Expected failures are returned as `Result` errors, never thrown: `unavailable`, `quota-exceeded`, `corrupt-json`, `invalid-envelope`, `validation-failed`, `unsupported-version`, `migration-failed`, `serialization-failed`.
-- Not yet handled: concurrent writes from multiple tabs (no `storage` event handling), and the data-model-level migration of real entities.
-
-## Planned Structure
+## Layout
 
 ```
 src/
-  app/        entry point, App shell, global CSS
-  features/   one folder per domain (empty until M2/M3)
-  shared/     cross-feature utilities; shared/test/setup.ts for tests
+  app/        main.tsx, App (routes), Shell (sidebar and tab bar), StorageContext, appStore, index.css (design tokens)
+  domain/     money, ids, dates, schema (zod + types + integrity), pricing, recommendation, budget, productState, seed
+  data/       mutations (pure), DataProvider (load, seed, commit, errors)
+  features/   dashboard, lists, products, calendar, purchases, settings
+  shared/     storage (adapter + versioned store), ui (Button, Field, Money, ...), test (factories, renderApp)
+e2e/          smoke, a11y (axe), critical-flow
 ```
 
-Tests are colocated with source (`*.test.tsx`). Routing and Playwright are not added yet.
+## Domain model (`src/domain/schema.ts`)
+
+Schemas are the source of truth; TypeScript types are inferred from them.
+
+- `ShoppingList { id, name, occasion?, createdAt }`
+- `Product { id, listId, name, color?, size?, retailer?, url?, imageUrl?, referenceCents|null, targetCents|null, considerCents|null, availability, status (wanted | purchased | skipped), notes?, createdAt, updatedAt }`
+- `PriceObservation { id, productId, observedCents, observedOn, retailer?, note?, recordedAt }` (append-only)
+- `Purchase { id, productId, purchasedOn|null, itemCents, discountCents|null, taxCents|null, shippingCents|null, returnDeadline|null, retailer?, note?, recordedAt }`
+- `Task { id, title, kind (price-check | purchase | promotion | custom), dueOn|null, productId|null, done, completedAt|null, sourceNote|null, createdAt }`; promotions require a source note.
+- `Settings { budgetCents|null, considerMarginPercent }`
+- `SnagData` bundles all of the above. `parseSnagData` also checks unique ids, resolvable references, and that a purchased product has exactly one purchase.
+- IDs are `<kind>_<token>` strings (`newId`); the seed uses fixed, readable ids.
+
+## Rules in code
+
+- **Recommendation** (`recommendation.ts`): BUY_NOW at or below target (and not out of stock); CONSIDER up to `considerCeilingCents` (override, else target plus margin %, never below target); WAIT above that or when out of stock; UNKNOWN with no observed price or no target; `null` for purchased or skipped. Always returns a reason that cites the latest observation (chosen by date, then recorded time, then insertion order).
+- **Budget** (`budget.ts`): `summarizeBudget` returns spent, budget remaining, reference/remaining/target totals as `Tally { cents, unpricedCount }`, and savings. Totals exclude tax and shipping unless entered on a purchase.
+- **State transitions** (`productState.ts`): wanted <-> skipped via `transitionProduct`; entering or leaving purchased only via `recordPurchase` / `undoPurchase`.
+
+## Data flow and persistence
+
+- `src/shared/storage`: `StorageAdapter` (Promise-based string get/set/remove; localStorage and in-memory adapters) and `createVersionedStore` (keys namespaced `snag:<key>`, `{ schemaVersion, data }` envelope, stepwise migrations, caller-supplied validator on every read, `Result` errors: `unavailable`, `quota-exceeded`, `corrupt-json`, `invalid-envelope`, `validation-failed`, `unsupported-version`, `migration-failed`, `serialization-failed`).
+- `app/appStore.ts`: schema version 1 for everything.
+- Keys: `data` (the whole `SnagData` document) and `theme` (device preference, mirrored by the inline script in `index.html` to avoid a flash).
+- `data/mutations.ts`: every change is a pure `Mutation` (data in, data and value out, or an error string). Each result is re-validated as a whole.
+- `data/DataProvider.tsx`: loads and validates on start; first run writes the Christmas 2026 seed; applies mutations one at a time, saves, and only then updates the screen; shows loading, error (retry, guarded reset), and save-failure states. Unreadable data is never overwritten automatically.
+- Not handled: edits from two browser tabs at once (no `storage` event handling), and cross-device sync (Supabase is the planned future adapter).
+
+## UI
+
+- Tokens (colors, type scale, radii, layout sizes) are defined once in `src/app/index.css`; colors are CSS variables switched by `<html data-theme>`, so components do not need `dark:` variants. See `docs/DESIGN.md`.
+- Routes: `/`, `/lists`, `/lists/:listId`, `/lists/:listId/products/new`, `/lists/:listId/products/:productId[/edit]`, `/calendar`, `/purchases`, `/settings`.
+- Bottom tab bar under 1024px, sidebar from 1024px, safe-area aware.
+- Status chips are always icon plus label. The price chart is plain SVG (`PriceChart`, geometry in `chartGeometry.ts`) with a dated table alongside.
+
+## Import and export
+
+`features/settings/backup.ts`: `{ app: "snag", schemaVersion, exportedAt, data }`; import checks size, JSON, envelope, version, then `parseSnagData`; the UI asks for confirmation before replacing data.
+
+## Testing
+
+Unit and component tests are colocated (`*.test.ts(x)`); `shared/test/renderApp` renders the whole app over an in-memory store. Domain coverage is enforced at 80% (`npm run test:coverage`). Playwright specs in `e2e/` run on desktop and mobile (Pixel 7) profiles.
