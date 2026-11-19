@@ -4,8 +4,10 @@
       "command": "npx",
       "args": [
         "-y",
-        "@playwright/mcp@0.0.86",
+        "@playwright/mcp@0.0.85",
         "--isolated",
+        "--browser",
+        "msedge",
         "--allowed-origins",
         "http://localhost:5173"
       ]
