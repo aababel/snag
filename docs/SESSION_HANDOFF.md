@@ -5,24 +5,23 @@ _Overwrite this file at the end of every session. Keep it short and actionable._
 ## Last Session
 
 - **Date:** 2026-11-18
-- **Branch:** `main` (1 commit, `0424239`; no remote)
-- **Goal:** Verify the `frontend-design` skill and make the initial commit.
+- **Branch:** `main`, tracking `origin/main` (https://github.com/aababel/snag, private)
+- **Goal:** Commit doc updates, create the private GitHub repo, push `main`.
 
 ## Done
 
-- Confirmed `frontend-design` appears in the project's available skills (not invoked).
-- Created the initial local commit `0424239` (`docs: add project instructions, docs scaffolding, and frontend-design skill`) by staging explicit paths only: `CLAUDE.md`, `docs/`, `.claude/skills/frontend-design/` (10 files). Not pushed; no remote.
-- Ticked "Initial commit" in `docs/ROADMAP.md`; updated `docs/PROJECT_STATUS.md`.
+- Committed `16f8864` (`docs: record initial commit and skill verification`).
+- `gh auth status`: logged in as `aababel`. Created private repo `aababel/snag` (visibility confirmed PRIVATE), added remote `origin`, pushed `main` once (no force).
+- Updated ROADMAP (remote item ticked), PROJECT_STATUS, and this file.
 
 ## In Progress / Uncommitted
 
-- Doc updates to `PROJECT_STATUS.md`, `ROADMAP.md`, `SESSION_HANDOFF.md` reflecting the commit, awaiting user approval to commit.
+- Doc updates to `ROADMAP.md`, `PROJECT_STATUS.md`, `SESSION_HANDOFF.md` recording the remote; awaiting approval to commit (and push).
 
 ## Next Step
 
-1. User approves committing these doc updates (`docs:` commit).
-2. Create private GitHub repo `snag` and add the remote (needs user approval).
-3. Branch `feat/foundation` and start M1 (Vite + React + strict TS + Tailwind; tooling; storage abstraction; app shell; CI).
+1. User approves committing these doc updates.
+2. Branch `feat/foundation` and start M1 (Vite + React + strict TS + Tailwind; ESLint/Prettier/Vitest/RTL/Playwright; storage abstraction; app shell; README, `.env.example`, `.gitignore`; CI).
 
 ## Open Questions
 
