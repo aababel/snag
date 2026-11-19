@@ -5,31 +5,33 @@ _Overwrite this file at the end of every session. Keep it short and actionable._
 ## Last Session
 
 - **Date:** 2026-11-18
-- **Branch:** `main`, tracking `origin/main` (https://github.com/aababel/snag, private)
-- **Goal:** Commit doc updates, create the private GitHub repo, push `main`.
+- **Branch:** `feat/foundation` (from `main` at 16f8864)
+- **Goal:** Scaffold the app foundation: Vite, React, strict TypeScript, Tailwind, lint/format/test tooling, README.
 
 ## Done
 
-- Committed `16f8864` (`docs: record initial commit and skill verification`).
-- `gh auth status`: logged in as `aababel`. Created private repo `aababel/snag` (visibility confirmed PRIVATE), added remote `origin`, pushed `main` once (no force).
-- Updated ROADMAP (remote item ticked), PROJECT_STATUS, and this file.
+- Scaffolded by hand (not `create-vite`) with exact-pinned versions; see `docs/DECISIONS.md` for the TypeScript 6.0.3 and jsdom 29.1.1 choices.
+- Placeholder screen (Snag + tagline, light/dark via system preference, safe-area padding, viewport-fit=cover).
+- ESLint, Prettier, Vitest + RTL (jsdom); scripts: dev, build, typecheck, lint, format, format:check, test. One passing test.
+- README, `.gitignore`, `.env.example`.
+- Verified: typecheck, lint, format:check, test (1 passed), build, dev server returned 200 and served the page. Not viewed in a browser.
 
 ## In Progress / Uncommitted
 
-- Doc updates to `ROADMAP.md`, `PROJECT_STATUS.md`, `SESSION_HANDOFF.md` recording the remote; awaiting approval to commit (and push).
+- Nothing after the final docs commit. Branch push status: see `git status -sb`.
 
 ## Next Step
 
-1. User approves committing these doc updates.
-2. Branch `feat/foundation` and start M1 (Vite + React + strict TS + Tailwind; ESLint/Prettier/Vitest/RTL/Playwright; storage abstraction; app shell; README, `.env.example`, `.gitignore`; CI).
+Next M1 task: typed storage abstraction (localStorage) with schema versioning, or the GitHub Actions CI workflow. Recommended: CI first (small, locks in the checks), then storage, app shell, Playwright, Vercel.
 
 ## Open Questions
 
 - Default Christmas 2026 budget; tax/shipping entry model; default recommendation thresholds.
-- When to create the GitHub repo and push.
+- Upgrade Node (>=22.22.2) and revisit TypeScript 7 / jsdom 31 later.
 
 ## Gotchas
 
-- `frontend-design` pushes bold, "distinctive" design; Snag's brief is minimal and polished, so apply it within `docs/PRODUCT_REQUIREMENTS.md` design standards.
-- Never invent a remote URL; no commits, pushes, or merges without explicit approval.
-- Money is integer cents; seed prices are historical planning prices.
+- Local Node is 22.16.0. CI should use Node 22.13+ (22 LTS) so it matches the engines range.
+- Prettier ignores `docs/`, `CLAUDE.md`, `.claude/`.
+- `src/features/.gitkeep` is a placeholder; remove when the first feature lands.
+- Not yet added: routing, storage, Playwright, CI, Vercel.

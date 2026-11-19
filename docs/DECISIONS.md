@@ -24,3 +24,15 @@ Lightweight ADR log. Newest at the bottom. Format: date, decision, alternatives,
 
 - **Decision:** `main` plus `feat/*`, `fix/*`, `docs/*`, `refactor/*` branches; Conventional Commits; no commits, pushes, or merges without explicit user approval; PRs preferred for substantial features; milestone-based development with tags at MVP.
 - **Reason:** Personal project where the owner reviews before integration.
+
+## 2026-11-18 — Foundation version choices
+
+- **Decision:** Exact-pinned versions: React 19.3.1, Vite 8.3.8, Tailwind 4.3.5 (`@tailwindcss/vite`), Vitest 5.1.1, ESLint 10.15.0, Prettier 3.10.1, **TypeScript 6.0.3**, **jsdom 29.1.1**. Node >=22.13.
+- **Alternatives:** TypeScript 7.0.2 (latest) and jsdom 31.0.1 (latest).
+- **Reason:** typescript-eslint 8.73 supports TypeScript `<6.1.0` only, so TS 7 would break linting. jsdom 30+ needs Node >=22.22.2 and the dev machine has 22.16.0. Revisit both when typescript-eslint adds TS 7 support and Node is upgraded.
+
+## 2026-11-18 — Prettier does not format docs or CLAUDE.md
+
+- **Decision:** `docs/` and `CLAUDE.md` are in `.prettierignore`; `.claude/` and the lockfile too.
+- **Alternatives:** reformat the docs to Prettier style.
+- **Reason:** Keeps hand-maintained docs (tables) and the vendored skill unchanged; `format:check` still covers all code, config, and README.

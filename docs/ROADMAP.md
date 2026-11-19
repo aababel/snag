@@ -11,12 +11,13 @@ _Last updated: 2026-11-18. Milestone-based; check items only when verified compl
 
 ## M1 — Foundation (next)
 
-- [ ] Scaffold Vite + React + strict TypeScript + Tailwind; verify current stable versions
-- [ ] ESLint, Prettier, Vitest, React Testing Library, Playwright configured
+- [x] Scaffold Vite + React + strict TypeScript + Tailwind; verify current stable versions (2026-11-18)
+- [x] ESLint, Prettier, Vitest, React Testing Library configured (2026-11-18)
+- [ ] Playwright configured
 - [ ] Typed storage abstraction (localStorage) with schema versioning
 - [ ] App shell: responsive navigation, light/dark theme
-- [ ] `README.md` (install, run, test)
-- [ ] `.env.example` and `.gitignore`
+- [x] `README.md` (install, run, test)
+- [x] `.env.example` and `.gitignore`
 - [ ] GitHub Actions CI: typecheck, lint, format check, unit tests, build (on PRs and pushes to `main`)
 - [ ] Vercel deployment connected
 

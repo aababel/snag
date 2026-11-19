@@ -4,22 +4,22 @@ _Last updated: 2026-11-18_
 
 ## Summary
 
-Documentation is initialized and committed (0424239) with the product definition, stack, architecture principles, workflow rules, and seed dataset. **No application code exists.** The repo has two commits on `main`, pushed to the private GitHub repo `aababel/snag`.
+Documentation is initialized and committed (0424239) with the product definition, stack, architecture principles, workflow rules, and seed dataset. **Only a placeholder app exists** (name and tagline screen on `feat/foundation`). The repo has two commits on `main`, pushed to the private GitHub repo `aababel/snag`.
 
 ## Current Phase
 
-Phase 0 — Setup and planning complete. Next: Phase 1 — Foundation.
+Phase 1 — Foundation in progress on branch `feat/foundation` (not merged to `main`).
 
 ## Component Status
 
 | Area | Status | Notes |
 |------|--------|-------|
-| Repo / git | 2 commits on `main` (latest 16f8864), pushed | Remote `origin` = https://github.com/aababel/snag (private) |
+| Repo / git | `main` at 16f8864, pushed; `feat/foundation` has local commits | Remote `origin` = https://github.com/aababel/snag (private) |
 | CLAUDE.md | Done | Master instructions merged 2026-11-18 |
 | Docs | Done | PROJECT_STATUS, SESSION_HANDOFF, ROADMAP, PRODUCT_REQUIREMENTS, ARCHITECTURE, DECISIONS, SKILLS |
 | Skills | frontend-design vendored | `.claude/skills/frontend-design/`; policy in `docs/SKILLS.md`. Confirmed listed in the session started after install (2026-11-18) |
-| Application | Not started | Next task: foundation setup |
-| Tests / CI | Not started | CI to be added after foundation |
+| Application | Placeholder only | Vite 8, React 19, strict TS 6, Tailwind 4; `src/app`, `src/features`, `src/shared` |
+| Tests / CI | Local tooling done; CI not started | Vitest + RTL (1 test), ESLint, Prettier; Playwright and CI pending |
 | Deployment | Not started | Vercel planned |
 
 ## Tech Stack (decided)
@@ -28,6 +28,7 @@ React, TypeScript (strict), Vite, Tailwind CSS, React Router, localStorage behin
 
 ## Recent Changes
 
+- 2026-11-18: Scaffolded app and tooling on `feat/foundation`; typecheck, lint, format:check, test (1/1), and build all passed; dev server served the page (visual appearance not viewed in a browser).
 - 2026-11-18: Created CLAUDE.md and docs scaffolding.
 - 2026-11-18: Replaced generic defaults with Snag product, stack, workflow, testing, and continuity rules; added PRODUCT_REQUIREMENTS, ARCHITECTURE, DECISIONS.
 - 2026-11-18: Created private GitHub repo `aababel/snag`, added `origin`, pushed `main` (16f8864).
@@ -36,7 +37,9 @@ React, TypeScript (strict), Vite, Tailwind CSS, React Router, localStorage behin
 
 ## Known Issues / Blockers
 
-- None. CI, branch protection, and Vercel are not set up yet (M1).
+- Visual appearance of the placeholder is unverified (no browser used).
+- CI, branch protection, and Vercel are not set up yet (M1).
+- TypeScript pinned to 6.0.3 and jsdom to 29.1.1 for compatibility; see DECISIONS.md.
 
 ## Open Questions
 

@@ -20,4 +20,11 @@ React + TypeScript (strict) + Vite + Tailwind CSS; React Router when routing is 
 
 ## Planned Structure
 
-To be defined during foundation setup and recorded here.
+```
+src/
+  app/        entry point, App shell, global CSS
+  features/   one folder per domain (empty until M2/M3)
+  shared/     cross-feature utilities; shared/test/setup.ts for tests
+```
+
+Tests are colocated with source (`*.test.tsx`). Routing, storage, and Playwright are not added yet.
