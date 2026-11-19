@@ -19,7 +19,7 @@ _Overwrite this file at the end of every session. Keep it short and actionable._
 
 ## Next Step
 
-1. Merge PR #3 (user). Consider gitignoring `.playwright-mcp/`.
+1. Merge PR #3 (user).
 2. M1 app shell: responsive navigation, light/dark theme. Use `frontend-design`; verify visually.
 
 ## Setting up a new device
@@ -41,6 +41,6 @@ Does **not** travel through GitHub: uncommitted local changes, `node_modules`, P
 
 ## Gotchas
 
-- Playwright MCP is not a security boundary. It can only write under the repo (`.playwright-mcp/` or repo root), so screenshots land in untracked, non-ignored `.playwright-mcp/`; never commit them.
+- Playwright MCP is not a security boundary. It can only write under the repo (`.playwright-mcp/` or repo root), so screenshots land in `.playwright-mcp/`, which is gitignored (8cd43fa).
 - Storage has no domain models yet; changing the data model needs approval.
 - `src/features/.gitkeep` remains until the first feature lands.

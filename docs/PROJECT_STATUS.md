@@ -42,7 +42,6 @@ React, TypeScript (strict), Vite, Tailwind CSS, React Router, localStorage behin
 ## Known Issues / Blockers
 
 - Safe-area insets are unverified on a real notched device or mobile Safari (desktop Edge reports 0). Visual QA of dark mode only covers `prefers-color-scheme` emulation; there is no manual theme toggle yet.
-- `.playwright-mcp/` (MCP screenshot and log output) is not gitignored; never commit it.
 - Branch protection and Vercel are not set up yet (M1).
 - TypeScript pinned to 6.0.3 and jsdom to 29.1.1 for compatibility; see DECISIONS.md.
 
