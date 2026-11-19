@@ -1,6 +1,6 @@
 # Project Status — Snag
 
-_Last updated: 2026-11-18_
+_Last updated: 2026-11-19_
 
 ## Summary
 
@@ -17,7 +17,7 @@ Phase 1 — Foundation in progress. PR #1 merged; storage plumbing on `feat/stor
 | Repo / git | `main` includes PR #1 (03d21ca); `feat/storage` open as a PR | Remote `origin` = https://github.com/aababel/snag (private) |
 | CLAUDE.md | Done | Master instructions merged 2026-11-18 |
 | Docs | Done | PROJECT_STATUS, SESSION_HANDOFF, ROADMAP, PRODUCT_REQUIREMENTS, ARCHITECTURE, DECISIONS, SKILLS |
-| Skills / MCP | frontend-design vendored; Playwright MCP configured (unverified) | `.claude/skills/frontend-design/`; policy in `docs/SKILLS.md`. Confirmed listed in the session started after install (2026-11-18). Playwright MCP in `.mcp.json`; pending approval |
+| Skills / MCP | frontend-design vendored; Playwright MCP working (`@playwright/mcp@0.0.85`, msedge) | `.claude/skills/frontend-design/`; policy in `docs/SKILLS.md`. Playwright MCP in `.mcp.json`; verified 2026-11-19 by screenshotting the placeholder |
 | Application | Placeholder UI + storage plumbing | Vite 8, React 19, strict TS 6, Tailwind 4; `src/app`, `src/features`, `src/shared/storage` (no domain models) |
 | Tests / CI | Local tooling and CI done | Vitest + RTL (27 tests), ESLint, Prettier; CI (`.github/workflows/ci.yml`) passed on PR #1; Playwright pending |
 | Deployment | Not started | Vercel planned |
@@ -28,7 +28,8 @@ React, TypeScript (strict), Vite, Tailwind CSS, React Router, localStorage behin
 
 ## Recent Changes
 
-- 2026-11-19: PR #2 merged. Added project-scoped Playwright MCP config (`.mcp.json`, `@playwright/mcp@0.0.86`) on `chore/playwright-mcp`; installed Playwright Chromium. The server is pending user approval, so no screenshots were taken and the placeholder screen is still visually unverified.
+- 2026-11-19: Playwright MCP verified (`@playwright/mcp@0.0.85`, msedge). Placeholder screenshotted at 390x844 and 1280x800, light and dark: no horizontal or vertical overflow (scrollWidth equals viewport width, content height equals viewport height), heading and tagline centered, text contrast passes WCAG AA (about 7.8:1 light, 7.7:1 dark, computed from Tailwind neutral palette values, not measured by a tool). Safe-area padding is wired (`viewport-fit=cover`, `env(safe-area-inset-*)`) but resolves to 0 on desktop Edge, so real notch/home-indicator insets are unverified.
+- 2026-11-19: PR #2 merged. Added project-scoped Playwright MCP config (`.mcp.json`) on `chore/playwright-mcp` (PR #3); installed Playwright Chromium.
 - 2026-11-18: PR #1 merged; push-to-`main` CI run passed. Added the typed storage layer (`src/shared/storage/`) on `feat/storage`; 27 tests pass locally.
 - 2026-11-18: Added CI workflow (checkout@v7, setup-node@v7, Node 22); opened PR #1 (`feat/foundation` into `main`); CI run passed all steps on GitHub.
 - 2026-11-18: Scaffolded app and tooling on `feat/foundation`; typecheck, lint, format:check, test (1/1), and build all passed; dev server served the page (visual appearance not viewed in a browser).
@@ -40,7 +41,8 @@ React, TypeScript (strict), Vite, Tailwind CSS, React Router, localStorage behin
 
 ## Known Issues / Blockers
 
-- Visual appearance of the placeholder is still unverified: Playwright MCP awaits approval, so no screenshots exist yet.
+- Safe-area insets are unverified on a real notched device or mobile Safari (desktop Edge reports 0). Visual QA of dark mode only covers `prefers-color-scheme` emulation; there is no manual theme toggle yet.
+- `.playwright-mcp/` (MCP screenshot and log output) is not gitignored; never commit it.
 - Branch protection and Vercel are not set up yet (M1).
 - TypeScript pinned to 6.0.3 and jsdom to 29.1.1 for compatibility; see DECISIONS.md.
 
