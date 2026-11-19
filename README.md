@@ -6,7 +6,7 @@ Snag is a mobile-first shopping intelligence and gift-planning web app: shopping
 
 ## Requirements
 
-Node.js 22.12 or newer (jsdom 29 and Vitest 5 need it) and npm.
+Node.js 22.13 or newer (jsdom 29 and Vitest 5 need it) and npm.
 
 ## Install
 
