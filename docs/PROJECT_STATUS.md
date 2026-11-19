@@ -28,6 +28,7 @@ React, TypeScript (strict), Vite, Tailwind CSS, React Router, localStorage behin
 
 ## Recent Changes
 
+- 2026-11-19: M5 export/import, axe pass, critical-flow e2e.
 - 2026-11-19: M4 dashboard, calendar/tasks, purchases UI (231 tests).
 - 2026-11-19: M3 lists and products UI, data layer, seeded Christmas 2026 data (203 tests).
 - 2026-11-19: M2 core logic merged into `feat/mvp-build` (`src/domain/`): 161 tests, domain coverage 99.55% statements / 96.98% branches.

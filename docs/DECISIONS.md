@@ -88,3 +88,9 @@ Lightweight ADR log. Newest at the bottom. Format: date, decision, alternatives,
 - **Decision:** Tasks are either your own (price check, time to buy, reminder; labelled "My check") or a retailer promotion, which can only be saved with a source note and is labelled "Confirmed promotion" with that source shown. The calendar legend states that Snag does not know retailer sale dates. No dates are pre-filled, and Black Friday or other dates are never guessed. Attention items on Home: Buy now, return windows closing within 14 days, items missing a target, items with no price. "Today" lists open tasks due today or overdue.
 - **Alternatives:** pre-seeded holiday sale dates; one undifferentiated task list.
 - **Reason:** Hard rule: never present guessed sale dates as official.
+
+## 2026-11-19 — Backup file format and import safety (provisional, owner review)
+
+- **Decision:** Export writes `{ app: "snag", schemaVersion, exportedAt, data }` as JSON (`snag-backup-YYYY-MM-DD.json`). Import reads the chosen file, rejects anything over 5,000,000 characters, parses JSON in a try/catch, validates the envelope and then the whole dataset with the same zod schemas and integrity checks used for storage, and only after a confirmation step ("replaces everything currently on this device", with counts for both sides) writes it. Any failure shows a plain-language reason and leaves current data untouched. Only the current schema version is importable until a migration exists; newer versions get an "update Snag" message. The theme preference is a device setting and is not part of the backup.
+- **Alternatives:** merge on import; silently accept partial data.
+- **Reason:** Untrusted input must never partially corrupt state.

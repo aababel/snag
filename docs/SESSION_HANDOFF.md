@@ -19,9 +19,11 @@ _Overwritten after every task of the unattended MVP build._
 
 - Task 6: M4. Dashboard (prose summary, budget meter, Today, Needs your attention), calendar month grid + task checklist (own checks vs confirmed promotions with source), purchase recording with discount/tax/shipping/return deadline and undo, Purchases page, budget + consider margin in Settings. 231 tests; domain coverage 99.22% stmts / 96.8% branches. Viewed: Home 390 light and 1280 dark, Calendar 390 light, Purchases 1280 dark (QA data injected into localStorage). A test found duplicate checkbox ids when a task rendered twice; fixed with `useId` and de-duplicated calendar lists.
 
+- Task 7: M5. Backup export and validated import with confirmation (`settings/backup.ts`, `DataTransfer.tsx`), axe pass (`e2e/a11y.spec.ts`: 9 routes x light/dark plus 2 interaction states; axe sanity-checked against a deliberate violation; 0 violations, nothing needed fixing), critical-flow e2e (add item, price, Buy now, purchase, reload, export, wipe, restore). 242 unit tests, 52 e2e (desktop + mobile Edge profiles). Real mobile Safari is untested.
+
 ## Next
 
-Task 7: export/import (zod), axe pass, critical-flow e2e.
+Task 8: README, CHANGELOG, ARCHITECTURE, npm audit.
 
 ## Unverified
 
