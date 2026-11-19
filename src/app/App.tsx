@@ -1,11 +1,34 @@
-// Placeholder screen; real UI arrives in later milestones.
+import { Route, Routes } from 'react-router'
+import { CalendarPage } from '../features/calendar/CalendarPage'
+import { DashboardPage } from '../features/dashboard/DashboardPage'
+import { ListsPage } from '../features/lists/ListsPage'
+import { PurchasesPage } from '../features/purchases/PurchasesPage'
+import { SettingsPage } from '../features/settings/SettingsPage'
+import { EmptyState } from '../shared/ui/EmptyState'
+import { PageHeader } from '../shared/ui/PageHeader'
+import { Shell } from './Shell'
+
 export function App() {
   return (
-    <main className="flex min-h-dvh flex-col items-center justify-center bg-white px-6 pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] text-center text-neutral-900 dark:bg-neutral-950 dark:text-neutral-50">
-      <h1 className="text-5xl font-semibold tracking-tight">Snag</h1>
-      <p className="mt-3 text-lg text-neutral-600 dark:text-neutral-400">
-        Know when to snag it.
-      </p>
-    </main>
+    <Routes>
+      <Route element={<Shell />}>
+        <Route index element={<DashboardPage />} />
+        <Route path="lists" element={<ListsPage />} />
+        <Route path="calendar" element={<CalendarPage />} />
+        <Route path="purchases" element={<PurchasesPage />} />
+        <Route path="settings" element={<SettingsPage />} />
+        <Route
+          path="*"
+          element={
+            <>
+              <PageHeader title="Page not found" />
+              <EmptyState title="That page does not exist">
+                Use the menu to head back to Home, Lists, or Purchases.
+              </EmptyState>
+            </>
+          }
+        />
+      </Route>
+    </Routes>
   )
 }

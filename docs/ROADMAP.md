@@ -15,7 +15,7 @@ _Last updated: 2026-11-18. Milestone-based; check items only when verified compl
 - [x] ESLint, Prettier, Vitest, React Testing Library configured (2026-11-18)
 - [ ] Playwright configured
 - [x] Typed storage abstraction (localStorage) with schema versioning (plumbing only, no domain models; 2026-11-18)
-- [ ] App shell: responsive navigation, light/dark theme
+- [x] App shell: responsive navigation, light/dark theme (2026-11-19; viewed at mobile and desktop, light and dark)
 - [x] `README.md` (install, run, test)
 - [x] `.env.example` and `.gitignore`
 - [x] GitHub Actions CI: typecheck, lint, format check, unit tests, build (on PRs and pushes to `main`); passed on PR #1 (2026-11-18). The push-to-`main` trigger has not run yet
