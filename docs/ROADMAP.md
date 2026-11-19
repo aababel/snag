@@ -23,11 +23,11 @@ _Last updated: 2026-11-18. Milestone-based; check items only when verified compl
 
 ## M2 — Pricing and Budget Core
 
-- [ ] Domain models, stable IDs, integer-cent money helpers
-- [ ] Price observation history (append-only); reference/observed/target/actual kept distinct
+- [x] Domain models, stable IDs, integer-cent money helpers (2026-11-19)
+- [x] Price observation history (append-only); reference/observed/target/actual kept distinct (2026-11-19)
 - [ ] Centralized budget, savings, and threshold calculations (≥80% statement and branch coverage)
-- [ ] Configurable BUY NOW / CONSIDER / WAIT / UNKNOWN recommendation engine
-- [ ] Product state transitions and purchase records (tax, shipping)
+- [x] Configurable BUY NOW / CONSIDER / WAIT / UNKNOWN recommendation engine (2026-11-19)
+- [x] Product state transitions and purchase records (tax, shipping) (2026-11-19)
 
 ## M3 — Lists and Products
 

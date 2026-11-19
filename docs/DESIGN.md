@@ -73,7 +73,7 @@ Contrast results:
 | WAIT | clock | #9A3324 on #FAE6E1 | 6.08 | #F0A593 on #3A211B | 7.44 |
 | UNKNOWN | help circle | #5A554D on #ECE8E1 | 6.05 | #B5ACA0 on #2B2722 | 6.62 |
 
-Labels render in sentence case in the UI ("Buy now", "Consider", "Wait", "Unknown"); the enum values stay BUY NOW / CONSIDER / WAIT / UNKNOWN in code.
+Labels render in sentence case in the UI ("Buy now", "Consider", "Wait", "Unknown"); the enum values in code are `BUY_NOW`, `CONSIDER`, `WAIT`, `UNKNOWN`.
 
 ## Type
 

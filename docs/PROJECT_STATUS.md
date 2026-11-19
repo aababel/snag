@@ -28,6 +28,7 @@ React, TypeScript (strict), Vite, Tailwind CSS, React Router, localStorage behin
 
 ## Recent Changes
 
+- 2026-11-19: M2 core logic merged into `feat/mvp-build` (`src/domain/`): 161 tests, domain coverage 99.55% statements / 96.98% branches.
 - 2026-11-19: Playwright Test added with a smoke e2e; 3/3 local runs passed; CI e2e job added.
 - 2026-11-19 (`feat/mvp-build`): design doc and tokens (`docs/DESIGN.md`); app shell with routing, responsive nav, fonts, persisted light/dark theme. Viewed in Playwright MCP at 390x844 and 1280x800, light and dark.
 - 2026-11-19: Playwright MCP verified (`@playwright/mcp@0.0.85`, msedge). Placeholder screenshotted at 390x844 and 1280x800, light and dark: no horizontal or vertical overflow (scrollWidth equals viewport width, content height equals viewport height), heading and tagline centered, text contrast passes WCAG AA (about 7.8:1 light, 7.7:1 dark, computed from Tailwind neutral palette values, not measured by a tool). Safe-area padding is wired (`viewport-fit=cover`, `env(safe-area-inset-*)`) but resolves to 0 on desktop Edge, so real notch/home-indicator insets are unverified.

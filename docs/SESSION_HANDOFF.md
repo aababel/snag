@@ -13,9 +13,11 @@ _Overwritten after every task of the unattended MVP build._
 
 - Task 3: Playwright Test (`playwright.config.ts`, `e2e/smoke.spec.ts`; desktop and mobile projects). Passed 3/3 locally using the installed Edge (`channel: msedge` when not in CI). CI `e2e` job installs Playwright Chromium.
 
+- Task 4: M2 core logic in `src/domain/` (money, ids, dates, zod schema + integrity checks, pricing/observations, recommendation engine, budget summary, product state + purchases, Christmas 2026 seed). 161 tests; domain coverage 99.55% statements, 96.98% branches (threshold 80 enforced by `npm run test:coverage`). Provisional ADRs recorded.
+
 ## Next
 
-Task 4: M2 core logic with tests.
+Task 5: M3 repositories over storage, lists/products CRUD UI, seeding, product cards, price entry, SVG chart.
 
 ## Unverified
 

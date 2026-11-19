@@ -8,6 +8,13 @@ export default defineConfig({
     globals: true,
     environment: 'jsdom',
     exclude: ['e2e/**', 'node_modules/**'],
+    coverage: {
+      provider: 'v8',
+      include: ['src/domain/**'],
+      exclude: ['src/domain/**/*.test.ts', 'src/domain/index.ts'],
+      // Pricing and budget logic must stay well covered (CLAUDE.md: 80%).
+      thresholds: { statements: 80, branches: 80 },
+    },
     setupFiles: ['./src/shared/test/setup.ts'],
   },
 })
