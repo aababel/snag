@@ -1,0 +1,58 @@
+# Roadmap — Snag
+
+_Last updated: 2026-11-18. Milestone-based; check items only when verified complete._
+
+## M0 — Setup and Planning (current)
+
+- [x] CLAUDE.md and docs scaffolding
+- [x] Product definition, stack, architecture principles, seed dataset documented
+- [ ] Initial commit (needs user approval)
+- [ ] Create private GitHub repo `snag` and add remote (needs user approval)
+
+## M1 — Foundation (next)
+
+- [ ] Scaffold Vite + React + strict TypeScript + Tailwind; verify current stable versions
+- [ ] ESLint, Prettier, Vitest, React Testing Library, Playwright configured
+- [ ] Typed storage abstraction (localStorage) with schema versioning
+- [ ] App shell: responsive navigation, light/dark theme
+- [ ] `README.md` (install, run, test)
+- [ ] `.env.example` and `.gitignore`
+- [ ] GitHub Actions CI: typecheck, lint, format check, unit tests, build (on PRs and pushes to `main`)
+- [ ] Vercel deployment connected
+
+## M2 — Pricing and Budget Core
+
+- [ ] Domain models, stable IDs, integer-cent money helpers
+- [ ] Price observation history (append-only); reference/observed/target/actual kept distinct
+- [ ] Centralized budget, savings, and threshold calculations (≥80% statement and branch coverage)
+- [ ] Configurable BUY NOW / CONSIDER / WAIT / UNKNOWN recommendation engine
+- [ ] Product state transitions and purchase records (tax, shipping)
+
+## M3 — Lists and Products
+
+- [ ] Shopping lists CRUD; products with image, retailer link, color, size, price
+- [ ] Product cards and list views; empty/loading/error states
+- [ ] Manual price entry with observation dates
+- [ ] Seed Christmas 2026 dataset (7 items; see PRODUCT_REQUIREMENTS)
+
+## M4 — Dashboard, Calendar, Purchases
+
+- [ ] Dashboard: spending, budget, savings, upcoming tasks
+- [ ] Shopping calendar and daily task checklist
+- [ ] Purchase tracking UI
+
+## M5 — Data Portability and Polish
+
+- [ ] JSON export; JSON import with runtime validation and tests
+- [ ] Accessibility and mobile Safari pass
+- [ ] Critical-path Playwright e2e tests
+
+## M6 — MVP Release
+
+- [ ] All checks green (typecheck, lint, format, unit, build, e2e)
+- [ ] Docs complete; `CHANGELOG.md` started
+- [ ] MVP release tag (needs user approval)
+
+## Backlog / Future
+
+Price scraping, AI price prediction, push notifications, accounts, external shopping integrations, Supabase sync, CHANGELOG/ADR upkeep.

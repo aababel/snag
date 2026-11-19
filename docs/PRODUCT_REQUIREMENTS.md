@@ -1,0 +1,56 @@
+# Product Requirements — Snag
+
+_Last updated: 2026-11-18_
+
+**Tagline:** Know when to snag it.
+
+Snag is a premium, mobile-first shopping intelligence and gift-planning web app. It helps users manage shopping lists, track product prices, identify good buying opportunities, schedule shopping tasks, manage purchases, and stay within budget.
+
+The initial user is the repo owner and the initial list is their Christmas 2026 gift list. Snag must also support general-purpose year-round shopping: birthdays, anniversaries, holidays, and personal wishlists.
+
+## MVP Features
+
+1. Responsive dashboard: spending, budget, savings, upcoming tasks.
+2. Shopping lists with products, images, retailer links, colors, sizes, prices.
+3. Manual price entry with recorded observation dates.
+4. Configurable BUY NOW / CONSIDER / WAIT / UNKNOWN recommendations.
+5. Interactive shopping calendar and daily task checklist.
+6. Actual purchase tracking, including taxes and shipping.
+7. Reliable browser-based persistence.
+8. Light and dark mode.
+9. JSON import and export.
+10. Responsive mobile and desktop interfaces.
+
+## Not in MVP (future)
+
+Automated price scraping, AI price prediction, push notifications, accounts, external shopping integrations, cross-device sync (planned Supabase migration).
+
+## Rules
+
+- Never fabricate live retailer prices or guaranteed sale dates.
+- Distinguish: **reference price**, **observed price** (dated, historical, never overwritten), **projected sale target**, **actual purchase total**.
+- Seed prices below are historical planning prices, not verified live prices.
+
+## Design Standards
+
+Minimal, polished, consumer-grade. Mobile-first, beautiful product cards, consistent typography, clear hierarchy, comfortable touch targets, tasteful animation, responsive navigation, accessible controls, light/dark themes, excellent empty/loading/error states. Avoid generic dashboard templates, heavy gradients, crowding, and decoration for its own sake. Must work well on mobile Safari and desktop browsers.
+
+## Seed Dataset — Christmas 2026
+
+Use exact variants. Nordstrom is the preferred UGG retailer. The app must eventually initialize with these seven items.
+
+| # | Item | Variant | Retailer | Reference | Target | Status |
+|---|------|---------|----------|-----------|--------|--------|
+| 0 | Supreme Fleece Backpack | — | — | $100.00 | — | Purchased, $100 paid |
+| 1 | UGG Classic Ultra Mini Platform | Chestnut, women's 7 | Nordstrom (preferred) | $174.95 | $145 | Unpurchased |
+| 2 | Aritzia Cozy Sweatfleece Perfect Hoodie | Heather Chrome, Small | — | $85.00 | $68 | Unpurchased |
+| 3 | SKIMS Cotton Fleece Long Short | Light Heather Grey, Small | — | $68.00 | $54 | Unpurchased |
+| 4 | KAYALI Yum Boujee Marshmallow \| 81 | 3.4 oz / 100 mL | — | $150.00 | $120 | Unpurchased |
+| 5 | Revice TLC Jeans | Optical White, size 26 | — | $68.00 | $55 | Unpurchased |
+| 6 | Revice Westside Tank | Oakland, size unknown | — | $34.00 | $29 | Unpurchased |
+
+Expected totals (use as test fixtures; integer cents):
+
+- Total at reference prices, incl. backpack: **$679.95** (67995)
+- Remaining purchase estimate, excl. tax and shipping: **$579.95** (57995)
+- Target-price total, incl. backpack: **$571.00** (57100)
