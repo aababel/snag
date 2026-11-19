@@ -7,17 +7,18 @@ _Last updated: 2026-11-18. Milestone-based; check items only when verified compl
 - [x] CLAUDE.md and docs scaffolding
 - [x] Product definition, stack, architecture principles, seed dataset documented
 - [x] Initial commit (0424239, 2026-11-18)
-- [ ] Create private GitHub repo `snag` and add remote (needs user approval)
+- [x] Create private GitHub repo `snag` and add remote (github.com/aababel/snag, private, 2026-11-18); `main` pushed
 
 ## M1 — Foundation (next)
 
-- [ ] Scaffold Vite + React + strict TypeScript + Tailwind; verify current stable versions
-- [ ] ESLint, Prettier, Vitest, React Testing Library, Playwright configured
+- [x] Scaffold Vite + React + strict TypeScript + Tailwind; verify current stable versions (2026-11-18)
+- [x] ESLint, Prettier, Vitest, React Testing Library configured (2026-11-18)
+- [ ] Playwright configured
 - [ ] Typed storage abstraction (localStorage) with schema versioning
 - [ ] App shell: responsive navigation, light/dark theme
-- [ ] `README.md` (install, run, test)
-- [ ] `.env.example` and `.gitignore`
-- [ ] GitHub Actions CI: typecheck, lint, format check, unit tests, build (on PRs and pushes to `main`)
+- [x] `README.md` (install, run, test)
+- [x] `.env.example` and `.gitignore`
+- [x] GitHub Actions CI: typecheck, lint, format check, unit tests, build (on PRs and pushes to `main`); passed on PR #1 (2026-11-18). The push-to-`main` trigger has not run yet
 - [ ] Vercel deployment connected
 
 ## M2 — Pricing and Budget Core

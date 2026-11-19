@@ -4,22 +4,22 @@ _Last updated: 2026-11-18_
 
 ## Summary
 
-Documentation is initialized and committed (0424239) with the product definition, stack, architecture principles, workflow rules, and seed dataset. **No application code exists.** The repo has one local commit and no remote.
+Documentation is initialized and committed (0424239) with the product definition, stack, architecture principles, workflow rules, and seed dataset. **Only a placeholder app exists** (name and tagline screen on `feat/foundation`). The repo has two commits on `main`, pushed to the private GitHub repo `aababel/snag`.
 
 ## Current Phase
 
-Phase 0 — Setup and planning (docs and initial commit done; GitHub remote pending). Next: Phase 1 — Foundation.
+Phase 1 — Foundation in progress on branch `feat/foundation` (not merged to `main`).
 
 ## Component Status
 
 | Area | Status | Notes |
 |------|--------|-------|
-| Repo / git | 1 commit (0424239) on `main` | No remote; intended private GitHub repo `snag` |
+| Repo / git | `main` at 16f8864, pushed; `feat/foundation` has local commits | Remote `origin` = https://github.com/aababel/snag (private) |
 | CLAUDE.md | Done | Master instructions merged 2026-11-18 |
 | Docs | Done | PROJECT_STATUS, SESSION_HANDOFF, ROADMAP, PRODUCT_REQUIREMENTS, ARCHITECTURE, DECISIONS, SKILLS |
 | Skills | frontend-design vendored | `.claude/skills/frontend-design/`; policy in `docs/SKILLS.md`. Confirmed listed in the session started after install (2026-11-18) |
-| Application | Not started | Next task: foundation setup |
-| Tests / CI | Not started | CI to be added after foundation |
+| Application | Placeholder only | Vite 8, React 19, strict TS 6, Tailwind 4; `src/app`, `src/features`, `src/shared` |
+| Tests / CI | Local tooling and CI done | Vitest + RTL (1 test), ESLint, Prettier; CI (`.github/workflows/ci.yml`) passed on PR #1; Playwright pending |
 | Deployment | Not started | Vercel planned |
 
 ## Tech Stack (decided)
@@ -28,14 +28,19 @@ React, TypeScript (strict), Vite, Tailwind CSS, React Router, localStorage behin
 
 ## Recent Changes
 
+- 2026-11-18: Added CI workflow (checkout@v7, setup-node@v7, Node 22); opened PR #1 (`feat/foundation` into `main`); CI run passed all steps on GitHub.
+- 2026-11-18: Scaffolded app and tooling on `feat/foundation`; typecheck, lint, format:check, test (1/1), and build all passed; dev server served the page (visual appearance not viewed in a browser).
 - 2026-11-18: Created CLAUDE.md and docs scaffolding.
 - 2026-11-18: Replaced generic defaults with Snag product, stack, workflow, testing, and continuity rules; added PRODUCT_REQUIREMENTS, ARCHITECTURE, DECISIONS.
+- 2026-11-18: Created private GitHub repo `aababel/snag`, added `origin`, pushed `main` (16f8864).
 - 2026-11-18: Initial commit 0424239 (docs, CLAUDE.md, frontend-design skill); skill confirmed listed in a new session.
 - 2026-11-18: Vendored `frontend-design` skill (upstream commit e4bb5d9); added `docs/SKILLS.md` and a Skills section in CLAUDE.md.
 
 ## Known Issues / Blockers
 
-- No GitHub remote yet (create private repo `snag` when the user is ready).
+- Visual appearance of the placeholder is unverified (no browser used).
+- Branch protection and Vercel are not set up yet (M1). PR #1 is open and unmerged.
+- TypeScript pinned to 6.0.3 and jsdom to 29.1.1 for compatibility; see DECISIONS.md.
 
 ## Open Questions
 
