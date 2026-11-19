@@ -18,7 +18,7 @@ _Last updated: 2026-11-18. Milestone-based; check items only when verified compl
 - [ ] App shell: responsive navigation, light/dark theme
 - [x] `README.md` (install, run, test)
 - [x] `.env.example` and `.gitignore`
-- [ ] GitHub Actions CI: typecheck, lint, format check, unit tests, build (on PRs and pushes to `main`)
+- [x] GitHub Actions CI: typecheck, lint, format check, unit tests, build (on PRs and pushes to `main`); passed on PR #1 (2026-11-18). The push-to-`main` trigger has not run yet
 - [ ] Vercel deployment connected
 
 ## M2 — Pricing and Budget Core

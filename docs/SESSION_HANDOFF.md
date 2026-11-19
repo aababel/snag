@@ -5,33 +5,32 @@ _Overwrite this file at the end of every session. Keep it short and actionable._
 ## Last Session
 
 - **Date:** 2026-11-18
-- **Branch:** `feat/foundation` (from `main` at 16f8864)
-- **Goal:** Scaffold the app foundation: Vite, React, strict TypeScript, Tailwind, lint/format/test tooling, README.
+- **Branch:** `feat/foundation`, PR #1 into `main` (https://github.com/aababel/snag/pull/1), open and unmerged.
+- **Goal:** Add the GitHub Actions CI workflow and open the PR.
 
 ## Done
 
-- Scaffolded by hand (not `create-vite`) with exact-pinned versions; see `docs/DECISIONS.md` for the TypeScript 6.0.3 and jsdom 29.1.1 choices.
-- Placeholder screen (Snag + tagline, light/dark via system preference, safe-area padding, viewport-fit=cover).
-- ESLint, Prettier, Vitest + RTL (jsdom); scripts: dev, build, typecheck, lint, format, format:check, test. One passing test.
-- README, `.gitignore`, `.env.example`.
-- Verified: typecheck, lint, format:check, test (1 passed), build, dev server returned 200 and served the page. Not viewed in a browser.
+- Added `.github/workflows/ci.yml`: triggers on `pull_request` and push to `main`; `contents: read`; per-ref concurrency with cancel-in-progress; one `ubuntu-latest` job using `actions/checkout@v7` and `actions/setup-node@v7` (Node 22, npm cache) running `npm ci`, typecheck, lint, format:check, test, build.
+- `actionlint` was not installed, so the workflow was not linted locally.
+- Opened PR #1. CI run on the PR passed every step on GitHub.
 
 ## In Progress / Uncommitted
 
-- Nothing after the final docs commit. Branch push status: see `git status -sb`.
+- Nothing. Awaiting the user's review and merge of PR #1.
 
 ## Next Step
 
-Next M1 task: typed storage abstraction (localStorage) with schema versioning, or the GitHub Actions CI workflow. Recommended: CI first (small, locks in the checks), then storage, app shell, Playwright, Vercel.
+User reviews and merges PR #1 (merging is the user's call). Then the next M1 task: typed storage abstraction (localStorage) with schema versioning, followed by app shell, Playwright, and Vercel.
 
 ## Open Questions
 
 - Default Christmas 2026 budget; tax/shipping entry model; default recommendation thresholds.
 - Upgrade Node (>=22.22.2) and revisit TypeScript 7 / jsdom 31 later.
+- Branch protection on `main` (require the CI check) once merged.
 
 ## Gotchas
 
-- Local Node is 22.16.0. CI should use Node 22.13+ (22 LTS) so it matches the engines range.
+- The push-to-`main` trigger has not run yet; confirm after the merge.
+- Placeholder screen appearance has still not been viewed in a browser.
 - Prettier ignores `docs/`, `CLAUDE.md`, `.claude/`.
 - `src/features/.gitkeep` is a placeholder; remove when the first feature lands.
-- Not yet added: routing, storage, Playwright, CI, Vercel.
