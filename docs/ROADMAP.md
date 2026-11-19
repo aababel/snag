@@ -6,7 +6,7 @@ _Last updated: 2026-11-18. Milestone-based; check items only when verified compl
 
 - [x] CLAUDE.md and docs scaffolding
 - [x] Product definition, stack, architecture principles, seed dataset documented
-- [ ] Initial commit (needs user approval)
+- [x] Initial commit (0424239, 2026-11-18)
 - [ ] Create private GitHub repo `snag` and add remote (needs user approval)
 
 ## M1 — Foundation (next)
