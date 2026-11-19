@@ -17,7 +17,7 @@ Phase 1 — Foundation in progress. PR #1 merged; storage plumbing on `feat/stor
 | Repo / git | `main` includes PR #1 (03d21ca); `feat/storage` open as a PR | Remote `origin` = https://github.com/aababel/snag (private) |
 | CLAUDE.md | Done | Master instructions merged 2026-11-18 |
 | Docs | Done | PROJECT_STATUS, SESSION_HANDOFF, ROADMAP, PRODUCT_REQUIREMENTS, ARCHITECTURE, DECISIONS, SKILLS |
-| Skills | frontend-design vendored | `.claude/skills/frontend-design/`; policy in `docs/SKILLS.md`. Confirmed listed in the session started after install (2026-11-18) |
+| Skills / MCP | frontend-design vendored; Playwright MCP configured (unverified) | `.claude/skills/frontend-design/`; policy in `docs/SKILLS.md`. Confirmed listed in the session started after install (2026-11-18). Playwright MCP in `.mcp.json`; pending approval |
 | Application | Placeholder UI + storage plumbing | Vite 8, React 19, strict TS 6, Tailwind 4; `src/app`, `src/features`, `src/shared/storage` (no domain models) |
 | Tests / CI | Local tooling and CI done | Vitest + RTL (27 tests), ESLint, Prettier; CI (`.github/workflows/ci.yml`) passed on PR #1; Playwright pending |
 | Deployment | Not started | Vercel planned |
@@ -28,6 +28,7 @@ React, TypeScript (strict), Vite, Tailwind CSS, React Router, localStorage behin
 
 ## Recent Changes
 
+- 2026-11-19: PR #2 merged. Added project-scoped Playwright MCP config (`.mcp.json`, `@playwright/mcp@0.0.86`) on `chore/playwright-mcp`; installed Playwright Chromium. The server is pending user approval, so no screenshots were taken and the placeholder screen is still visually unverified.
 - 2026-11-18: PR #1 merged; push-to-`main` CI run passed. Added the typed storage layer (`src/shared/storage/`) on `feat/storage`; 27 tests pass locally.
 - 2026-11-18: Added CI workflow (checkout@v7, setup-node@v7, Node 22); opened PR #1 (`feat/foundation` into `main`); CI run passed all steps on GitHub.
 - 2026-11-18: Scaffolded app and tooling on `feat/foundation`; typecheck, lint, format:check, test (1/1), and build all passed; dev server served the page (visual appearance not viewed in a browser).
@@ -39,7 +40,7 @@ React, TypeScript (strict), Vite, Tailwind CSS, React Router, localStorage behin
 
 ## Known Issues / Blockers
 
-- Visual appearance of the placeholder is unverified (no browser used).
+- Visual appearance of the placeholder is still unverified: Playwright MCP awaits approval, so no screenshots exist yet.
 - Branch protection and Vercel are not set up yet (M1).
 - TypeScript pinned to 6.0.3 and jsdom to 29.1.1 for compatibility; see DECISIONS.md.
 

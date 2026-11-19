@@ -67,12 +67,14 @@ Default to Sonnet at medium effort; cheaper model/low effort for genuinely simpl
 
 Project skills live in `.claude/skills/`; the approved list, sources and update steps are in `docs/SKILLS.md`.
 At the start of a task, name its category (UI design, React/TS, browser QA, git/review, docs-only) and load only the skills that category needs. Do not load skills for docs-only or trivial edits. If no skill fits, follow the rules in this file. Significant UI changes require real visual verification (run the app, view mobile and desktop, light and dark) and an honest report of anything not checked. Never install a skill, plugin, MCP server, or hook without approval.
+UI work uses the project Playwright MCP (`.mcp.json`) for visual QA when its tools are available; if they are not, say so rather than claiming a visual check.
 
 ## Repository Layout
 
 ```
 CLAUDE.md
 .claude/skills/           vendored project skills (see docs/SKILLS.md)
+.mcp.json                 project MCP servers (Playwright; see docs/SKILLS.md)
 docs/
   SKILLS.md               approved skills, sources, update steps
   PROJECT_STATUS.md       current state

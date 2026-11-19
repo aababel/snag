@@ -4,35 +4,36 @@ _Overwrite this file at the end of every session. Keep it short and actionable._
 
 ## Last Session
 
-- **Date:** 2026-11-18
-- **Branch:** `feat/storage` (from `main` at 03d21ca), PR into `main` open and unmerged.
-- **Goal:** Typed storage abstraction (M1), plumbing only.
+- **Date:** 2026-11-19
+- **Branch:** `chore/playwright-mcp` (from `main` at 1e144a6), PR into `main` open and unmerged.
+- **Goal:** Configure the project Playwright MCP for visual QA.
 
 ## Done
 
-- Confirmed PR #1 merged and the push-to-`main` CI run passed.
-- Added `src/shared/storage/`: `Result` type, Promise-based `StorageAdapter`, localStorage and in-memory adapters, `createVersionedStore` (namespaced `snag:` keys, `{ schemaVersion, data }` envelope, stepwise migrations, caller validators, typed error results).
-- 26 new tests (27 total) cover round trip, missing key, corrupt JSON, invalid envelope, failed validation, migration success/failure, newer and unmigratable versions, quota error, unavailable storage (private mode), and serialization failure. Mutation spot-checks confirmed the tests fail when the logic is broken.
-- Verified locally: typecheck, lint, format:check, test, build all passed. CI result: see PR.
-- Documented in `docs/DECISIONS.md` and `docs/ARCHITECTURE.md`.
+- Confirmed PR #2 merged.
+- Chose `@playwright/mcp@0.0.86` (npm `latest`, published 2026-11-18). Read the README security and options sections.
+- Added `.mcp.json` (project scope): `npx -y @playwright/mcp@0.0.86 --isolated --allowed-origins http://localhost:5173`. No secrets, unrestricted-file-access, caps, or code-execution options.
+- Installed Playwright Chromium (`npx -y playwright@1.66.0-alpha-2026-11-18 install chromium`: Chrome for Testing 159.0.8154.6 plus headless shell). The command also pruned older cached Playwright browsers.
+- Updated `docs/SKILLS.md`, `CLAUDE.md` (Skills note, layout), status docs.
 
-## In Progress / Uncommitted
+## Not Done
 
-- Nothing. Awaiting review and merge of the storage PR.
+- **Screenshots (390x844 and 1280x800, light and dark) were NOT taken.** `claude mcp list` shows the `playwright` server as "Pending approval", so its tools are unavailable in this session. Placeholder appearance remains unverified.
 
 ## Next Step
 
-After the user merges the storage PR, next M1 task: app shell with responsive navigation and light/dark theme (this is real UI, so load `frontend-design` and verify visually on mobile and desktop, light and dark). Then Playwright and Vercel.
+1. User runs `claude` in this repo and approves the project `playwright` MCP server (restart the session if needed).
+2. In that session: start `npm run dev -- --port 5173 --strictPort` (the allowed origin is exactly `http://localhost:5173`), take the four screenshots, inspect for overflow, contrast, and safe-area clipping, and record findings. Then tick the visual-verification note.
+3. After that, M1 app shell (use `frontend-design`), then Playwright Test and Vercel.
 
 ## Open Questions
 
-- Default Christmas 2026 budget; tax/shipping entry model; default recommendation thresholds.
-- Upgrade Node (>=22.22.2) and revisit TypeScript 7 / jsdom 31.
-- Branch protection on `main` requiring the CI check.
+- Keep 0.0.86 (published the day it was pinned) or pin 0.0.85 (2026-11-09)?
+- Add `--headless`?
+- Default Christmas 2026 budget; tax/shipping model; recommendation thresholds; Node upgrade; branch protection requiring CI.
 
 ## Gotchas
 
-- Storage has no domain models yet; the data-model design (and its validators and migrations) is M2 work and needs approval before changing the data model.
-- Cross-tab concurrent writes are not handled.
-- Placeholder screen appearance still unviewed in a browser.
-- `src/features/.gitkeep` remains until the first feature lands.
+- Allowed origin is `http://localhost:5173` only; Vite's default port. A different dev port will be blocked.
+- `--allowed-origins` is not a security boundary and ignores redirects; Playwright MCP is not a security boundary.
+- Screenshots must not be saved into the repo.
