@@ -14,7 +14,7 @@ _Last updated: 2026-11-18. Milestone-based; check items only when verified compl
 - [x] Scaffold Vite + React + strict TypeScript + Tailwind; verify current stable versions (2026-11-18)
 - [x] ESLint, Prettier, Vitest, React Testing Library configured (2026-11-18)
 - [ ] Playwright configured
-- [ ] Typed storage abstraction (localStorage) with schema versioning
+- [x] Typed storage abstraction (localStorage) with schema versioning (plumbing only, no domain models; 2026-11-18)
 - [ ] App shell: responsive navigation, light/dark theme
 - [x] `README.md` (install, run, test)
 - [x] `.env.example` and `.gitignore`

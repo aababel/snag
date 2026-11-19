@@ -4,22 +4,22 @@ _Last updated: 2026-11-18_
 
 ## Summary
 
-Documentation is initialized and committed (0424239) with the product definition, stack, architecture principles, workflow rules, and seed dataset. **Only a placeholder app exists** (name and tagline screen on `feat/foundation`). The repo has two commits on `main`, pushed to the private GitHub repo `aababel/snag`.
+Documentation is initialized and committed (0424239) with the product definition, stack, architecture principles, workflow rules, and seed dataset. **Only a placeholder app exists** (name and tagline screen) plus storage plumbing; no domain models or features. The repo has two commits on `main`, pushed to the private GitHub repo `aababel/snag`.
 
 ## Current Phase
 
-Phase 1 — Foundation in progress on branch `feat/foundation` (not merged to `main`).
+Phase 1 — Foundation in progress. PR #1 merged; storage plumbing on `feat/storage`.
 
 ## Component Status
 
 | Area | Status | Notes |
 |------|--------|-------|
-| Repo / git | `main` at 16f8864, pushed; `feat/foundation` has local commits | Remote `origin` = https://github.com/aababel/snag (private) |
+| Repo / git | `main` includes PR #1 (03d21ca); `feat/storage` open as a PR | Remote `origin` = https://github.com/aababel/snag (private) |
 | CLAUDE.md | Done | Master instructions merged 2026-11-18 |
 | Docs | Done | PROJECT_STATUS, SESSION_HANDOFF, ROADMAP, PRODUCT_REQUIREMENTS, ARCHITECTURE, DECISIONS, SKILLS |
 | Skills | frontend-design vendored | `.claude/skills/frontend-design/`; policy in `docs/SKILLS.md`. Confirmed listed in the session started after install (2026-11-18) |
-| Application | Placeholder only | Vite 8, React 19, strict TS 6, Tailwind 4; `src/app`, `src/features`, `src/shared` |
-| Tests / CI | Local tooling and CI done | Vitest + RTL (1 test), ESLint, Prettier; CI (`.github/workflows/ci.yml`) passed on PR #1; Playwright pending |
+| Application | Placeholder UI + storage plumbing | Vite 8, React 19, strict TS 6, Tailwind 4; `src/app`, `src/features`, `src/shared/storage` (no domain models) |
+| Tests / CI | Local tooling and CI done | Vitest + RTL (27 tests), ESLint, Prettier; CI (`.github/workflows/ci.yml`) passed on PR #1; Playwright pending |
 | Deployment | Not started | Vercel planned |
 
 ## Tech Stack (decided)
@@ -28,6 +28,7 @@ React, TypeScript (strict), Vite, Tailwind CSS, React Router, localStorage behin
 
 ## Recent Changes
 
+- 2026-11-18: PR #1 merged; push-to-`main` CI run passed. Added the typed storage layer (`src/shared/storage/`) on `feat/storage`; 27 tests pass locally.
 - 2026-11-18: Added CI workflow (checkout@v7, setup-node@v7, Node 22); opened PR #1 (`feat/foundation` into `main`); CI run passed all steps on GitHub.
 - 2026-11-18: Scaffolded app and tooling on `feat/foundation`; typecheck, lint, format:check, test (1/1), and build all passed; dev server served the page (visual appearance not viewed in a browser).
 - 2026-11-18: Created CLAUDE.md and docs scaffolding.
@@ -39,7 +40,7 @@ React, TypeScript (strict), Vite, Tailwind CSS, React Router, localStorage behin
 ## Known Issues / Blockers
 
 - Visual appearance of the placeholder is unverified (no browser used).
-- Branch protection and Vercel are not set up yet (M1). PR #1 is open and unmerged.
+- Branch protection and Vercel are not set up yet (M1).
 - TypeScript pinned to 6.0.3 and jsdom to 29.1.1 for compatibility; see DECISIONS.md.
 
 ## Open Questions
