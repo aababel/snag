@@ -18,6 +18,17 @@ React + TypeScript (strict) + Vite + Tailwind CSS; React Router when routing is 
 - **Runtime validation of imported JSON** at the boundary; reject or report invalid data explicitly, never partially corrupt state.
 - Recommendations (BUY NOW / CONSIDER / WAIT / UNKNOWN) are derived from configurable thresholds and observed data; UNKNOWN when there is insufficient data.
 
+## Storage (`src/shared/storage/`)
+
+Plumbing only; no domain models yet.
+
+- `StorageAdapter`: Promise-based raw string get/set/remove returning `Result` values. Adapters: `createLocalStorageAdapter` (browser) and `createMemoryAdapter` (tests, with injectable failures). A Supabase adapter can implement the same interface later.
+- `createVersionedStore({ adapter, schemaVersion, migrations })`: keys are namespaced `snag:<key>`; values are stored as `{ schemaVersion, data }`.
+- Reads take a caller-supplied `Validator<T>` and run it after migrations; stored data is never trusted. Reads never write; a migrated value is persisted only when the caller calls `write`.
+- Migrations map "from version N" to a function yielding N + 1 and are applied stepwise. Newer versions, or older ones with no migration path, return `unsupported-version`.
+- Expected failures are returned as `Result` errors, never thrown: `unavailable`, `quota-exceeded`, `corrupt-json`, `invalid-envelope`, `validation-failed`, `unsupported-version`, `migration-failed`, `serialization-failed`.
+- Not yet handled: concurrent writes from multiple tabs (no `storage` event handling), and the data-model-level migration of real entities.
+
 ## Planned Structure
 
 ```
@@ -27,4 +38,4 @@ src/
   shared/     cross-feature utilities; shared/test/setup.ts for tests
 ```
 
-Tests are colocated with source (`*.test.tsx`). Routing, storage, and Playwright are not added yet.
+Tests are colocated with source (`*.test.tsx`). Routing and Playwright are not added yet.

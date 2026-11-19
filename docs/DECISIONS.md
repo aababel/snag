@@ -36,3 +36,9 @@ Lightweight ADR log. Newest at the bottom. Format: date, decision, alternatives,
 - **Decision:** `docs/` and `CLAUDE.md` are in `.prettierignore`; `.claude/` and the lockfile too.
 - **Alternatives:** reformat the docs to Prettier style.
 - **Reason:** Keeps hand-maintained docs (tables) and the vendored skill unchanged; `format:check` still covers all code, config, and README.
+
+## 2026-11-18 — Promise-based storage interface with explicit Result types
+
+- **Decision:** `StorageAdapter` methods return `Promise<Result<...>>`; expected failures (corrupt JSON, failed validation, unsupported version, migration failure, quota exceeded, storage unavailable) are returned as typed error values, not thrown. Data is wrapped in a `{ schemaVersion, data }` envelope under `snag:`-prefixed keys, with stepwise migrations and a caller-supplied validator on every read.
+- **Alternatives:** synchronous API matching `localStorage`; throwing typed exceptions; a result/option library.
+- **Reason:** Promises let a remote backend (Supabase) replace localStorage without changing callers. Result values force callers to handle failure, which matters because localStorage can be unavailable (Safari private mode) or full. A tiny local `Result` type avoids a new dependency.
