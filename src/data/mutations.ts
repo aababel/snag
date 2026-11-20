@@ -324,6 +324,21 @@ export function setConsiderMargin(percent: number): Mutation<null> {
     )
 }
 
+/** Budget and consider margin in one commit, so they save together or not at all. */
+export function setSettings(
+  budgetCents: Cents | null,
+  considerMarginPercent: number,
+): Mutation<null> {
+  return (data) =>
+    finish(
+      {
+        ...data,
+        settings: { ...data.settings, budgetCents, considerMarginPercent },
+      },
+      null,
+    )
+}
+
 export interface TaskInput {
   title: string
   kind: TaskKind

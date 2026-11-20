@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { useData } from '../../data/DataProvider'
-import { setBudget, setConsiderMargin } from '../../data/mutations'
+import { setSettings } from '../../data/mutations'
 import { formatMoneyInput, parseMoney } from '../../domain/money'
 import { Button } from '../../shared/ui/Button'
 import { TextField } from '../../shared/ui/Field'
@@ -38,11 +38,8 @@ export function BudgetSettings() {
     setErrors(next)
     if (Object.keys(next).length > 0) return
 
-    const first = await commit(setBudget(budgetValue))
-    const second = first.ok
-      ? await commit(setConsiderMargin(marginValue))
-      : first
-    setMessage(second.ok ? 'Saved.' : second.error)
+    const saved = await commit(setSettings(budgetValue, marginValue))
+    setMessage(saved.ok ? 'Saved.' : saved.error)
   }
 
   return (

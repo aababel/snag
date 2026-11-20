@@ -14,6 +14,7 @@ import {
   setAvailability,
   setBudget,
   setConsiderMargin,
+  setSettings,
   setProductStatus,
   setTaskDone,
   undoPurchase,
@@ -269,6 +270,19 @@ describe('settings', () => {
       run(seed(), setConsiderMargin(20)).data.settings.considerMarginPercent,
     ).toBe(20)
     expect(fails(seed(), setConsiderMargin(150))).toBeTruthy()
+  })
+})
+
+describe('setSettings', () => {
+  it('saves the budget and the margin together', () => {
+    const { settings } = run(seed(), setSettings(250000, 20)).data
+    expect(settings).toEqual({ budgetCents: 250000, considerMarginPercent: 20 })
+  })
+
+  it('changes neither when one of them is invalid', () => {
+    const before = seed()
+    expect(fails(before, setSettings(250000, 150))).toBeTruthy()
+    expect(before.settings.budgetCents).toBeNull()
   })
 })
 
