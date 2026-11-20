@@ -94,3 +94,14 @@ Lightweight ADR log. Newest at the bottom. Format: date, decision, alternatives,
 - **Decision:** Export writes `{ app: "snag", schemaVersion, exportedAt, data }` as JSON (`snag-backup-YYYY-MM-DD.json`). Import reads the chosen file, rejects anything over 5,000,000 characters, parses JSON in a try/catch, validates the envelope and then the whole dataset with the same zod schemas and integrity checks used for storage, and only after a confirmation step ("replaces everything currently on this device", with counts for both sides) writes it. Any failure shows a plain-language reason and leaves current data untouched. Only the current schema version is importable until a migration exists; newer versions get an "update Snag" message. The theme preference is a device setting and is not part of the backup.
 - **Alternatives:** merge on import; silently accept partial data.
 - **Reason:** Untrusted input must never partially corrupt state.
+
+## 2026-11-20 — Multi-tab safety: functional commits plus reload on change
+
+- **Decision:** `DataProvider.commit` no longer writes from its in-memory snapshot. Inside the serialized queue it reads the stored document, applies the mutation to that fresh value, validates, and writes. The provider reloads stored data on a `storage` event for the `snag:data` key (or a cleared storage area), on `focus`, and when the page becomes visible; reloads go through the same queue and are skipped when nothing changed. Residual risk: a write from another tab can land between our read and our write (localStorage has no compare-and-swap); that window is a few microtasks. If stored data is missing or unreadable at commit time the change is refused with a message instead of resurrecting the old snapshot.
+- **Alternatives:** Web Locks API around read-modify-write (not testable in jsdom, adds a feature-detect branch); a per-record storage layout (larger data-model change); a version counter with retry (more code for the same practical protection).
+- **Reason:** Smallest change that stops silent lost updates between a home-screen app and a Safari tab. Tested with two providers on one shared adapter (`src/data/multiTab.test.tsx`).
+
+## 2026-11-20 — Load errors: no reset for newer data; backup before any reset
+
+- **Decision:** The load-error screen never offers "Start over" for `unsupported-version` (data written by a newer Snag) or `unavailable`. For the remaining unreadable cases, replacing the data first copies the raw stored string to `snag:data.backup`; if that copy fails nothing is replaced. The confirmation copy says where the copy is kept. The backup key is not read or restored by the app; it exists so the data can be recovered by hand.
+- **Reason:** A reset must never destroy data that is only unreadable to this version of the app.

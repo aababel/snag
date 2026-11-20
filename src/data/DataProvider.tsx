@@ -11,7 +11,7 @@ import {
 import { useStore } from '../app/StorageContext'
 import { createSeedData, parseSnagData, type SnagData } from '../domain'
 import { err, ok, type Result } from '../shared/storage/result'
-import type { StorageError } from '../shared/storage'
+import { namespacedKey, type StorageError } from '../shared/storage'
 import { Button } from '../shared/ui/Button'
 import type { Deps, Mutation } from './mutations'
 
@@ -102,12 +102,33 @@ export function DataProvider({ children }: { children: ReactNode }) {
     }
   }, [store, attempt])
 
+  // Every change runs through one queue and starts from what is stored right
+  // now, not from this tab's snapshot, so another tab's changes are never
+  // overwritten. (A write from another tab can still land between our read and
+  // our write; localStorage has no compare-and-swap. That window is a few
+  // microtasks wide and is accepted for a single-user app.)
+  const enqueue = useCallback(<T,>(task: () => Promise<T>): Promise<T> => {
+    const result = queue.current.then(task)
+    queue.current = result.catch(() => undefined)
+    return result
+  }, [])
+
   const commit = useCallback(
-    <T,>(mutation: Mutation<T>): Promise<Result<T, string>> => {
-      const run = async (): Promise<Result<T, string>> => {
-        const current = dataRef.current
-        if (!current) return err('Your data is still loading.')
-        const applied = mutation(current, realDeps)
+    <T,>(mutation: Mutation<T>): Promise<Result<T, string>> =>
+      enqueue(async (): Promise<Result<T, string>> => {
+        if (!dataRef.current) return err('Your data is still loading.')
+        const fresh = await store.read(DATA_KEY, parseSnagData)
+        if (!fresh.ok) {
+          const message = describeStorageError(fresh.error)
+          setSaveError(message)
+          return err(message)
+        }
+        if (fresh.value === null) {
+          return err(
+            'Your saved data is missing. Reload the page; nothing was changed.',
+          )
+        }
+        const applied = mutation(fresh.value, realDeps)
         if (!applied.ok) return err(applied.error)
         const written = await store.write(DATA_KEY, applied.value.data)
         if (!written.ok) {
@@ -119,14 +140,54 @@ export function DataProvider({ children }: { children: ReactNode }) {
         dataRef.current = applied.value.data
         setState({ status: 'ready', data: applied.value.data })
         return ok(applied.value.value)
-      }
-      // One write at a time, so two quick taps cannot overwrite each other.
-      const result = queue.current.then(run)
-      queue.current = result.catch(() => undefined)
-      return result
-    },
-    [store],
+      }),
+    [store, enqueue],
   )
+
+  // Picks up changes made by another tab or window.
+  const refresh = useCallback(
+    () =>
+      enqueue(async () => {
+        if (!dataRef.current) return
+        const read = await store.read(DATA_KEY, parseSnagData)
+        if (!read.ok) {
+          setSaveError(
+            `Another tab changed your data, but it could not be read here. ${describeStorageError(read.error)}`,
+          )
+          return
+        }
+        if (read.value === null) return
+        if (JSON.stringify(read.value) === JSON.stringify(dataRef.current)) {
+          return
+        }
+        dataRef.current = read.value
+        setState({ status: 'ready', data: read.value })
+      }),
+    [store, enqueue],
+  )
+
+  useEffect(() => {
+    const onStorage = (event: StorageEvent) => {
+      // A null key means the whole storage area was cleared.
+      if (event.key === null || event.key === namespacedKey(DATA_KEY)) {
+        void refresh()
+      }
+    }
+    // The storage event is the prompt path; focus and visibility cover tabs
+    // that were suspended (iOS especially) and missed it.
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') void refresh()
+    }
+    const onFocus = () => void refresh()
+    window.addEventListener('storage', onStorage)
+    window.addEventListener('focus', onFocus)
+    document.addEventListener('visibilitychange', onVisible)
+    return () => {
+      window.removeEventListener('storage', onStorage)
+      window.removeEventListener('focus', onFocus)
+      document.removeEventListener('visibilitychange', onVisible)
+    }
+  }, [refresh])
 
   const resetToSeed = useCallback(async () => {
     // Keep the unreadable value so it can be recovered; no backup, no reset.

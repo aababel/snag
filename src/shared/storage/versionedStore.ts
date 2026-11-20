@@ -8,6 +8,11 @@ import type {
 
 const KEY_PREFIX = 'snag:'
 
+/** The key as the backend sees it, which is what `storage` events report. */
+export function namespacedKey(key: string): string {
+  return `${KEY_PREFIX}${key}`
+}
+
 type Envelope = { schemaVersion: number; data: unknown }
 
 export interface VersionedStore {
@@ -67,7 +72,7 @@ export function createVersionedStore(
     throw new RangeError('schemaVersion must be a positive integer')
   }
 
-  const fullKey = (key: string) => `${KEY_PREFIX}${key}`
+  const fullKey = namespacedKey
 
   return {
     async read<T>(key: string, validate: Validator<T>) {
