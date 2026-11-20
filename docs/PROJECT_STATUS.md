@@ -1,6 +1,6 @@
 # Project Status — Snag
 
-_Last updated: 2026-11-20_
+_Last updated: 2026-11-19_
 
 ## Summary
 
@@ -21,7 +21,7 @@ Between M5 and M6: all M2 to M5 roadmap items are built; M6 (release checks, own
 | Design | Done | `docs/DESIGN.md`; tokens in `src/app/index.css`; contrast measured |
 | Tests | 296 unit and component tests (domain coverage 99.24% statements, 96.93% branches); 52 e2e runs (26 specs per desktop and mobile profile, including axe) | Local e2e uses Edge (52 passed 2026-11-20); CI uses Chromium |
 | CI | `check` and `e2e` jobs | See the PR for the latest run |
-| Deployment | Not started | Vercel planned; not touched |
+| Deployment | Config only | `vercel.json` (SPA rewrite, `npm run build`, `dist`) on PR `chore/vercel-config`; Vercel project not created or touched, nothing deployed |
 
 ## Tech Stack
 

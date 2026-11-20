@@ -47,7 +47,7 @@ Docs: `PROJECT_STATUS`, `SESSION_HANDOFF`, `ROADMAP`, `PRODUCT_REQUIREMENTS`, `A
 - Bug fixes start with a failing regression test. Tests are deterministic (no real network or time) and test behavior, not implementation. Never skip, delete, or weaken a test to make it pass.
 - Coverage target: at least 80% statements and branches for pricing and budget modules. No repo-wide requirement during foundation.
 - A milestone is done only when all applicable checks have run: type check, ESLint, Prettier check, unit tests, production build, relevant Playwright e2e.
-- CI (GitHub Actions) runs typecheck, lint, format check, unit tests, and build on pull requests and pushes to `main`; set up once the foundation exists.
+- CI (GitHub Actions) runs typecheck, lint, format check, unit tests, and build on pull requests and pushes to `main`; the workflow lives in `.github/workflows/ci.yml`.
 
 ## Git and GitHub
 
