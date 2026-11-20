@@ -4,6 +4,7 @@ import { useNavigate, useParams } from 'react-router'
 import { useData } from '../../data/DataProvider'
 import { deleteList, updateList } from '../../data/mutations'
 import { summarizeBudget, type Product } from '../../domain'
+import { useToday } from '../../shared/hooks/useToday'
 import { BackLink } from '../../shared/ui/BackLink'
 import { Button, LinkButton } from '../../shared/ui/Button'
 import { ConfirmButton } from '../../shared/ui/ConfirmButton'
@@ -16,6 +17,7 @@ import { ListForm } from './ListForm'
 export function ListDetailPage() {
   const { listId = '' } = useParams()
   const { data, commit } = useData()
+  const today = useToday()
   const navigate = useNavigate()
   const [renaming, setRenaming] = useState(false)
 
@@ -107,6 +109,7 @@ export function ListDetailPage() {
                     product={product}
                     observations={data.observations}
                     settings={data.settings}
+                    today={today}
                   />
                 ))}
               </ul>

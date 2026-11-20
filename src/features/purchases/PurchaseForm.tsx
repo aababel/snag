@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { useData } from '../../data/DataProvider'
 import { recordPurchase } from '../../data/mutations'
-import { toIsoDate } from '../../domain/dates'
+import { useToday } from '../../shared/hooks/useToday'
 import { Button } from '../../shared/ui/Button'
 import { TextField } from '../../shared/ui/Field'
 import {
@@ -23,7 +23,7 @@ export function PurchaseForm({
   onDone: () => void
 }) {
   const { commit } = useData()
-  const today = toIsoDate(new Date())
+  const today = useToday()
   const [values, setValues] = useState<PurchaseFormValues>({
     item: initialItem,
     purchasedOn: today,

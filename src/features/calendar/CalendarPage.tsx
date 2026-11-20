@@ -7,12 +7,8 @@ import {
 } from 'lucide-react'
 import { useState } from 'react'
 import { useData } from '../../data/DataProvider'
-import {
-  formatDate,
-  monthGrid,
-  monthTitle,
-  toIsoDate,
-} from '../../domain/dates'
+import { formatDate, monthGrid, monthTitle } from '../../domain/dates'
+import { useToday } from '../../shared/hooks/useToday'
 import { Button } from '../../shared/ui/Button'
 import { EmptyState } from '../../shared/ui/EmptyState'
 import { PageHeader } from '../../shared/ui/PageHeader'
@@ -35,7 +31,7 @@ function describeMarks(own: number, promotions: number): string {
 
 export function CalendarPage() {
   const { data } = useData()
-  const today = toIsoDate(new Date())
+  const today = useToday()
   const [selected, setSelected] = useState(today)
   const [view, setView] = useState(() => ({
     year: Number(today.slice(0, 4)),

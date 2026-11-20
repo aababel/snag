@@ -13,7 +13,8 @@ import {
   recommend,
   type Availability,
 } from '../../domain'
-import { formatDate, toIsoDate } from '../../domain/dates'
+import { formatDate } from '../../domain/dates'
+import { useToday } from '../../shared/hooks/useToday'
 import { BackLink } from '../../shared/ui/BackLink'
 import { Button, LinkButton } from '../../shared/ui/Button'
 import { ConfirmButton } from '../../shared/ui/ConfirmButton'
@@ -37,6 +38,7 @@ export function ProductDetailPage() {
   const { listId = '', productId = '' } = useParams()
   const { data, commit } = useData()
   const navigate = useNavigate()
+  const today = useToday()
   const [deleteError, setDeleteError] = useState<string | null>(null)
 
   const product = data.products.find(
@@ -54,7 +56,6 @@ export function ProductDetailPage() {
   }
 
   const list = data.lists.find((l) => l.id === product.listId)
-  const today = toIsoDate(new Date())
   const history = historyFor(product.id, data.observations)
   const verdict = recommend(product, data.observations, data.settings, today)
   const meta = productMeta(product)

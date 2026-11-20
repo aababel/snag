@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { addObservation } from '../../data/mutations'
 import { useData } from '../../data/DataProvider'
-import { toIsoDate } from '../../domain/dates'
+import { useToday } from '../../shared/hooks/useToday'
 import { Button } from '../../shared/ui/Button'
 import { TextField } from '../../shared/ui/Field'
 import {
@@ -12,7 +12,7 @@ import {
 
 export function ObservationForm({ productId }: { productId: string }) {
   const { commit } = useData()
-  const today = toIsoDate(new Date())
+  const today = useToday()
   const [values, setValues] = useState<ObservationFormValues>({
     price: '',
     observedOn: today,

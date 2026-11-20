@@ -1,11 +1,12 @@
 import { Link } from 'react-router'
 import { useData } from '../../data/DataProvider'
 import { summarizeBudget } from '../../domain'
-import { formatDate, toIsoDate } from '../../domain/dates'
+import { formatDate } from '../../domain/dates'
 import { groupTasks } from '../calendar/calendar'
 import { TaskList } from '../calendar/TaskList'
 import { StatusChip } from '../products/StatusChip'
 import { BudgetStatus } from '../purchases/BudgetStatus'
+import { useToday } from '../../shared/hooks/useToday'
 import { EmptyState } from '../../shared/ui/EmptyState'
 import { Money } from '../../shared/ui/Money'
 import { PageHeader } from '../../shared/ui/PageHeader'
@@ -19,7 +20,7 @@ const CHIP_FOR: Partial<Record<AttentionKind, 'BUY_NOW' | 'UNKNOWN'>> = {
 
 export function DashboardPage() {
   const { data } = useData()
-  const today = toIsoDate(new Date())
+  const today = useToday()
   const summary = summarizeBudget(data)
   const attention = attentionItems(data, today)
   const groups = groupTasks(data.tasks, today)

@@ -6,7 +6,7 @@ import {
   type Product,
   type Settings,
 } from '../../domain'
-import { formatDate, toIsoDate } from '../../domain/dates'
+import { formatDate } from '../../domain/dates'
 import { Money } from '../../shared/ui/Money'
 import { ProductImage } from './ProductImage'
 import { StatusChip, type ChipKind } from './StatusChip'
@@ -33,10 +33,13 @@ export function ProductCard({
   product,
   observations,
   settings,
+  today,
 }: {
   product: Product
   observations: readonly PriceObservation[]
   settings: Settings
+  /** Local `YYYY-MM-DD`, from `useToday`. */
+  today: string
 }) {
   const latest = latestObservation(product.id, observations)
   const meta = productMeta(product)
@@ -74,12 +77,7 @@ export function ProductCard({
           </p>
           <div className="mt-3">
             <StatusChip
-              kind={chipKindFor(
-                product,
-                observations,
-                settings,
-                toIsoDate(new Date()),
-              )}
+              kind={chipKindFor(product, observations, settings, today)}
             />
           </div>
         </div>
