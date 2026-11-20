@@ -40,6 +40,51 @@ describe('export', () => {
     expect(parsed.ok && parsed.value.data.products).toHaveLength(7)
     click.mockRestore()
   })
+
+  it('attaches the link before clicking and revokes the file URL only later', async () => {
+    renderApp('/settings')
+    await screen.findByRole('heading', { name: 'Your data' })
+
+    const revoke = vi.fn()
+    URL.createObjectURL = vi.fn(() => 'blob:test')
+    URL.revokeObjectURL = revoke
+    let connectedAtClick: boolean | undefined
+    const click = vi
+      .spyOn(HTMLAnchorElement.prototype, 'click')
+      .mockImplementation(function (this: HTMLAnchorElement) {
+        connectedAtClick = this.isConnected
+      })
+    vi.useFakeTimers({ toFake: ['setTimeout'] })
+    try {
+      fireEvent.click(screen.getByRole('button', { name: 'Export a backup' }))
+
+      // Safari and Firefox can cancel the download if the URL dies right away.
+      expect(connectedAtClick).toBe(true)
+      expect(revoke).not.toHaveBeenCalled()
+
+      vi.runAllTimers()
+      expect(revoke).toHaveBeenCalledWith('blob:test')
+      expect(document.querySelector('a[download]')).toBeNull()
+    } finally {
+      vi.useRealTimers()
+      click.mockRestore()
+    }
+  })
+})
+
+describe('import preview date', () => {
+  afterEach(() => vi.unstubAllEnvs())
+
+  it("shows the date in the viewer's time zone, not the UTC date", async () => {
+    // 23:30 UTC on Nov 19 is already Nov 20 in New Zealand.
+    vi.stubEnv('TZ', 'Pacific/Auckland')
+    renderApp('/settings')
+    await screen.findByRole('heading', { name: 'Your data' })
+    chooseFile(
+      createExport(createSeedData(fixedClock), '2026-11-19T23:30:00.000Z'),
+    )
+    expect(await screen.findByText(/made on Nov 20, 2026/)).toBeInTheDocument()
+  })
 })
 
 describe('import', () => {

@@ -12,6 +12,9 @@ import {
   type ImportPreview,
 } from './backup'
 
+/** Long enough for any browser to start reading the file before it is freed. */
+const REVOKE_AFTER_MS = 30_000
+
 function download(filename: string, text: string) {
   const url = URL.createObjectURL(
     new Blob([text], { type: 'application/json' }),
@@ -19,8 +22,12 @@ function download(filename: string, text: string) {
   const link = document.createElement('a')
   link.href = url
   link.download = filename
+  // Safari and Firefox ignore clicks on links that are not in the document, and
+  // can cancel the download if the URL is revoked immediately.
+  document.body.append(link)
   link.click()
-  URL.revokeObjectURL(url)
+  link.remove()
+  setTimeout(() => URL.revokeObjectURL(url), REVOKE_AFTER_MS)
 }
 
 export function DataTransfer() {
@@ -123,7 +130,7 @@ export function DataTransfer() {
         >
           <p className="text-ink">
             This backup was made on{' '}
-            {formatDate(preview.exportedAt.slice(0, 10))} and holds{' '}
+            {formatDate(toIsoDate(new Date(preview.exportedAt)))} and holds{' '}
             {describeData(preview.data)}.
           </p>
           <p className="mt-2 text-sm text-muted">
