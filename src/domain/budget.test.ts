@@ -104,6 +104,22 @@ describe('summarizeBudget budget math', () => {
     expect(s.budgetAfterPlanCents).toBe(35780) // minus 4000 still to buy at target
   })
 
+  it('counts wanted items with no target that the plan leaves out', () => {
+    const s = summarizeBudget({
+      products: [
+        ...products,
+        makeProduct({ id: 'c', referenceCents: 3000, targetCents: null }),
+        makeProduct({ id: 'd', referenceCents: null, targetCents: null }),
+        // Skipped and purchased items are not "still to buy".
+        makeProduct({ id: 'e', status: 'skipped', targetCents: null }),
+      ],
+      purchases,
+      settings: { budgetCents: 50000 },
+    })
+    expect(s.excludedFromPlanCount).toBe(2)
+    expect(s.budgetAfterPlanCents).toBe(35780)
+  })
+
   it('goes negative when over budget', () => {
     const s = summarizeBudget({
       products,

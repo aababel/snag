@@ -52,6 +52,11 @@ export interface BudgetSummary {
   budgetRemainingCents: Cents | null
   /** Budget minus spent minus items still to buy at target. */
   budgetAfterPlanCents: Cents | null
+  /**
+   * Wanted items with no target. They add nothing to `budgetAfterPlanCents`,
+   * so that figure is understated by whatever they will cost.
+   */
+  excludedFromPlanCount: number
   /** Reference prices of every non-skipped product, bought or not. */
   referenceTotal: Tally
   /** Reference prices of items still to buy (excludes tax and shipping). */
@@ -93,6 +98,7 @@ export function summarizeBudget(input: BudgetInput): BudgetSummary {
       budgetCents === null
         ? null
         : budgetCents - spentCents - remainingAtTarget.cents,
+    excludedFromPlanCount: remainingAtTarget.unpricedCount,
     referenceTotal: tally(inPlan.map((p) => p.referenceCents)),
     remainingEstimate: tally(wanted.map((p) => p.referenceCents)),
     targetTotal,

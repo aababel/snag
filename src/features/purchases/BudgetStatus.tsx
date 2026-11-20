@@ -73,6 +73,15 @@ export function BudgetStatus({ summary }: { summary: BudgetSummary }) {
           , before tax and shipping.
         </p>
       ) : null}
+      {summary.excludedFromPlanCount > 0 ? (
+        <p className="mt-1 text-sm text-muted">
+          {summary.excludedFromPlanCount}{' '}
+          {summary.excludedFromPlanCount === 1
+            ? 'item without a target is'
+            : 'items without a target are'}{' '}
+          not counted, so the real total will be higher.
+        </p>
+      ) : null}
     </div>
   )
 }
