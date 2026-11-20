@@ -5,6 +5,7 @@ import { useData } from '../../data/DataProvider'
 import { deleteTask, setTaskDone } from '../../data/mutations'
 import type { Task, TaskKind } from '../../domain'
 import { formatDate } from '../../domain/dates'
+import { isConfirmedPromotion } from './calendar'
 
 export const TASK_KIND_LABELS: Record<TaskKind, string> = {
   'price-check': 'Price check',
@@ -42,7 +43,8 @@ function TaskRow({ task, showDate }: { task: Task; showDate: boolean }) {
     ? data.products.find((p) => p.id === task.productId)
     : undefined
   const isPromotion = task.kind === 'promotion'
-  const Icon = isPromotion ? Tag : CalendarCheck
+  const confirmed = isConfirmedPromotion(task)
+  const Icon = confirmed ? Tag : CalendarCheck
 
   return (
     <li className="flex items-start gap-3 rounded-card border border-line bg-surface p-3">
@@ -63,9 +65,11 @@ function TaskRow({ task, showDate }: { task: Task; showDate: boolean }) {
         <p className="mt-0.5 flex flex-wrap items-center gap-x-2 text-xs text-muted">
           <span className="inline-flex items-center gap-1">
             <Icon aria-hidden="true" size={14} />
-            {isPromotion
+            {confirmed
               ? 'Confirmed promotion'
-              : `My check: ${TASK_KIND_LABELS[task.kind].toLowerCase()}`}
+              : isPromotion
+                ? 'Promotion, source not verified'
+                : `My check: ${TASK_KIND_LABELS[task.kind].toLowerCase()}`}
           </span>
           {showDate && task.dueOn ? (
             <span>{formatDate(task.dueOn)}</span>

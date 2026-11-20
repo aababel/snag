@@ -39,6 +39,28 @@ export function tasksOn(tasks: readonly Task[], date: string): Task[] {
   return tasks.filter((t) => t.dueOn === date).sort(byDueThenTitle)
 }
 
+const SOURCE_LINK = /https?:\/\/\S+/i
+
+/**
+ * Whether a source note says enough to call a promotion confirmed: a link, or
+ * at least two words and ten characters ("Retailer email"). Snag cannot check
+ * the claim; this only filters out throwaway notes like "yes".
+ */
+export function isSourceNoteEnough(note: string): boolean {
+  const text = note.trim()
+  if (SOURCE_LINK.test(text)) return true
+  return text.length >= 10 && text.split(/\s+/).length >= 2
+}
+
+/** A promotion task whose source note is enough to show it as confirmed. */
+export function isConfirmedPromotion(task: Task): boolean {
+  return (
+    task.kind === 'promotion' &&
+    task.sourceNote !== null &&
+    isSourceNoteEnough(task.sourceNote)
+  )
+}
+
 export interface DayMarks {
   /** Your own scheduled checks and reminders. */
   own: number
@@ -51,7 +73,7 @@ export function marksFor(tasks: readonly Task[], date: string): DayMarks {
   const marks: DayMarks = { own: 0, promotions: 0 }
   for (const task of tasks) {
     if (task.dueOn !== date) continue
-    if (task.kind === 'promotion') marks.promotions += 1
+    if (isConfirmedPromotion(task)) marks.promotions += 1
     else marks.own += 1
   }
   return marks

@@ -1,5 +1,11 @@
 import type { Task } from '../../domain'
-import { groupTasks, marksFor, tasksOn } from './calendar'
+import {
+  groupTasks,
+  isConfirmedPromotion,
+  isSourceNoteEnough,
+  marksFor,
+  tasksOn,
+} from './calendar'
 
 function task(overrides: Partial<Task>): Task {
   return {
@@ -65,5 +71,50 @@ describe('tasksOn and marksFor', () => {
   it('keeps your own checks apart from confirmed promotions', () => {
     expect(marksFor(tasks, '2026-11-27')).toEqual({ own: 2, promotions: 1 })
     expect(marksFor(tasks, '2026-12-01')).toEqual({ own: 0, promotions: 0 })
+  })
+})
+
+describe('what counts as a confirmed promotion', () => {
+  it('accepts a link, or a note of a few real words', () => {
+    for (const note of [
+      'https://example.com/sale',
+      'see http://x.co/a',
+      'Retailer email',
+      'Nordstrom homepage banner',
+    ]) {
+      expect(isSourceNoteEnough(note)).toBe(true)
+    }
+  })
+
+  it('rejects empty, one-word and very short notes', () => {
+    for (const note of ['', '   ', 'yes', 'confirmed', 'idk maybe', 'a b c']) {
+      expect(isSourceNoteEnough(note)).toBe(false)
+    }
+  })
+
+  it('only promotions with enough of a source are confirmed', () => {
+    const base = task({ kind: 'promotion' })
+    expect(
+      isConfirmedPromotion({ ...base, sourceNote: 'Retailer email' }),
+    ).toBe(true)
+    expect(isConfirmedPromotion({ ...base, sourceNote: 'sure' })).toBe(false)
+    expect(
+      isConfirmedPromotion({
+        ...task({ kind: 'price-check' }),
+        sourceNote: 'Retailer email',
+      }),
+    ).toBe(false)
+  })
+
+  it('counts a promotion with a weak source as your own check on the calendar', () => {
+    const tasks = [
+      task({
+        id: 'p',
+        dueOn: '2026-11-27',
+        kind: 'promotion',
+        sourceNote: 'sure',
+      }),
+    ]
+    expect(marksFor(tasks, '2026-11-27')).toEqual({ own: 1, promotions: 0 })
   })
 })

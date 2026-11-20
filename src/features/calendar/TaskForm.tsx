@@ -4,6 +4,7 @@ import { addTask } from '../../data/mutations'
 import { TASK_KINDS, type TaskKind } from '../../domain'
 import { Button } from '../../shared/ui/Button'
 import { SelectField, TextField } from '../../shared/ui/Field'
+import { isSourceNoteEnough } from './calendar'
 import { TASK_KIND_LABELS } from './TaskList'
 
 export function TaskForm({
@@ -28,6 +29,9 @@ export function TaskForm({
     if (title.trim() === '') next.title = 'Say what you want to do.'
     if (kind === 'promotion' && sourceNote.trim() === '') {
       next.source = 'Say where the retailer announced it.'
+    } else if (kind === 'promotion' && !isSourceNoteEnough(sourceNote)) {
+      next.source =
+        'Add a link, or say who announced it (at least two words, like "Retailer email").'
     }
     setErrors(next)
     if (Object.keys(next).length > 0) return
