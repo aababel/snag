@@ -19,7 +19,7 @@ Between M5 and M6: all M2 to M5 roadmap items are built; M6 (release checks, own
 | Data (`src/data`) | Done | Pure mutations; provider with seed on first run, validation, serialized saves applied to freshly read data, cross-tab reload, error states, backup before any reset |
 | Features | Done (MVP) | Dashboard, lists, items, price history chart, calendar and tasks, purchases and budget, settings, backup |
 | Design | Done | `docs/DESIGN.md`; tokens in `src/app/index.css`; contrast measured |
-| Tests | 295 unit and component tests (domain coverage 99.24% statements, 96.93% branches); 52 e2e runs (26 specs per desktop and mobile profile, including axe) | Local e2e uses Edge (52 passed 2026-11-20); CI uses Chromium |
+| Tests | 296 unit and component tests (domain coverage 99.24% statements, 96.93% branches); 52 e2e runs (26 specs per desktop and mobile profile, including axe) | Local e2e uses Edge (52 passed 2026-11-20); CI uses Chromium |
 | CI | `check` and `e2e` jobs | See the PR for the latest run |
 | Deployment | Not started | Vercel planned; not touched |
 
@@ -35,11 +35,8 @@ See `CHANGELOG.md` and the commit history of `feat/mvp-build`.
 
 - Real mobile Safari and real safe-area insets are untested (desktop Edge and Chromium profiles only).
 - Provisional decisions awaiting owner review: recommendation rules, budget/tax/shipping handling, data model, backup format, calendar rules.
-- `CLAUDE.md` Git section still says "No remote exists yet"; `origin` is github.com/aababel/snag. Left for the owner to edit.
 - Branch protection and Vercel are not set up. TypeScript is pinned to 6.0.3 and jsdom to 29.1.1 (see DECISIONS.md).
 - Two tabs: changes no longer overwrite each other, but a write from another tab can still land between a commit's read and write (no compare-and-swap in localStorage). No cross-device sync.
-- Deleting a whole list that contains a purchased item still deletes the purchase record.
-- `setBudget` and `setConsiderMargin` mutations are now unused by the app (superseded by `setSettings`).
 
 ## Open Questions
 

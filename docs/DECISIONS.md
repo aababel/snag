@@ -136,9 +136,15 @@ Lightweight ADR log. Newest at the bottom. Format: date, decision, alternatives,
 
 ## 2026-11-20 — Purchased items cannot be deleted; undo shows what is lost
 
-- **Decision:** `deleteProduct` refuses a purchased product ("Undo the purchase first"). The undo confirmation says tax, shipping, discount and return details are discarded. Deleting a whole list that contains a purchased item still removes those purchases (not changed in this pass; see the handoff).
+- **Decision:** `deleteProduct` refuses a purchased product ("Undo the purchase first"). The undo confirmation says tax, shipping, discount and return details are discarded. Deleting a list that contains a purchased item is refused too (see the next entry).
 - **Reason:** Deleting must not silently change "spent".
 
 ## 2026-11-20 — Backup download timing
 
 - **Decision:** The export link is attached to the document before the click and the object URL is revoked 30 seconds later, so Safari and Firefox can start the download.
+
+## 2026-11-20 — Lists with purchased items cannot be deleted (block, not confirm)
+
+- **Decision:** `deleteList` refuses when any item in the list is purchased, with a message naming those items and saying to undo each purchase first. The list page shows the message instead of the usual confirmation. This matches the existing rule for deleting a single purchased item. The seeded Christmas 2026 list (which holds the backpack purchase) therefore cannot be deleted until that purchase is undone.
+- **Alternatives:** a confirmation naming the purchases and the change to the spent total. It is more code and wording, and it still lets a one-tap-and-confirm erase money records.
+- **Reason:** Simpler, and consistent: purchase records are only removed by an explicit undo. Also removed the unused `setBudget` and `setConsiderMargin` mutations (superseded by `setSettings`; only their own tests referenced them).
