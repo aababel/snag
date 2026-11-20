@@ -3,19 +3,21 @@
 _Overwritten each session._
 
 - **Date:** 2026-11-19
-- **Branch:** `chore/vercel-config` from `main`, one PR into `main`. Not merged, not deployed.
+- **Branch:** `docs/deployment-verified` from `main`, one PR into `main`. Not merged.
 - **Model/effort:** Sonnet 5.5, low effort, no subagents.
-- **Task:** Vercel config only.
+- **Task:** record the verified Vercel deployment. Docs only.
 
 ## Done
 
-1. Added `vercel.json`: SPA rewrite of all paths to `/index.html`, `buildCommand` `npm run build`, `outputDirectory` `dist`. Vercel serves existing static files and assets before applying rewrites, so they are unaffected. No env vars or secrets.
-2. Fixed the stale "set up once the foundation exists" line in the Testing section of `CLAUDE.md`.
+- Ticked "Vercel deployment connected" in `docs/ROADMAP.md` (owner verified the deployment by hand).
+- Added the live URL (https://snag-ten-fawn.vercel.app/) and deployment status to `README.md` and `docs/PROJECT_STATUS.md`.
+- Recorded that the owner verified real iPhone Safari by hand (safe-area spacing, export download, refresh on a non-home page); automated tests cover desktop only. Updated the stale "Safari not tested" lines in README, PROJECT_STATUS and the ROADMAP accessibility item's note (that item stays unticked).
 
 ## Verified
 
-Typecheck, ESLint, Prettier check, 296 unit tests and production build pass locally (output in `dist`). Not run: e2e (no app change). Rewrite behavior on Vercel itself is unverified.
+`npm run format:check` only (docs change). The deployment itself was verified by the owner, not by me; I did not open the URL.
 
 ## Next (owner)
 
-- Review and merge the PR, then connect the repo in Vercel (framework preset Vite) and verify a deployment: deep link such as `/lists` loads, assets load. Only then tick "Vercel deployment connected" in `docs/ROADMAP.md` (left unticked).
+- Review and merge. M6: owner review of provisional decisions, then tag the MVP.
+- `docs/DECISIONS.md` ADR line about WebKit not being tested was left as written history.
