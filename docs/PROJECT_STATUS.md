@@ -1,10 +1,10 @@
 # Project Status — Snag
 
-_Last updated: 2026-11-19_
+_Last updated: 2026-11-20_
 
 ## Summary
 
-The MVP feature set is built on the integration branch `feat/mvp-build` (draft PR into `main`, not merged): shell and theming, domain core, lists and items with price history, dashboard, calendar and tasks, purchases and budget, JSON backup and restore. `main` still holds only the foundation (placeholder app plus storage layer). Nothing is deployed, no release is tagged, and several rules are provisional pending owner review (see `docs/DECISIONS.md`).
+The MVP feature set is built on the integration branch `feat/mvp-build` (draft PR into `main`, not merged): shell and theming, domain core, lists and items with price history, dashboard, calendar and tasks, purchases and budget, JSON backup and restore. `main` still holds only the foundation (placeholder app plus storage layer). Nothing is deployed, no release is tagged, and several rules are provisional pending owner review (see `docs/DECISIONS.md`). On 2026-11-20 an independent review's findings were fixed on the branch (data safety, number honesty, small fixes; see `CHANGELOG.md`).
 
 ## Current Phase
 
@@ -16,10 +16,10 @@ Between M5 and M6: all M2 to M5 roadmap items are built; M6 (release checks, own
 |------|--------|-------|
 | Repo / git | `feat/mvp-build` ahead of `main` by the build commits | Remote `origin` = github.com/aababel/snag (private). One draft PR; never merged by the build session |
 | Domain (`src/domain`) | Done | Money, ids, dates, zod schemas and integrity, pricing, recommendation, budget, state, seed. Coverage 99.22% statements, 96.8% branches |
-| Data (`src/data`) | Done | Pure mutations; provider with seed on first run, validation, serialized saves, error states |
+| Data (`src/data`) | Done | Pure mutations; provider with seed on first run, validation, serialized saves applied to freshly read data, cross-tab reload, error states, backup before any reset |
 | Features | Done (MVP) | Dashboard, lists, items, price history chart, calendar and tasks, purchases and budget, settings, backup |
 | Design | Done | `docs/DESIGN.md`; tokens in `src/app/index.css`; contrast measured |
-| Tests | 247 unit and component tests; 52 e2e runs (26 specs per desktop and mobile profile, including axe) | Local e2e uses Edge; CI uses Chromium |
+| Tests | 295 unit and component tests (domain coverage 99.24% statements, 96.93% branches); 52 e2e runs (26 specs per desktop and mobile profile, including axe) | Local e2e uses Edge (52 passed 2026-11-20); CI uses Chromium |
 | CI | `check` and `e2e` jobs | See the PR for the latest run |
 | Deployment | Not started | Vercel planned; not touched |
 
@@ -35,12 +35,14 @@ See `CHANGELOG.md` and the commit history of `feat/mvp-build`.
 
 - Real mobile Safari and real safe-area insets are untested (desktop Edge and Chromium profiles only).
 - Provisional decisions awaiting owner review: recommendation rules, budget/tax/shipping handling, data model, backup format, calendar rules.
-- `CLAUDE.md` still says "no application code yet"; the owner should update its Phase line and Repository Layout (this session did not edit CLAUDE.md).
+- `CLAUDE.md` Git section still says "No remote exists yet"; `origin` is github.com/aababel/snag. Left for the owner to edit.
 - Branch protection and Vercel are not set up. TypeScript is pinned to 6.0.3 and jsdom to 29.1.1 (see DECISIONS.md).
-- No handling of two browser tabs editing at once; no cross-device sync.
+- Two tabs: changes no longer overwrite each other, but a write from another tab can still land between a commit's read and write (no compare-and-swap in localStorage). No cross-device sync.
+- Deleting a whole list that contains a purchased item still deletes the purchase record.
+- `setBudget` and `setConsiderMargin` mutations are now unused by the app (superseded by `setSettings`).
 
 ## Open Questions
 
 - Are the provisional recommendation thresholds (CONSIDER up to target + 15%) right?
-- Should stale price observations expire from recommendations, and after how long?
+- Is the 7-day "recheck" note right, or should stale prices expire or change the verdict?
 - Default Christmas 2026 budget (currently unset).

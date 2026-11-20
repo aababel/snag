@@ -105,3 +105,40 @@ Lightweight ADR log. Newest at the bottom. Format: date, decision, alternatives,
 
 - **Decision:** The load-error screen never offers "Start over" for `unsupported-version` (data written by a newer Snag) or `unavailable`. For the remaining unreadable cases, replacing the data first copies the raw stored string to `snag:data.backup`; if that copy fails nothing is replaced. The confirmation copy says where the copy is kept. The backup key is not read or restored by the app; it exists so the data can be recovered by hand.
 - **Reason:** A reset must never destroy data that is only unreadable to this version of the app.
+
+## 2026-11-20 — Import plausibility rules live in the importer, not the storage schema
+
+- **Decision:** `parseImport(text, today)` applies extra checks after the schema and integrity checks (`implausibleReason` in `src/features/settings/backup.ts`): no price or purchase dated after tomorrow (one day of slack for a backup made in a time zone ahead of this one); no observed price of $0; a return deadline not before its purchase date; a discount not larger than the item price (the schema already enforces this; a discount on a $0 item is therefore rejected); `done` must agree with `completedAt` being set; a task cannot be completed before it was created; image links must be `https://`. Product forms apply the same $0 and https rules to new input; `createObservation` also rejects $0.
+- **Deviation from the request, owner review:** "task completedAt before the task date" was implemented as "before the task's `createdAt`". Finishing a task before its due date is normal, so rejecting it would reject honest backups.
+- **Alternatives:** put the rules in the zod schema. Rejected because they depend on today's date or tighten what earlier builds allowed, and a schema failure on stored data makes the whole app unreadable (see the load-error decision above).
+- **Consequence:** a backup exported from an earlier build that contains a $0 observation or a non-https image will not import until that record is fixed; saved data in the browser still loads.
+
+## 2026-11-20 — Old prices keep their category but carry a recheck note
+
+- **Decision:** `recommend(product, observations, settings, today)` takes the local date. When the latest observation is more than 7 days old (`STALE_PRICE_DAYS`) the reason gets "That price is N days old, so recheck it before you act." The status is unchanged. A CONSIDER for an out-of-stock item says it is out of stock.
+- **Alternatives:** downgrade stale BUY NOW to UNKNOWN; expire observations. Both change the verdict on data the user entered; a visible note does not.
+- **Reason:** Stops a months-old price from reading as a current instruction without silently overriding the user's data. The 7-day threshold is provisional (owner review); it is the open question "should stale observations expire" answered conservatively.
+
+## 2026-11-20 — Budget and savings figures name their basis
+
+- **Decision:** `BudgetSummary.excludedFromPlanCount` counts wanted items with no target; `BudgetStatus` (shown on Home and Purchases) says how many are not counted in "left after plan". `savingsUncomparedCount` counts wanted items with a target but no reference; Home says they are left out of the "under the reference prices" comparison. Home states that spent includes entered tax and shipping and that targets are before tax and shipping.
+- **Reason:** Every number is a sum over a subset; the subset is now stated beside the number.
+
+## 2026-11-20 — "Today" is a shared, self-refreshing hook
+
+- **Decision:** `useToday()` (`src/shared/hooks/useToday.ts`) returns the local `YYYY-MM-DD`, rechecks every 30 seconds and on window focus and page visibility, and is used by Home, Calendar, the list and product pages, and the price and purchase forms. Pure logic still receives `today` as an argument.
+- **Reason:** A page left open overnight or resumed on a phone must not keep yesterday as "today". Timers pause in background tabs, hence the events.
+
+## 2026-11-20 — A promotion is "confirmed" only with a link or a real source note
+
+- **Decision:** A promotion task is shown as confirmed (and counted as a promotion on the calendar) only if its source note contains an `http(s)://` link, or is at least 10 characters and at least two words ("Retailer email"). Other promotions are shown as "Promotion, source not verified" and counted as your own checks. The task form rejects a note that does not meet the rule. Snag cannot verify the claim; the rule only filters throwaway notes like "yes".
+- **Reason:** "Confirmed" should not come from a one-word placeholder. Existing stored tasks are not rejected; they are relabelled.
+
+## 2026-11-20 — Purchased items cannot be deleted; undo shows what is lost
+
+- **Decision:** `deleteProduct` refuses a purchased product ("Undo the purchase first"). The undo confirmation says tax, shipping, discount and return details are discarded. Deleting a whole list that contains a purchased item still removes those purchases (not changed in this pass; see the handoff).
+- **Reason:** Deleting must not silently change "spent".
+
+## 2026-11-20 — Backup download timing
+
+- **Decision:** The export link is attached to the document before the click and the object URL is revoked 30 seconds later, so Safari and Firefox can start the download.

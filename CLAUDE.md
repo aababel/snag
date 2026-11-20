@@ -94,7 +94,7 @@ src/
   domain/                 money, schema (zod), pricing, recommendation, budget, purchases, dates, seed
   data/                   DataProvider and pure mutations
   features/               calendar, dashboard, lists, products, purchases, settings (incl. backup)
-  shared/                 storage (versioned localStorage layer), ui components, test helpers
+  shared/                 storage (versioned localStorage layer), ui components, hooks (useToday), test helpers
 ```
 
 Update this section as the structure grows.
