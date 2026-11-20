@@ -56,32 +56,42 @@ export function DashboardPage() {
         <p className="max-w-prose text-lg text-ink">
           You have spent <Money cents={summary.spentCents} /> on{' '}
           {summary.purchaseCount}{' '}
-          {summary.purchaseCount === 1 ? 'purchase' : 'purchases'}.{' '}
+          {summary.purchaseCount === 1 ? 'purchase' : 'purchases'}, including
+          any tax and shipping you entered.{' '}
           {summary.remainingAtTarget.cents > 0 ? (
             <>
               The rest of your list comes to{' '}
-              <Money cents={summary.remainingAtTarget.cents} /> at your targets
+              <Money cents={summary.remainingAtTarget.cents} /> at your targets,
+              before tax and shipping.
               {summary.potentialSavingsCents > 0 ? (
                 <>
-                  , <Money cents={summary.potentialSavingsCents} /> under the
-                  reference prices
+                  {' '}
+                  Those targets are{' '}
+                  <Money cents={summary.potentialSavingsCents} /> under the
+                  reference prices.
                 </>
               ) : null}
-              .
             </>
           ) : null}
         </p>
         {summary.remainingAtTarget.unpricedCount > 0 ? (
           <p className="mt-1 max-w-prose text-sm text-muted">
-            Not counting {summary.remainingAtTarget.unpricedCount}{' '}
-            {summary.remainingAtTarget.unpricedCount === 1 ? 'item' : 'items'}{' '}
-            without a target. Totals leave out tax and shipping.
+            {summary.remainingAtTarget.unpricedCount}{' '}
+            {summary.remainingAtTarget.unpricedCount === 1
+              ? 'item without a target is'
+              : 'items without a target are'}{' '}
+            not counted in the targets total.
           </p>
-        ) : (
+        ) : null}
+        {summary.savingsUncomparedCount > 0 ? (
           <p className="mt-1 max-w-prose text-sm text-muted">
-            Totals leave out tax and shipping you have not entered.
+            {summary.savingsUncomparedCount}{' '}
+            {summary.savingsUncomparedCount === 1
+              ? 'item with a target has no reference price, so it is'
+              : 'items with a target have no reference price, so they are'}{' '}
+            left out of that comparison.
           </p>
-        )}
+        ) : null}
         <div className="mt-5">
           <BudgetStatus summary={summary} />
         </div>

@@ -14,9 +14,19 @@ describe('dashboard', () => {
     expect(
       await screen.findByRole('heading', { name: 'Where you stand' }),
     ).toBeInTheDocument()
-    expect(screen.getByText(/You have spent/).textContent).toMatch(
-      /\$100\.00 on 1 purchase\. The rest of your list comes to \$471\.00 at your targets, \$108\.95 under/,
+    // Each figure states its own basis: what was paid includes entered tax and
+    // shipping; the targets never do.
+    const text = screen.getByText(/You have spent/).textContent
+    expect(text).toMatch(
+      /spent \$100\.00 on 1 purchase, including any tax and shipping you entered\./,
     )
+    expect(text).toMatch(
+      /comes to \$471\.00 at your targets, before tax and shipping\./,
+    )
+    expect(text).toMatch(
+      /Those targets are \$108\.95 under the reference prices\./,
+    )
+    expect(text).not.toMatch(/Totals leave out/)
     expect(screen.getByText(/No budget set/)).toBeInTheDocument()
     expect(
       screen.getByRole('link', { name: 'Set a budget' }),

@@ -65,8 +65,10 @@ export interface BudgetSummary {
   targetTotal: Tally
   /** Targets for items still to buy. */
   remainingAtTarget: Tally
-  /** Reference minus target across items still to buy. */
+  /** Reference minus target across items still to buy that have both. */
   potentialSavingsCents: Cents
+  /** Wanted items with a target but no reference, left out of the savings. */
+  savingsUncomparedCount: number
   /** Reference minus net price paid across purchases of priced products. */
   realizedSavingsCents: Cents
 }
@@ -103,6 +105,9 @@ export function summarizeBudget(input: BudgetInput): BudgetSummary {
     remainingEstimate: tally(wanted.map((p) => p.referenceCents)),
     targetTotal,
     remainingAtTarget,
+    savingsUncomparedCount: wanted.filter(
+      (p) => p.targetCents !== null && p.referenceCents === null,
+    ).length,
     potentialSavingsCents: sumCents(
       wanted.map((p) => savingsCents(p.referenceCents, p.targetCents) ?? 0),
     ),

@@ -120,6 +120,21 @@ describe('summarizeBudget budget math', () => {
     expect(s.budgetAfterPlanCents).toBe(35780)
   })
 
+  it('counts wanted items whose target has no reference to compare with', () => {
+    const s = summarizeBudget({
+      products: [
+        ...products,
+        makeProduct({ id: 'c', referenceCents: null, targetCents: 2000 }),
+        makeProduct({ id: 'd', referenceCents: 3000, targetCents: null }),
+      ],
+      purchases,
+      settings: { budgetCents: null },
+    })
+    // Only 'c' has a target but nothing to compare it with; 'd' has no target.
+    expect(s.savingsUncomparedCount).toBe(1)
+    expect(s.potentialSavingsCents).toBe(1000)
+  })
+
   it('goes negative when over budget', () => {
     const s = summarizeBudget({
       products,

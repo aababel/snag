@@ -67,3 +67,22 @@ describe('Purchases page', () => {
     ).toBeInTheDocument()
   })
 })
+
+describe('Home savings basis', () => {
+  it('says which items the reference comparison leaves out', async () => {
+    const adapter = createMemoryAdapter()
+    const data = createSeedData(fixedClock)
+    await createAppStore(adapter).write('data', {
+      ...data,
+      products: data.products.map((p) =>
+        p.id === SEED_PRODUCT_IDS.ugg ? { ...p, referenceCents: null } : p,
+      ),
+    })
+    renderApp('/', adapter)
+    expect(
+      await screen.findByText(
+        /1 item with a target has no reference price, so it is left out of that comparison\./,
+      ),
+    ).toBeInTheDocument()
+  })
+})
