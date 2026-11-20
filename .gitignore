@@ -10,3 +10,5 @@ coverage
 Thumbs.db
 *.log
 .playwright-mcp/
+test-results/
+playwright-report/

@@ -1,46 +1,28 @@
 # Session Handoff
 
-_Overwrite this file at the end of every session. Keep it short and actionable._
+_Overwritten each session._
 
-## Last Session
+- **Date:** 2026-11-20
+- **Branch:** `feat/mvp-build`, draft PR #4 into `main`. Not merged, not deployed, no tag.
+- **Model/effort:** Sonnet 5.5, medium effort, no subagents.
+- **Task:** three follow-ups to the review-fix session (that session's details: `CHANGELOG.md`, `docs/DECISIONS.md`).
 
-- **Date:** 2026-11-19
-- **Branch:** `chore/playwright-mcp` (PR #3). `main` is at 1e144a6 (PRs #1 and #2 merged).
-- **Goal:** Verify the Playwright MCP and visually check the placeholder.
+## Done
 
-## State
+1. **Deleting a list with purchased items is blocked** (chose block over confirm: simpler, matches the single-item rule). The message names the purchased items and says to undo each purchase first. Tests written first and seen failing: mutation test and list-page test. The seeded Christmas 2026 list (holds the backpack purchase) can no longer be deleted until that purchase is undone. Recorded in `docs/DECISIONS.md`.
+2. **`CLAUDE.md` Git section:** only the stale "No remote exists yet" line changed (remote is the private GitHub repo `aababel/snag`).
+3. **`setBudget` and `setConsiderMargin` removed.** Only their own tests referenced them; their coverage is carried by the `setSettings` tests (a clear-budget case was added).
 
-- **Open PR:** #3 `chore: add project-scoped Playwright MCP for visual QA` (`chore/playwright-mcp`), unmerged. Merging is the user's call.
-- **Merged:** #1 foundation scaffold and CI; #2 typed versioned storage layer.
-- **Branches:** `main`, `chore/playwright-mcp`, `feat/foundation` (merged), `feat/storage` (merged); all in sync with origin. No stashes, no uncommitted work.
-- **Done so far (M1):** Vite + React + strict TS + Tailwind scaffold, ESLint/Prettier/Vitest/RTL, README, CI, storage plumbing (no domain models), Playwright MCP config.
-- **Verified:** Playwright MCP works (pin 0.0.85, msedge). Placeholder viewed at 390x844 and 1280x800, light and dark: no overflow, centered, AA contrast. Safe-area padding is in the CSS but real insets are unverified (desktop reports 0).
-- **Not done:** App shell, Playwright Test, Vercel, branch protection.
+## Numbers
 
-## Next Step
+- 296 unit and component tests pass (was 295). Typecheck, ESLint, Prettier check and production build pass.
+- e2e: 52 passed locally, but see the environment note: it ran against an already-running dev server. CI runs e2e on a clean server.
 
-1. Merge PR #3 (user).
-2. M1 app shell: responsive navigation, light/dark theme. Use `frontend-design`; verify visually.
+## Environment note (action for the owner)
 
-## Setting up a new device
+A dev server (the project's `vite` on port 5173, started outside this session) was running and holds `node_modules/lightningcss-win32-x64-msvc`. My `npm ci` in `C:\dev\snag` failed partway on that locked file and left **`C:\dev\snag\node_modules` incomplete (no `.bin`)**. Source and git are untouched. To repair: stop the dev server, then run `npm ci`. I verified in a scratch copy (fresh `npm ci` there, same lockfile) instead. Playwright reused the running server on 5173 (`reuseExistingServer`), which serves the repo's working tree, so the e2e run did exercise the current code.
 
-1. Install Node 22.13 or newer.
-2. `gh auth login`
-3. `git clone https://github.com/aababel/snag` and `cd snag`
-4. `npm ci`
-5. Run `claude` in the repo and approve the project `playwright` MCP server (and sign in to Claude Code).
-6. `npx -y playwright install chromium` is not needed: `.mcp.json` uses the installed `msedge` channel (Windows). Install Edge or change the browser flag on other platforms.
-7. `npm run dev -- --port 5173 --strictPort` (the MCP only allows `http://localhost:5173`).
+## Noticed, not changed
 
-Does **not** travel through GitHub: uncommitted local changes, `node_modules`, Playwright browsers, MCP approvals, Claude Code login, and `.env` files (none exist yet). Start each session with `git fetch` and `git status`; use a separate branch or worktree per session.
-
-## Open Questions
-
-- Default Christmas 2026 budget; tax/shipping model; recommendation thresholds.
-- Node upgrade (>=22.22.2) and TypeScript 7 / jsdom 31; branch protection requiring CI.
-
-## Gotchas
-
-- Playwright MCP is not a security boundary. It can only write under the repo (`.playwright-mcp/` or repo root), so screenshots land in `.playwright-mcp/`, which is gitignored (8cd43fa).
-- Storage has no domain models yet; changing the data model needs approval.
-- `src/features/.gitkeep` remains until the first feature lands.
+- The Testing section of `CLAUDE.md` still says CI is "set up once the foundation exists"; CI exists (`check` and `e2e` jobs). Not in the Git section, so left.
+- Everything listed as unverified last time still is: real mobile Safari, real multi-window behaviour in a browser.

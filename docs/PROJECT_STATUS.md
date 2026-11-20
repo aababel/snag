@@ -1,51 +1,45 @@
 # Project Status — Snag
 
-_Last updated: 2026-11-19_
+_Last updated: 2026-11-20_
 
 ## Summary
 
-Documentation is initialized and committed (0424239) with the product definition, stack, architecture principles, workflow rules, and seed dataset. **Only a placeholder app exists** (name and tagline screen) plus storage plumbing; no domain models or features. The repo has two commits on `main`, pushed to the private GitHub repo `aababel/snag`.
+The MVP feature set is built on the integration branch `feat/mvp-build` (draft PR into `main`, not merged): shell and theming, domain core, lists and items with price history, dashboard, calendar and tasks, purchases and budget, JSON backup and restore. `main` still holds only the foundation (placeholder app plus storage layer). Nothing is deployed, no release is tagged, and several rules are provisional pending owner review (see `docs/DECISIONS.md`). On 2026-11-20 an independent review's findings were fixed on the branch (data safety, number honesty, small fixes; see `CHANGELOG.md`).
 
 ## Current Phase
 
-Phase 1 — Foundation in progress. PR #1 merged; storage plumbing on `feat/storage`.
+Between M5 and M6: all M2 to M5 roadmap items are built; M6 (release checks, owner review, tag) needs the owner. Real mobile Safari has not been tested.
 
 ## Component Status
 
 | Area | Status | Notes |
 |------|--------|-------|
-| Repo / git | `main` includes PR #1 (03d21ca); `feat/storage` open as a PR | Remote `origin` = https://github.com/aababel/snag (private) |
-| CLAUDE.md | Done | Master instructions merged 2026-11-18 |
-| Docs | Done | PROJECT_STATUS, SESSION_HANDOFF, ROADMAP, PRODUCT_REQUIREMENTS, ARCHITECTURE, DECISIONS, SKILLS |
-| Skills / MCP | frontend-design vendored; Playwright MCP working (`@playwright/mcp@0.0.85`, msedge) | `.claude/skills/frontend-design/`; policy in `docs/SKILLS.md`. Playwright MCP in `.mcp.json`; verified 2026-11-19 by screenshotting the placeholder |
-| Application | Placeholder UI + storage plumbing | Vite 8, React 19, strict TS 6, Tailwind 4; `src/app`, `src/features`, `src/shared/storage` (no domain models) |
-| Tests / CI | Local tooling and CI done | Vitest + RTL (27 tests), ESLint, Prettier; CI (`.github/workflows/ci.yml`) passed on PR #1; Playwright pending |
-| Deployment | Not started | Vercel planned |
+| Repo / git | `feat/mvp-build` ahead of `main` by the build commits | Remote `origin` = github.com/aababel/snag (private). One draft PR; never merged by the build session |
+| Domain (`src/domain`) | Done | Money, ids, dates, zod schemas and integrity, pricing, recommendation, budget, state, seed. Coverage 99.22% statements, 96.8% branches |
+| Data (`src/data`) | Done | Pure mutations; provider with seed on first run, validation, serialized saves applied to freshly read data, cross-tab reload, error states, backup before any reset |
+| Features | Done (MVP) | Dashboard, lists, items, price history chart, calendar and tasks, purchases and budget, settings, backup |
+| Design | Done | `docs/DESIGN.md`; tokens in `src/app/index.css`; contrast measured |
+| Tests | 296 unit and component tests (domain coverage 99.24% statements, 96.93% branches); 52 e2e runs (26 specs per desktop and mobile profile, including axe) | Local e2e uses Edge (52 passed 2026-11-20); CI uses Chromium |
+| CI | `check` and `e2e` jobs | See the PR for the latest run |
+| Deployment | Not started | Vercel planned; not touched |
 
-## Tech Stack (decided)
+## Tech Stack
 
-React, TypeScript (strict), Vite, Tailwind CSS, React Router, localStorage behind a typed abstraction, Vitest, React Testing Library, Playwright, ESLint, Prettier, npm, GitHub Actions, Vercel. Versions to be verified at install time.
+React 19, strict TypeScript, Vite, Tailwind 4, react-router, zod, lucide-react, @fontsource-variable (Newsreader, Instrument Sans), Vitest, React Testing Library, Playwright, @axe-core/playwright, ESLint, Prettier, npm, GitHub Actions. Exact versions are pinned in `package.json`.
 
 ## Recent Changes
 
-- 2026-11-19: Playwright MCP verified (`@playwright/mcp@0.0.85`, msedge). Placeholder screenshotted at 390x844 and 1280x800, light and dark: no horizontal or vertical overflow (scrollWidth equals viewport width, content height equals viewport height), heading and tagline centered, text contrast passes WCAG AA (about 7.8:1 light, 7.7:1 dark, computed from Tailwind neutral palette values, not measured by a tool). Safe-area padding is wired (`viewport-fit=cover`, `env(safe-area-inset-*)`) but resolves to 0 on desktop Edge, so real notch/home-indicator insets are unverified.
-- 2026-11-19: PR #2 merged. Added project-scoped Playwright MCP config (`.mcp.json`) on `chore/playwright-mcp` (PR #3); installed Playwright Chromium.
-- 2026-11-18: PR #1 merged; push-to-`main` CI run passed. Added the typed storage layer (`src/shared/storage/`) on `feat/storage`; 27 tests pass locally.
-- 2026-11-18: Added CI workflow (checkout@v7, setup-node@v7, Node 22); opened PR #1 (`feat/foundation` into `main`); CI run passed all steps on GitHub.
-- 2026-11-18: Scaffolded app and tooling on `feat/foundation`; typecheck, lint, format:check, test (1/1), and build all passed; dev server served the page (visual appearance not viewed in a browser).
-- 2026-11-18: Created CLAUDE.md and docs scaffolding.
-- 2026-11-18: Replaced generic defaults with Snag product, stack, workflow, testing, and continuity rules; added PRODUCT_REQUIREMENTS, ARCHITECTURE, DECISIONS.
-- 2026-11-18: Created private GitHub repo `aababel/snag`, added `origin`, pushed `main` (16f8864).
-- 2026-11-18: Initial commit 0424239 (docs, CLAUDE.md, frontend-design skill); skill confirmed listed in a new session.
-- 2026-11-18: Vendored `frontend-design` skill (upstream commit e4bb5d9); added `docs/SKILLS.md` and a Skills section in CLAUDE.md.
+See `CHANGELOG.md` and the commit history of `feat/mvp-build`.
 
 ## Known Issues / Blockers
 
-- Safe-area insets are unverified on a real notched device or mobile Safari (desktop Edge reports 0). Visual QA of dark mode only covers `prefers-color-scheme` emulation; there is no manual theme toggle yet.
-- Branch protection and Vercel are not set up yet (M1).
-- TypeScript pinned to 6.0.3 and jsdom to 29.1.1 for compatibility; see DECISIONS.md.
+- Real mobile Safari and real safe-area insets are untested (desktop Edge and Chromium profiles only).
+- Provisional decisions awaiting owner review: recommendation rules, budget/tax/shipping handling, data model, backup format, calendar rules.
+- Branch protection and Vercel are not set up. TypeScript is pinned to 6.0.3 and jsdom to 29.1.1 (see DECISIONS.md).
+- Two tabs: changes no longer overwrite each other, but a write from another tab can still land between a commit's read and write (no compare-and-swap in localStorage). No cross-device sync.
 
 ## Open Questions
 
-- Tax/shipping entry model and default budget amount for Christmas 2026 (decide during data-model design).
-- Exact default thresholds for BUY NOW / CONSIDER / WAIT (decide with the pricing module).
+- Are the provisional recommendation thresholds (CONSIDER up to target + 15%) right?
+- Is the 7-day "recheck" note right, or should stale prices expire or change the verdict?
+- Default Christmas 2026 budget (currently unset).

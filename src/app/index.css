@@ -1,1 +1,175 @@
 @import 'tailwindcss';
+@import '@fontsource-variable/newsreader';
+@import '@fontsource-variable/instrument-sans';
+
+/*
+ * Design tokens (see docs/DESIGN.md). Colors are CSS variables that switch on
+ * <html data-theme>, so components never need dark: variants. The attribute is
+ * always "light" or "dark" (resolved from the user's preference) and is set
+ * before first paint by the inline script in index.html.
+ */
+:root {
+  color-scheme: light;
+  --paper: #faf6f0;
+  --surface: #ffffff;
+  --ink: #1f1b16;
+  --muted: #6b6358;
+  --line: #e7dfd3;
+  --line-strong: #8a8072;
+  --accent: #2f5d50;
+  --on-accent: #ffffff;
+  --buy-fg: #245044;
+  --buy-bg: #e3efe9;
+  --consider-fg: #7a4e00;
+  --consider-bg: #fbefd2;
+  --wait-fg: #9a3324;
+  --wait-bg: #fae6e1;
+  --unknown-fg: #5a554d;
+  --unknown-bg: #ece8e1;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --paper: #171411;
+  --surface: #211d19;
+  --ink: #f2ece3;
+  --muted: #a89f92;
+  --line: #34302a;
+  --line-strong: #6f675b;
+  --accent: #7fb39f;
+  --on-accent: #10201a;
+  --buy-fg: #9fd0bc;
+  --buy-bg: #1f2e28;
+  --consider-fg: #e8be6a;
+  --consider-bg: #33290f;
+  --wait-fg: #f0a593;
+  --wait-bg: #3a211b;
+  --unknown-fg: #b5aca0;
+  --unknown-bg: #2b2722;
+}
+
+@theme {
+  --color-*: initial;
+  --color-paper: var(--paper);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
+  --color-buy-fg: var(--buy-fg);
+  --color-buy-bg: var(--buy-bg);
+  --color-consider-fg: var(--consider-fg);
+  --color-consider-bg: var(--consider-bg);
+  --color-wait-fg: var(--wait-fg);
+  --color-wait-bg: var(--wait-bg);
+  --color-unknown-fg: var(--unknown-fg);
+  --color-unknown-bg: var(--unknown-bg);
+
+  --font-*: initial;
+  --font-serif: 'Newsreader Variable', Georgia, 'Times New Roman', serif;
+  --font-sans:
+    'Instrument Sans Variable', ui-sans-serif, system-ui, -apple-system,
+    'Segoe UI', sans-serif;
+
+  --text-*: initial;
+  --text-xs: 0.8125rem;
+  --text-xs--line-height: 1.25;
+  --text-sm: 0.9375rem;
+  --text-sm--line-height: 1.4;
+  --text-base: 1.0625rem;
+  --text-base--line-height: 1.55;
+  --text-lg: 1.25rem;
+  --text-lg--line-height: 1.35;
+  --text-xl: 1.5rem;
+  --text-xl--line-height: 1.25;
+  --text-2xl: 2rem;
+  --text-2xl--line-height: 1.15;
+  --text-3xl: 2.5rem;
+  --text-3xl--line-height: 1.1;
+
+  --radius-*: initial;
+  --radius-card: 12px;
+  --radius-control: 8px;
+  --radius-chip: 9999px;
+
+  --shadow-*: initial;
+  --shadow-soft: 0 6px 24px rgb(31 27 22 / 0.12);
+
+  --breakpoint-*: initial;
+  --breakpoint-sm: 40rem;
+  --breakpoint-lg: 64rem;
+
+  /* Layout sizes. */
+  --spacing-sidebar: 15rem;
+  --spacing-tabbar: 3.5rem;
+  --spacing-touch: 2.75rem;
+  --container-page: 68rem;
+  --container-prose: 40rem;
+  --container-chart: 28rem;
+
+  --ease-settle: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --animate-settle: settle 240ms var(--ease-settle) both;
+
+  @keyframes settle {
+    from {
+      opacity: 0;
+      transform: scale(0.92);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+}
+
+/* Safe-area aware spacing for the notch and home indicator. */
+@utility pt-safe {
+  padding-top: calc(1.5rem + env(safe-area-inset-top));
+}
+@utility pb-safe-tabbar {
+  padding-bottom: calc(
+    var(--spacing-tabbar) + 1.5rem + env(safe-area-inset-bottom)
+  );
+}
+@utility pb-safe {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+@utility px-safe-gutter {
+  padding-left: max(1rem, env(safe-area-inset-left));
+  padding-right: max(1rem, env(safe-area-inset-right));
+}
+@utility money {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+@layer base {
+  html {
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: 100%;
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    min-height: 100dvh;
+    font-size: var(--text-base);
+    line-height: var(--text-base--line-height);
+    overflow-wrap: break-word;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}

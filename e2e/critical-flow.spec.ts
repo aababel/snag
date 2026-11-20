@@ -1,0 +1,93 @@
+import { readFile } from 'node:fs/promises'
+import { expect, test } from '@playwright/test'
+
+const LIST = '/lists/list_christmas-2026'
+
+test('add an item, record a price, buy it, then export and restore', async ({
+  page,
+}, testInfo) => {
+  // 1. Add a product with a reference price and a buy target.
+  await page.goto(`${LIST}/products/new`)
+  await page.getByLabel('Name', { exact: true }).fill('E2E boots')
+  await page.getByLabel('Reference price').fill('200')
+  await page.getByLabel('Buy target').fill('150')
+  await page.getByRole('button', { name: 'Add item' }).click()
+  await expect(
+    page.getByRole('heading', { name: 'E2E boots', level: 1 }),
+  ).toBeVisible()
+  await expect(page.getByText('Unknown', { exact: true })).toBeVisible()
+
+  // 2. Record a price at or below target and see the recommendation.
+  await page.getByLabel('Price you saw').fill('140')
+  await page.getByRole('button', { name: 'Save price' }).click()
+  await expect(page.getByText('Buy now', { exact: true })).toBeVisible()
+  await expect(
+    page.getByText(/at or below your \$150\.00 target/),
+  ).toBeVisible()
+
+  // 3. Mark it purchased; the price you saw is pre-filled.
+  await page.getByRole('button', { name: 'Mark as purchased' }).click()
+  await expect(page.getByLabel('Item price you paid')).toHaveValue('140.00')
+  await page.getByLabel('Tax').fill('11.20')
+  await page.getByRole('button', { name: 'Record purchase' }).click()
+  await expect(
+    page.getByRole('heading', { name: 'Your purchase' }),
+  ).toBeVisible()
+  await expect(page.getByText('$151.20')).toBeVisible()
+
+  // 4. Spending updates: $100.00 backpack + $151.20.
+  await page.goto('/purchases')
+  await expect(page.getByText(/Spent so far:/)).toContainText('$251.20')
+
+  // 5. It survives a reload.
+  await page.reload()
+  await expect(page.getByText(/Spent so far:/)).toContainText('$251.20')
+
+  // 6. Export a backup.
+  await page.goto('/settings')
+  const downloadPromise = page.waitForEvent('download')
+  await page.getByRole('button', { name: 'Export a backup' }).click()
+  const download = await downloadPromise
+  expect(download.suggestedFilename()).toMatch(
+    /^snag-backup-\d{4}-\d{2}-\d{2}\.json$/,
+  )
+  const backupPath = testInfo.outputPath('backup.json')
+  await download.saveAs(backupPath)
+  const backup = JSON.parse(await readFile(backupPath, 'utf8')) as {
+    app: string
+    data: { purchases: unknown[] }
+  }
+  expect(backup.app).toBe('snag')
+  expect(backup.data.purchases).toHaveLength(2)
+
+  // 7. Wipe local data (a fresh start re-seeds), then restore from the file.
+  await page.evaluate(() => localStorage.removeItem('snag:data'))
+  await page.goto('/purchases')
+  await expect(page.getByText(/Spent so far:/)).toContainText('$100.00')
+
+  await page.goto('/settings')
+  await page.getByLabel('Import a backup').setInputFiles(backupPath)
+  await expect(page.getByText(/replaces everything currently/)).toBeVisible()
+  await page.getByRole('button', { name: 'Replace my data' }).click()
+  await expect(
+    page.getByRole('status').filter({ hasText: 'replaced' }),
+  ).toBeVisible()
+
+  await page.goto('/purchases')
+  await expect(page.getByText(/Spent so far:/)).toContainText('$251.20')
+  await expect(page.getByRole('link', { name: 'E2E boots' })).toBeVisible()
+})
+
+test('importing a damaged file explains the problem and keeps your data', async ({
+  page,
+}, testInfo) => {
+  await page.goto('/settings')
+  const bad = testInfo.outputPath('bad.json')
+  const { writeFile } = await import('node:fs/promises')
+  await writeFile(bad, '{ this is not json')
+  await page.getByLabel('Import a backup').setInputFiles(bad)
+  await expect(page.getByRole('alert')).toContainText('not valid JSON')
+  await expect(page.getByRole('alert')).toContainText('has not been changed')
+  await page.goto('/purchases')
+  await expect(page.getByText(/Spent so far:/)).toContainText('$100.00')
+})

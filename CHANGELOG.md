@@ -1,0 +1,25 @@
+# Changelog
+
+All notable changes to Snag. Dates are absolute. The format follows [Keep a Changelog](https://keepachangelog.com/); there is no released version yet.
+
+## [Unreleased]
+
+### Added
+
+- 2026-11-19: Design brief and verified tokens (`docs/DESIGN.md`); app shell with routing, responsive navigation, self-hosted fonts, and a persisted light/dark theme.
+- 2026-11-19: Domain core: integer-cent money helpers, stable ids, zod schemas with integrity checks, append-only price observations, recommendation engine with reasons, centralized budget and savings math, product state transitions, purchase records, and the Christmas 2026 seed.
+- 2026-11-19: Lists and items (create, edit, skip, delete), item cards with image fallback, manual price entry with observation dates, availability, and an accessible SVG price history chart.
+- 2026-11-19: Home dashboard, shopping calendar with a task checklist (your own checks kept separate from confirmed promotions), purchase recording with discount, tax, shipping, and return deadline, and an optional budget.
+- 2026-11-19: JSON backup export and validated, confirmed import.
+- 2026-11-19: Playwright smoke, accessibility (axe), and critical-flow tests; CI end-to-end job.
+
+### Fixed
+
+- 2026-11-20 (review fixes): the load-error screen no longer offers to replace data saved by a newer version, and keeps a copy (`snag:data.backup`) before any reset; two tabs no longer overwrite each other (changes apply to freshly read data, and tabs reload on storage, focus and visibility changes); purchased items cannot be deleted and undoing a purchase says what is discarded; import rejects future dates, $0 prices, inconsistent tasks and non-https images; the budget "after plan" figure says how many items it leaves out; prices over 7 days old carry a recheck note; "today" updates past midnight; backup download works in Safari and Firefox; the import preview shows the local date; budget and margin save together; each Home total states its basis; a promotion is "confirmed" only with a link or a real source note.
+- 2026-11-20: a list that contains purchased items can no longer be deleted (undo the purchases first); removed the unused `setBudget` and `setConsiderMargin` mutations.
+
+### Known limitations
+
+- Real mobile Safari and real device safe-area insets are untested.
+- Data lives in one browser; there is no sync.
+- Recommendation thresholds, budget handling, and the data model are provisional pending owner review (see `docs/DECISIONS.md`).

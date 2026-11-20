@@ -9,5 +9,5 @@ export type {
   StorageError,
   Validator,
 } from './types'
-export { createVersionedStore } from './versionedStore'
+export { createVersionedStore, namespacedKey } from './versionedStore'
 export type { VersionedStore, VersionedStoreOptions } from './versionedStore'
