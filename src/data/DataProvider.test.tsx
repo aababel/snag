@@ -13,7 +13,7 @@ async function withStored(raw: string) {
 
 describe('load errors', () => {
   it('never offers to replace data saved by a newer version', async () => {
-    const raw = JSON.stringify({ schemaVersion: 2, data: { future: true } })
+    const raw = JSON.stringify({ schemaVersion: 3, data: { future: true } })
     const adapter = await withStored(raw)
     renderApp('/', adapter)
 

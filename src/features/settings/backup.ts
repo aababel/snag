@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { SCHEMA_VERSION } from '../../app/appStore'
+import { MIGRATIONS, SCHEMA_VERSION } from '../../app/appStore'
 import { parseSnagData, type SnagData } from '../../domain'
 import { addDays } from '../../domain/dates'
 import { err, ok, type Result } from '../../shared/storage/result'
@@ -63,13 +63,24 @@ export function parseImport(
       'That backup was made by a newer version of Snag. Update the app, then try again.',
     )
   }
-  if (envelope.data.schemaVersion < SCHEMA_VERSION) {
-    return err(
-      'That backup is from an older version of Snag that cannot be imported.',
-    )
+
+  // An older backup goes through the same upgrade steps as saved data.
+  let upgraded = envelope.data.data
+  for (let v = envelope.data.schemaVersion; v < SCHEMA_VERSION; v++) {
+    const migrate = MIGRATIONS[v]
+    if (!migrate) {
+      return err(
+        'That backup is from an older version of Snag that cannot be imported.',
+      )
+    }
+    try {
+      upgraded = migrate(upgraded)
+    } catch {
+      return err('That backup could not be upgraded, so it cannot be imported.')
+    }
   }
 
-  const data = parseSnagData(envelope.data.data)
+  const data = parseSnagData(upgraded)
   if (!data.ok) {
     return err(`The backup contains data Snag cannot use. ${data.error}`)
   }
