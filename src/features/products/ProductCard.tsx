@@ -6,7 +6,7 @@ import {
   type Product,
   type Settings,
 } from '../../domain'
-import { formatDate } from '../../domain/dates'
+import { formatDate, toIsoDate } from '../../domain/dates'
 import { Money } from '../../shared/ui/Money'
 import { ProductImage } from './ProductImage'
 import { StatusChip, type ChipKind } from './StatusChip'
@@ -15,10 +15,11 @@ export function chipKindFor(
   product: Product,
   observations: readonly PriceObservation[],
   settings: Settings,
+  today: string,
 ): ChipKind {
   if (product.status === 'purchased') return 'PURCHASED'
   if (product.status === 'skipped') return 'SKIPPED'
-  return recommend(product, observations, settings)?.status ?? 'UNKNOWN'
+  return recommend(product, observations, settings, today)?.status ?? 'UNKNOWN'
 }
 
 /** One line of "Chestnut, Women's 7, Nordstrom": the variant and where to buy. */
@@ -72,7 +73,14 @@ export function ProductCard({
             )}
           </p>
           <div className="mt-3">
-            <StatusChip kind={chipKindFor(product, observations, settings)} />
+            <StatusChip
+              kind={chipKindFor(
+                product,
+                observations,
+                settings,
+                toIsoDate(new Date()),
+              )}
+            />
           </div>
         </div>
       </Link>

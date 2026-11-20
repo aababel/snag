@@ -13,7 +13,7 @@ import {
   recommend,
   type Availability,
 } from '../../domain'
-import { formatDate } from '../../domain/dates'
+import { formatDate, toIsoDate } from '../../domain/dates'
 import { BackLink } from '../../shared/ui/BackLink'
 import { Button, LinkButton } from '../../shared/ui/Button'
 import { ConfirmButton } from '../../shared/ui/ConfirmButton'
@@ -54,8 +54,9 @@ export function ProductDetailPage() {
   }
 
   const list = data.lists.find((l) => l.id === product.listId)
+  const today = toIsoDate(new Date())
   const history = historyFor(product.id, data.observations)
-  const verdict = recommend(product, data.observations, data.settings)
+  const verdict = recommend(product, data.observations, data.settings, today)
   const meta = productMeta(product)
   const canObserve = product.status === 'wanted'
 
@@ -76,7 +77,12 @@ export function ProductDetailPage() {
           {meta ? <p className="mt-1 text-muted">{meta}</p> : null}
           <div className="mt-3">
             <StatusChip
-              kind={chipKindFor(product, data.observations, data.settings)}
+              kind={chipKindFor(
+                product,
+                data.observations,
+                data.settings,
+                today,
+              )}
             />
           </div>
         </div>
