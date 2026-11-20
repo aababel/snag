@@ -23,6 +23,12 @@ export interface VersionedStore {
   /** Stores `data` wrapped in an envelope at the current schema version. */
   write(key: string, data: unknown): Promise<Result<void, StorageError>>
   remove(key: string): Promise<Result<void, StorageError>>
+  /**
+   * Copies the stored string at `from` to `to` byte for byte, without parsing,
+   * so even unreadable data can be kept before it is replaced. Resolves to
+   * `false` when there was nothing at `from`.
+   */
+  copyRaw(from: string, to: string): Promise<Result<boolean, StorageError>>
 }
 
 export interface VersionedStoreOptions {
@@ -145,5 +151,13 @@ export function createVersionedStore(
     },
 
     remove: (key) => adapter.remove(fullKey(key)),
+
+    async copyRaw(from, to) {
+      const raw = await adapter.get(fullKey(from))
+      if (!raw.ok) return raw
+      if (raw.value === null) return ok(false)
+      const written = await adapter.set(fullKey(to), raw.value)
+      return written.ok ? ok(true) : written
+    },
   }
 }

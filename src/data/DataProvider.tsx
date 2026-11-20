@@ -16,6 +16,8 @@ import { Button } from '../shared/ui/Button'
 import type { Deps, Mutation } from './mutations'
 
 export const DATA_KEY = 'data'
+/** Where an unreadable value is kept before it is replaced. */
+export const BACKUP_KEY = 'data.backup'
 
 type LoadState =
   | { status: 'loading' }
@@ -74,8 +76,11 @@ export function DataProvider({ children }: { children: ReactNode }) {
           status: 'error',
           message: describeStorageError(read.error),
           // Never offer to overwrite data we could not read because the browser
-          // refused access: the data may be fine.
-          canReset: read.error.kind !== 'unavailable',
+          // refused access (it may be fine) or because a newer Snag wrote it
+          // (this version cannot judge it, and replacing it would destroy it).
+          canReset:
+            read.error.kind !== 'unavailable' &&
+            read.error.kind !== 'unsupported-version',
         })
         return
       }
@@ -124,6 +129,16 @@ export function DataProvider({ children }: { children: ReactNode }) {
   )
 
   const resetToSeed = useCallback(async () => {
+    // Keep the unreadable value so it can be recovered; no backup, no reset.
+    const backedUp = await store.copyRaw(DATA_KEY, BACKUP_KEY)
+    if (!backedUp.ok) {
+      setState({
+        status: 'error',
+        message: `Your damaged data could not be backed up first, so nothing was replaced. ${describeStorageError(backedUp.error)}`,
+        canReset: false,
+      })
+      return
+    }
     const seeded = createSeedData(realDeps.clock)
     const written = await store.write(DATA_KEY, seeded)
     if (!written.ok) {
@@ -195,7 +210,8 @@ function ResetButton({ onConfirm }: { onConfirm: () => void }) {
   return (
     <span className="flex flex-wrap items-center gap-3">
       <span className="text-sm text-muted">
-        This replaces the unreadable data for good.
+        This replaces the unreadable data with sample data. A copy of it is kept
+        in this browser first, under snag:data.backup.
       </span>
       <Button variant="danger" onClick={onConfirm}>
         Replace it

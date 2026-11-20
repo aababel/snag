@@ -225,3 +225,24 @@ describe('createVersionedStore', () => {
     )
   })
 })
+
+describe('copyRaw', () => {
+  it('copies the stored string byte for byte, even when it is unreadable', async () => {
+    const adapter = createMemoryAdapter()
+    await adapter.set('snag:a', '{not json')
+    const store = createVersionedStore({ adapter, schemaVersion: 1 })
+    expect(await store.copyRaw('a', 'a.backup')).toEqual({
+      ok: true,
+      value: true,
+    })
+    expect(adapter.entries.get('snag:a.backup')).toBe('{not json')
+  })
+
+  it('reports false when there is nothing to copy', async () => {
+    const store = createVersionedStore({
+      adapter: createMemoryAdapter(),
+      schemaVersion: 1,
+    })
+    expect(await store.copyRaw('a', 'b')).toEqual({ ok: true, value: false })
+  })
+})
