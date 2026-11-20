@@ -8,7 +8,7 @@ The repository is the canonical source of truth. Never rely on chat or conversat
 - First user is the repo owner; first dataset is the Christmas 2026 gift list. Must also support general year-round shopping (birthdays, anniversaries, holidays, wishlists).
 - Full scope, MVP features, non-goals, and seed dataset: `docs/PRODUCT_REQUIREMENTS.md`.
 - Never fabricate live retailer prices or guaranteed sale dates.
-- **Phase:** documentation initialized; no application code yet. Next task: application foundation setup (see `docs/ROADMAP.md`). Don't scaffold or write app code until the user starts that task.
+- **Phase:** MVP built on `feat/mvp-build` (draft PR #4 into `main`; not merged, deployed, or tagged). Current state and next steps: `docs/PROJECT_STATUS.md`, `docs/SESSION_HANDOFF.md`, `docs/ROADMAP.md`.
 
 ## Stack
 
@@ -73,16 +73,28 @@ UI work uses the project Playwright MCP (`.mcp.json`) for visual QA when its too
 
 ```
 CLAUDE.md
+README.md, CHANGELOG.md
+package.json, vite.config.ts, playwright.config.ts, eslint/prettier/tsconfig configs
+.env.example              no secrets; .env is gitignored
 .claude/skills/           vendored project skills (see docs/SKILLS.md)
 .mcp.json                 project MCP servers (Playwright; see docs/SKILLS.md)
+.github/workflows/ci.yml  CI: typecheck, lint, format, unit tests, build, e2e
+e2e/                      Playwright specs (smoke, a11y, critical flow)
 docs/
   SKILLS.md               approved skills, sources, update steps
   PROJECT_STATUS.md       current state
   SESSION_HANDOFF.md      last session's handoff (overwritten each session)
   ROADMAP.md              milestones and tasks
   PRODUCT_REQUIREMENTS.md product scope, MVP, seed dataset
-  ARCHITECTURE.md         architecture principles and planned structure
+  ARCHITECTURE.md         architecture principles and structure
   DECISIONS.md            ADR log
+  DESIGN.md               design tokens and visual direction
+src/
+  app/                    shell, routing, storage context, theme tokens (index.css)
+  domain/                 money, schema (zod), pricing, recommendation, budget, purchases, dates, seed
+  data/                   DataProvider and pure mutations
+  features/               calendar, dashboard, lists, products, purchases, settings (incl. backup)
+  shared/                 storage (versioned localStorage layer), ui components, test helpers
 ```
 
 Update this section as the structure grows.
