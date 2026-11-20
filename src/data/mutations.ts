@@ -132,9 +132,16 @@ export function deleteList(listId: string): Mutation<null> {
     if (!data.lists.some((l) => l.id === listId)) {
       return err('That list no longer exists.')
     }
-    const ids = new Set(
-      data.products.filter((p) => p.listId === listId).map((p) => p.id),
-    )
+    const inList = data.products.filter((p) => p.listId === listId)
+    // Deleting would silently erase purchase records and change "spent".
+    const purchased = inList.filter((p) => p.status === 'purchased')
+    if (purchased.length > 0) {
+      const names = purchased.map((p) => `"${p.name}"`).join(', ')
+      return err(
+        `This list has purchased items (${names}). Undo the purchase of each one first, then delete the list.`,
+      )
+    }
+    const ids = new Set(inList.map((p) => p.id))
     const next = withoutProducts(data, ids)
     return finish(
       { ...next, lists: next.lists.filter((l) => l.id !== listId) },
@@ -306,22 +313,6 @@ export function undoPurchase(productId: string): Mutation<null> {
       null,
     )
   }
-}
-
-export function setBudget(budgetCents: Cents | null): Mutation<null> {
-  return (data) =>
-    finish({ ...data, settings: { ...data.settings, budgetCents } }, null)
-}
-
-export function setConsiderMargin(percent: number): Mutation<null> {
-  return (data) =>
-    finish(
-      {
-        ...data,
-        settings: { ...data.settings, considerMarginPercent: percent },
-      },
-      null,
-    )
 }
 
 /** Budget and consider margin in one commit, so they save together or not at all. */

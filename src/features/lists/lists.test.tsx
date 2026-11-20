@@ -1,4 +1,5 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react'
+import { createAppStore } from '../../app/appStore'
 import { DATA_KEY } from '../../data/DataProvider'
 import { createSeedData, SEED_LIST_ID, SEED_PRODUCT_IDS } from '../../domain'
 import {
@@ -120,15 +121,34 @@ describe('adding an item and a price', () => {
 
 describe('deleting', () => {
   it('asks before deleting a list, then shows the empty state', async () => {
-    renderApp(`/lists/${SEED_LIST_ID}`)
+    const adapter = createMemoryAdapter()
+    const seed = createSeedData(fixedClock)
+    await createAppStore(adapter).write('data', {
+      ...seed,
+      products: seed.products.filter((p) => p.status !== 'purchased'),
+      purchases: [],
+    })
+    renderApp(`/lists/${SEED_LIST_ID}`, adapter)
     fireEvent.click(await screen.findByRole('button', { name: 'Delete list' }))
     expect(
-      screen.getByText(/Delete "Christmas 2026" and its 7 items\?/),
+      screen.getByText(/Delete "Christmas 2026" and its 6 items\?/),
     ).toBeInTheDocument()
     fireEvent.click(
       screen.getAllByRole('button', { name: 'Delete list' })[0] as HTMLElement,
     )
     expect(await screen.findByText('No lists yet')).toBeInTheDocument()
+  })
+
+  it('will not delete a list with purchased items and names them', async () => {
+    renderApp(`/lists/${SEED_LIST_ID}`)
+    fireEvent.click(await screen.findByRole('button', { name: 'Delete list' }))
+    const alert = await screen.findByRole('alert')
+    expect(alert).toHaveTextContent(/undo the purchase/i)
+    expect(alert).toHaveTextContent('Supreme Fleece Backpack')
+    // Still there.
+    expect(
+      screen.getByRole('heading', { name: 'Christmas 2026', level: 1 }),
+    ).toBeInTheDocument()
   })
 })
 

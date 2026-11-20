@@ -12,8 +12,6 @@ import {
   recordPurchase,
   replaceAll,
   setAvailability,
-  setBudget,
-  setConsiderMargin,
   setSettings,
   setProductStatus,
   setTaskDone,
@@ -66,10 +64,21 @@ describe('lists', () => {
     )
     expect(renamed.value.name).toBe('Birthdays 2027')
 
-    const emptied = run(seed(), deleteList(SEED_LIST_ID))
+    // The seed list holds a purchased item, so it must be undone first.
+    const undone = run(seed(), undoPurchase(SEED_PRODUCT_IDS.backpack)).data
+    const emptied = run(undone, deleteList(SEED_LIST_ID))
     expect(emptied.data.lists).toHaveLength(0)
     expect(emptied.data.products).toHaveLength(0)
     expect(emptied.data.purchases).toHaveLength(0)
+  })
+
+  it('refuses to delete a list that holds purchased items, and changes nothing', () => {
+    const before = seed()
+    const message = fails(before, deleteList(SEED_LIST_ID))
+    expect(message).toMatch(/undo the purchase/i)
+    expect(message).toContain('Supreme Fleece Backpack')
+    expect(before.lists).toHaveLength(1)
+    expect(before.purchases).toHaveLength(1)
   })
 
   it('rejects blank names and unknown lists', () => {
@@ -258,25 +267,18 @@ describe('purchases', () => {
   })
 })
 
-describe('settings', () => {
-  it('sets and clears the budget', () => {
-    const set = run(seed(), setBudget(100000))
-    expect(set.data.settings.budgetCents).toBe(100000)
-    expect(run(set.data, setBudget(null)).data.settings.budgetCents).toBeNull()
-  })
-
-  it('sets the consider margin within bounds', () => {
-    expect(
-      run(seed(), setConsiderMargin(20)).data.settings.considerMarginPercent,
-    ).toBe(20)
-    expect(fails(seed(), setConsiderMargin(150))).toBeTruthy()
-  })
-})
-
 describe('setSettings', () => {
   it('saves the budget and the margin together', () => {
     const { settings } = run(seed(), setSettings(250000, 20)).data
     expect(settings).toEqual({ budgetCents: 250000, considerMarginPercent: 20 })
+  })
+
+  it('clears the budget with null and keeps the margin within bounds', () => {
+    const set = run(seed(), setSettings(100000, 15)).data
+    expect(run(set, setSettings(null, 20)).data.settings).toEqual({
+      budgetCents: null,
+      considerMarginPercent: 20,
+    })
   })
 
   it('changes neither when one of them is invalid', () => {

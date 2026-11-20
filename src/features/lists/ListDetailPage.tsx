@@ -20,6 +20,7 @@ export function ListDetailPage() {
   const today = useToday()
   const navigate = useNavigate()
   const [renaming, setRenaming] = useState(false)
+  const [deleteError, setDeleteError] = useState<string | null>(null)
 
   const list = data.lists.find((l) => l.id === listId)
   if (!list) {
@@ -122,16 +123,35 @@ export function ListDetailPage() {
           <Button variant="secondary" onClick={() => setRenaming(true)}>
             Rename list
           </Button>
-          <ConfirmButton
-            label="Delete list"
-            question={`Delete "${list.name}" and its ${products.length} ${products.length === 1 ? 'item' : 'items'}?`}
-            confirmLabel="Delete list"
-            onConfirm={() => {
-              void commit(deleteList(list.id)).then((r) => {
-                if (r.ok) void navigate('/lists')
-              })
-            }}
-          />
+          {products.some((p) => p.status === 'purchased') ? (
+            <Button
+              variant="danger"
+              onClick={() =>
+                void commit(deleteList(list.id)).then((r) =>
+                  setDeleteError(r.ok ? null : r.error),
+                )
+              }
+            >
+              Delete list
+            </Button>
+          ) : (
+            <ConfirmButton
+              label="Delete list"
+              question={`Delete "${list.name}" and its ${products.length} ${products.length === 1 ? 'item' : 'items'}?`}
+              confirmLabel="Delete list"
+              onConfirm={() => {
+                void commit(deleteList(list.id)).then((r) => {
+                  if (r.ok) void navigate('/lists')
+                  else setDeleteError(r.error)
+                })
+              }}
+            />
+          )}
+          {deleteError ? (
+            <p role="alert" className="w-full text-sm text-wait-fg">
+              {deleteError}
+            </p>
+          ) : null}
         </div>
       ) : null}
     </>
