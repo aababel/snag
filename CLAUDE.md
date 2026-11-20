@@ -51,7 +51,7 @@ Docs: `PROJECT_STATUS`, `SESSION_HANDOFF`, `ROADMAP`, `PRODUCT_REQUIREMENTS`, `A
 
 ## Git and GitHub
 
-- Intended repo name: `snag`, private. **No remote exists yet; never invent a remote URL.**
+- Repo: `snag`, private on GitHub (`origin` = `https://github.com/aababel/snag.git`). Never invent or change a remote URL.
 - `main` is the last integrated, verified state. Branches: `feat/*`, `fix/*`, `docs/*`, `refactor/*`. Conventional Commits, small and atomic. Don't commit directly to `main` once the repo has an initial commit.
 - **Commit, push, open PRs, or merge only when the user explicitly authorizes it.** Review the diff and run relevant checks before committing. The user reviews before anything merges to `main`; PRs are preferred for substantial features.
 - Keep the default `Co-Authored-By` attribution on commits Claude meaningfully contributes to. No fake collaborator accounts.
