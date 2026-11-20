@@ -186,3 +186,28 @@ describe('calendar and tasks', () => {
     ).not.toBe(before)
   })
 })
+
+describe('removing purchased items', () => {
+  it('blocks deleting a purchased item and says to undo the purchase first', async () => {
+    renderApp(productPath(SEED_PRODUCT_IDS.backpack))
+    await screen.findByRole('heading', { name: /Supreme Fleece/, level: 1 })
+
+    fireEvent.click(screen.getByRole('button', { name: 'Delete item' }))
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      /undo the purchase/i,
+    )
+    expect(
+      screen.getByRole('heading', { name: /Supreme Fleece/, level: 1 }),
+    ).toBeInTheDocument()
+  })
+
+  it('warns that undoing a purchase discards tax, shipping and return details', async () => {
+    renderApp(productPath(SEED_PRODUCT_IDS.backpack))
+    await screen.findByRole('heading', { name: /Supreme Fleece/, level: 1 })
+
+    fireEvent.click(screen.getByRole('button', { name: 'Undo purchase' }))
+    expect(
+      screen.getByText(/tax, shipping, discount and return details/i),
+    ).toBeInTheDocument()
+  })
+})

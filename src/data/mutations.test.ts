@@ -158,11 +158,15 @@ describe('products', () => {
     const afterUgg = run(data, deleteProduct(SEED_PRODUCT_IDS.ugg)).data
     expect(afterUgg.observations).toHaveLength(0)
     expect(afterUgg.tasks).toHaveLength(0)
-    const afterBackpack = run(
-      data,
-      deleteProduct(SEED_PRODUCT_IDS.backpack),
-    ).data
-    expect(afterBackpack.purchases).toHaveLength(0)
+    // A purchased product cannot be deleted: that would silently erase what
+    // was spent. The purchase has to be undone first.
+    expect(fails(data, deleteProduct(SEED_PRODUCT_IDS.backpack))).toMatch(
+      /undo the purchase/i,
+    )
+    const undone = run(data, undoPurchase(SEED_PRODUCT_IDS.backpack)).data
+    expect(
+      run(undone, deleteProduct(SEED_PRODUCT_IDS.backpack)).data.products,
+    ).toHaveLength(6)
     expect(fails(data, deleteProduct('product_nope'))).toMatch(/no longer/)
   })
 })

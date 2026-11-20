@@ -1,4 +1,5 @@
 import { ExternalLink } from 'lucide-react'
+import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router'
 import { useData } from '../../data/DataProvider'
 import {
@@ -36,6 +37,7 @@ export function ProductDetailPage() {
   const { listId = '', productId = '' } = useParams()
   const { data, commit } = useData()
   const navigate = useNavigate()
+  const [deleteError, setDeleteError] = useState<string | null>(null)
 
   const product = data.products.find(
     (p) => p.id === productId && p.listId === listId,
@@ -208,16 +210,35 @@ export function ProductDetailPage() {
             Put back on the list
           </Button>
         ) : null}
-        <ConfirmButton
-          label="Delete item"
-          question={`Delete "${product.name}" and its price history?`}
-          confirmLabel="Delete item"
-          onConfirm={() => {
-            void commit(deleteProduct(product.id)).then((r) => {
-              if (r.ok) void navigate(`/lists/${product.listId}`)
-            })
-          }}
-        />
+        {product.status === 'purchased' ? (
+          <Button
+            variant="danger"
+            onClick={() =>
+              void commit(deleteProduct(product.id)).then((r) =>
+                setDeleteError(r.ok ? null : r.error),
+              )
+            }
+          >
+            Delete item
+          </Button>
+        ) : (
+          <ConfirmButton
+            label="Delete item"
+            question={`Delete "${product.name}" and its price history?`}
+            confirmLabel="Delete item"
+            onConfirm={() => {
+              void commit(deleteProduct(product.id)).then((r) => {
+                if (r.ok) void navigate(`/lists/${product.listId}`)
+                else setDeleteError(r.error)
+              })
+            }}
+          />
+        )}
+        {deleteError ? (
+          <p role="alert" className="w-full text-sm text-wait-fg">
+            {deleteError}
+          </p>
+        ) : null}
       </div>
     </>
   )

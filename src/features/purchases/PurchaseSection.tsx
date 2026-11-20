@@ -25,7 +25,7 @@ export function PurchaseSection({ product }: { product: Product }) {
         <div className="mt-4">
           <ConfirmButton
             label="Undo purchase"
-            question="Undo this purchase and put the item back on your list?"
+            question="Undo this purchase and put the item back on your list? The tax, shipping, discount and return details you entered will be discarded."
             confirmLabel="Undo purchase"
             onConfirm={() => void commit(undoPurchase(product.id))}
           />

@@ -220,7 +220,14 @@ export function setAvailability(
 
 export function deleteProduct(productId: string): Mutation<null> {
   return (data) => {
-    if (!findProduct(data, productId)) return err(MISSING_PRODUCT)
+    const existing = findProduct(data, productId)
+    if (!existing) return err(MISSING_PRODUCT)
+    // Deleting would silently erase what was spent; make that a deliberate step.
+    if (existing.status === 'purchased') {
+      return err(
+        'This item is marked purchased. Undo the purchase first, then delete it.',
+      )
+    }
     return finish(withoutProducts(data, new Set([productId])), null)
   }
 }
