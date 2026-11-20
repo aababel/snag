@@ -37,6 +37,8 @@ export function createObservation(
   if (!isCents(input.observedCents)) {
     return err('The price must be a whole number of cents, $0 or more.')
   }
+  // A seen price of $0 is a typo or a missing value, never a real price.
+  if (input.observedCents === 0) return err('Enter a price more than $0.')
   const candidate = {
     ...input,
     id: newId('observation', deps.token),

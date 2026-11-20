@@ -36,7 +36,7 @@ describe('export', () => {
 
     expect(click).toHaveBeenCalledOnce()
     expect(blob).toBeDefined()
-    const parsed = parseImport(await (blob as Blob).text())
+    const parsed = parseImport(await (blob as Blob).text(), '2026-11-19')
     expect(parsed.ok && parsed.value.data.products).toHaveLength(7)
     click.mockRestore()
   })

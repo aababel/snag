@@ -97,11 +97,15 @@ export function parseProductForm(values: ProductFormValues): ProductFormResult {
     errors.consider = 'The consider price cannot be below your buy target.'
   }
 
-  for (const field of ['url', 'imageUrl'] as const) {
-    const value = values[field].trim()
-    if (value !== '' && !isHttpUrl(value)) {
-      errors[field] = 'Use a full link that starts with http:// or https://.'
-    }
+  const link = values.url.trim()
+  if (link !== '' && !isHttpUrl(link)) {
+    errors.url = 'Use a full link that starts with http:// or https://.'
+  }
+  // Images load straight into the page, so plain http would be blocked or
+  // leak the visit; only https is accepted.
+  const image = values.imageUrl.trim()
+  if (image !== '' && !(isHttpUrl(image) && /^https:/i.test(image))) {
+    errors.imageUrl = 'Use a full link that starts with https://.'
   }
 
   if (!AVAILABILITY.includes(values.availability)) {
@@ -155,6 +159,9 @@ export function parseObservationForm(
   const errors: FieldErrors<keyof ObservationFormValues> = {}
   const price = parseMoney(values.price)
   if (!price.ok) errors.price = price.error
+  else if (price.value === 0) {
+    errors.price = 'Enter a price more than $0.'
+  }
 
   if (!/^\d{4}-\d{2}-\d{2}$/.test(values.observedOn)) {
     errors.observedOn = 'Pick the date you saw this price.'

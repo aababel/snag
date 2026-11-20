@@ -83,6 +83,25 @@ describe('parseProductForm', () => {
   })
 })
 
+describe('image links', () => {
+  const parse = (imageUrl: string) =>
+    parseProductForm({ ...EMPTY_PRODUCT_FORM, name: 'X', imageUrl })
+
+  it('must be https; the retailer link may still be http', () => {
+    const http = parse('http://example.com/a.png')
+    expect(http.ok).toBe(false)
+    if (!http.ok) expect(http.errors.imageUrl).toMatch(/https/)
+    expect(parse('https://example.com/a.png').ok).toBe(true)
+    expect(
+      parseProductForm({
+        ...EMPTY_PRODUCT_FORM,
+        name: 'X',
+        url: 'http://example.com/item',
+      }).ok,
+    ).toBe(true)
+  })
+})
+
 describe('parseObservationForm', () => {
   const base = {
     price: '139',
@@ -125,6 +144,17 @@ describe('parseObservationForm', () => {
       expect(r.errors.price).toBeTruthy()
       expect(r.errors.observedOn).toBeTruthy()
     }
+  })
+})
+
+describe('parseObservationForm price', () => {
+  it('rejects a $0 price: nobody saw an item for free', () => {
+    const r = parseObservationForm(
+      { price: '0', observedOn: '2026-11-18', retailer: '', note: '' },
+      '2026-11-19',
+    )
+    expect(r.ok).toBe(false)
+    if (!r.ok) expect(r.errors.price).toMatch(/more than \$0/)
   })
 })
 

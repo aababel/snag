@@ -44,6 +44,17 @@ describe('createObservation', () => {
     }
   })
 
+  it('rejects a $0 price', () => {
+    const result = createObservation(
+      { productId: 'product_1', observedCents: 0, observedOn: '2026-11-18' },
+      deps,
+    )
+    expect(result).toEqual({
+      ok: false,
+      error: expect.stringMatching(/more than \$0/),
+    })
+  })
+
   it('rejects an invalid observation date', () => {
     const result = createObservation(
       { productId: 'product_1', observedCents: 100, observedOn: '11/18/2026' },

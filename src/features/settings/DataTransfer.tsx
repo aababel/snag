@@ -56,7 +56,7 @@ export function DataTransfer() {
         input.value = ''
         return
       }
-      const parsed = parseImport(text)
+      const parsed = parseImport(text, toIsoDate(new Date()))
       if (parsed.ok) setPreview(parsed.value)
       else setProblem(parsed.error)
     }
