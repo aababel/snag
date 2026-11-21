@@ -5,7 +5,7 @@ function type(label: string | RegExp, value: string) {
   fireEvent.change(screen.getByLabelText(label), { target: { value } })
 }
 
-describe('calendar: what is visible when another day is selected', () => {
+describe('Home: what is visible when another day is selected', () => {
   beforeEach(() => {
     // Only the clock is faked; timers stay real so async rendering still works.
     vi.useFakeTimers({ toFake: ['Date'] })
@@ -14,7 +14,7 @@ describe('calendar: what is visible when another day is selected', () => {
   afterEach(() => vi.useRealTimers())
 
   async function addTodayTask() {
-    renderApp('/calendar')
+    renderApp('/')
     fireEvent.click(await screen.findByRole('button', { name: 'Add a task' }))
     type('What to do', 'Look at the UGGs')
     fireEvent.click(screen.getByRole('button', { name: 'Add task' }))
@@ -32,8 +32,11 @@ describe('calendar: what is visible when another day is selected', () => {
 
     // The task is due today, not on the selected day; it must not vanish.
     expect(screen.getByText('Look at the UGGs')).toBeInTheDocument()
+    const today = screen.getByRole('heading', { name: 'Today', level: 2 })
     expect(
-      screen.getByRole('heading', { name: 'Due today', level: 2 }),
+      within(today.closest('section') as HTMLElement).getByText(
+        'Look at the UGGs',
+      ),
     ).toBeInTheDocument()
   })
 

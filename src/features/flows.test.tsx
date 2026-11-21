@@ -201,10 +201,10 @@ describe('recording a purchase', () => {
   })
 })
 
-describe('calendar and tasks', () => {
+describe('tasks on Home', () => {
   it('adds your own check and tells it apart from a confirmed promotion', async () => {
-    renderApp('/calendar')
-    await screen.findByRole('heading', { name: 'Calendar', level: 1 })
+    renderApp('/')
+    await screen.findByRole('heading', { name: 'Home', level: 1 })
 
     fireEvent.click(screen.getByRole('button', { name: 'Add a task' }))
     type('What to do', 'Check Nordstrom for UGG')
@@ -233,8 +233,8 @@ describe('calendar and tasks', () => {
   })
 
   it('checks a task off, and each task has its own checkbox id', async () => {
-    renderApp('/calendar')
-    await screen.findByRole('heading', { name: 'Calendar', level: 1 })
+    renderApp('/')
+    await screen.findByRole('heading', { name: 'Home', level: 1 })
     fireEvent.click(screen.getByRole('button', { name: 'Add a task' }))
     type('What to do', 'Look at SKIMS')
     fireEvent.click(screen.getByRole('button', { name: 'Add task' }))
@@ -254,20 +254,21 @@ describe('calendar and tasks', () => {
     expect(new Set(ids).size).toBe(ids.length)
   })
 
-  it('lists an overdue task once, under Overdue', async () => {
-    renderApp('/calendar')
-    await screen.findByRole('heading', { name: 'Calendar', level: 1 })
+  it('lists an overdue task once, under Today', async () => {
+    renderApp('/')
+    await screen.findByRole('heading', { name: 'Home', level: 1 })
     fireEvent.click(screen.getByRole('button', { name: 'Add a task' }))
     type('What to do', 'Overdue thing')
     type('Date', '2020-01-01')
     fireEvent.click(screen.getByRole('button', { name: 'Add task' }))
-    await screen.findByRole('heading', { name: 'Overdue' })
+    await screen.findByRole('checkbox', { name: 'Overdue thing' })
+    expect(screen.queryByRole('heading', { name: 'Overdue' })).toBeNull()
     const boxes = screen.getAllByRole('checkbox', { name: 'Overdue thing' })
     expect(boxes).toHaveLength(1)
   })
 
   it('moves between months', async () => {
-    renderApp('/calendar')
+    renderApp('/')
     const heading = await screen.findByRole('heading', {
       level: 2,
       name: /\d{4}$/,

@@ -10,7 +10,7 @@ const routes: [string, string][] = [
   ['list detail', LIST],
   ['product detail', UGG],
   ['add item form', `${LIST}/products/new`],
-  ['calendar', '/calendar'],
+  ['old calendar address (redirects)', '/calendar'],
   ['purchases', '/purchases'],
   ['settings', '/settings'],
   ['unknown page', '/nowhere'],
@@ -90,8 +90,8 @@ for (const scheme of ['light', 'dark'] as const) {
       await expectNoViolations(page)
     })
 
-    test('calendar with tasks and the task form', async ({ page }) => {
-      await page.goto('/calendar')
+    test('Home with tasks and the task form', async ({ page }) => {
+      await page.goto('/')
       await page.getByRole('button', { name: 'Add a task' }).click()
       await page.getByLabel('What to do').fill('Look at the UGGs')
       await page.getByRole('button', { name: 'Add task' }).click()

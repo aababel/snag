@@ -8,7 +8,6 @@ const ROUTES = [
   `${LIST}/products/product_seed-revice-tlc-jeans`,
   `${LIST}/products/product_seed-revice-tlc-jeans/edit`,
   `${LIST}/products/new`,
-  '/calendar',
   '/purchases',
   '/settings',
 ]
@@ -123,7 +122,6 @@ test('a very long, unbroken product name does not break any page layout', async 
     '/lists/list_christmas-2026',
     '/lists/list_christmas-2026/products/product_long',
     '/lists/list_christmas-2026/products/product_long/edit',
-    '/calendar',
   ]) {
     await page.goto(route)
     await page.getByRole('heading', { level: 1 }).first().waitFor()
@@ -133,3 +131,58 @@ test('a very long, unbroken product name does not break any page layout', async 
     expect(overflow, route).toBeLessThanOrEqual(0)
   }
 })
+
+for (const width of [320, 390, 768, 1280]) {
+  test(`Home at ${width}px: no overflow, nav clear of content, 44px tap targets`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 800 })
+    await page.goto('/')
+    await page.getByRole('heading', { level: 1, name: 'Home' }).waitFor()
+    // Add a task so rows, links and checkboxes are on the page too.
+    await page.getByRole('button', { name: 'Add a task' }).click()
+    await page.getByLabel('What to do').fill('Look at the jeans')
+    await page.getByRole('button', { name: 'Add task' }).click()
+    await expect(page.getByText('Look at the jeans')).toBeVisible()
+
+    const overflow = await page.evaluate<number>(
+      'document.documentElement.scrollWidth - document.documentElement.clientWidth',
+    )
+    expect(overflow).toBeLessThanOrEqual(0)
+
+    const small = await page.evaluate<string[]>(`
+      [...document.querySelectorAll('a, button, select, input:not([type=checkbox])')]
+        .filter((el) => {
+          const r = el.getBoundingClientRect()
+          const cs = getComputedStyle(el)
+          const hidden = r.width <= 1 || cs.visibility === 'hidden' || cs.display === 'none'
+          // Links inside a sentence are exempt (WCAG 2.5.8); so is the skip link.
+          const inline = el.tagName === 'A' && cs.display === 'inline'
+          return !hidden && !inline
+        })
+        .filter((el) => {
+          const r = el.getBoundingClientRect()
+          return r.width < 43.5 || r.height < 43.5
+        })
+        .map((el) => el.tagName + ' ' + (el.getAttribute('aria-label') || el.textContent || '').trim().slice(0, 30))
+    `)
+    expect(small).toEqual([])
+
+    if (width < 1024) {
+      // Scrolled to the bottom, nothing sits under the tab bar.
+      const covered = await page.evaluate<boolean>(`(() => {
+        window.scrollTo(0, document.documentElement.scrollHeight)
+        const nav = [...document.querySelectorAll('nav')].find((n) => getComputedStyle(n).position === 'fixed')
+        if (!nav) return false
+        const navTop = nav.getBoundingClientRect().top
+        let bottom = 0
+        for (const el of document.querySelectorAll('main *')) {
+          const r = el.getBoundingClientRect()
+          if (r.height > 0 && r.width > 0) bottom = Math.max(bottom, r.bottom)
+        }
+        return bottom > navTop + 1
+      })()`)
+      expect(covered).toBe(false)
+    }
+  })
+}

@@ -27,8 +27,8 @@ describe('promotion labels', () => {
         promo('task_2', 'Rumoured sale', 'sure'),
       ],
     })
-    renderApp('/calendar', adapter)
-    await screen.findByRole('heading', { name: 'Calendar', level: 1 })
+    renderApp('/', adapter)
+    await screen.findByRole('heading', { name: 'Home', level: 1 })
 
     expect(screen.getAllByText('Confirmed promotion')).toHaveLength(1)
     expect(
@@ -37,8 +37,8 @@ describe('promotion labels', () => {
   })
 
   it('will not save a promotion with a throwaway source note', async () => {
-    renderApp('/calendar')
-    await screen.findByRole('heading', { name: 'Calendar', level: 1 })
+    renderApp('/')
+    await screen.findByRole('heading', { name: 'Home', level: 1 })
     fireEvent.click(screen.getByRole('button', { name: 'Add a task' }))
     fireEvent.change(screen.getByLabelText('What to do'), {
       target: { value: 'Black Friday' },
