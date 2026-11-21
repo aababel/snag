@@ -9,6 +9,7 @@ import {
 import { formatDate } from '../../domain/dates'
 import { Money } from '../../shared/ui/Money'
 import { ProductImage } from './ProductImage'
+import { ProductLink } from './RetailerLink'
 import { StatusChip, type ChipKind } from './StatusChip'
 
 export function chipKindFor(
@@ -44,10 +45,10 @@ export function ProductCard({
   const latest = latestObservation(product.id, observations)
   const meta = productMeta(product)
   return (
-    <li>
+    <li className="min-w-0 rounded-card border border-line bg-surface transition-colors hover:border-line-strong">
       <Link
         to={`/lists/${product.listId}/products/${product.id}`}
-        className="flex gap-4 rounded-card border border-line bg-surface p-4 transition-colors hover:border-line-strong"
+        className="flex gap-4 rounded-card p-4"
       >
         <ProductImage name={product.name} imageUrl={product.imageUrl} />
         <div className="min-w-0 flex-1">
@@ -82,6 +83,10 @@ export function ProductCard({
           </div>
         </div>
       </Link>
+      {/* A sibling of the card link, not inside it: links cannot nest. */}
+      <div className="border-t border-line px-4">
+        <ProductLink product={product} />
+      </div>
     </li>
   )
 }

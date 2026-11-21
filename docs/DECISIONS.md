@@ -148,3 +148,10 @@ Lightweight ADR log. Newest at the bottom. Format: date, decision, alternatives,
 - **Decision:** `deleteList` refuses when any item in the list is purchased, with a message naming those items and saying to undo each purchase first. The list page shows the message instead of the usual confirmation. This matches the existing rule for deleting a single purchased item. The seeded Christmas 2026 list (which holds the backpack purchase) therefore cannot be deleted until that purchase is undone.
 - **Alternatives:** a confirmation naming the purchases and the change to the spent total. It is more code and wording, and it still lets a one-tap-and-confirm erase money records.
 - **Reason:** Simpler, and consistent: purchase records are only removed by an explicit undo. Also removed the unused `setBudget` and `setConsiderMargin` mutations (superseded by `setSettings`; only their own tests referenced them).
+
+## 2026-11-19 — Retailer links: schema 2 and a seed-link backfill
+
+- **Decision:** Persisted data moves to schema version 2. The 1 to 2 migration (`backfillSeedLinks`, `src/domain/migrations.ts`) fills `url` on saved products that match a seed product by id and have an empty or missing link, from `SEED_PRODUCT_LINKS` in `src/domain/seed.ts`. A non-empty link is never overwritten, non-seed products are untouched, and the backpack has no link. Reads still do not write: the migrated data is saved with the next change. Backup import now applies the same migrations to an older backup instead of rejecting it, so schema 1 backups still import.
+- **Alternatives:** a one-off write on app start (breaks "reads never write"); applying the seed only to fresh installs (existing data would never get the links).
+- **Reason:** The seed only applies to fresh installs, so the owner's already-saved data would otherwise stay without links. The version bump is what the versioned store already provides for this.
+- **Display:** Links render only for http(s) (`safeHttpUrl`); the label is the retailer name, or the site name when no retailer is saved. Without a link the card and detail page show "Add link", which goes to the edit form.

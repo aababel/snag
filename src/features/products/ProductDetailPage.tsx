@@ -1,4 +1,3 @@
-import { ExternalLink } from 'lucide-react'
 import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router'
 import { useData } from '../../data/DataProvider'
@@ -25,6 +24,7 @@ import { PurchaseSection } from '../purchases/PurchaseSection'
 import { ObservationForm } from './ObservationForm'
 import { PriceChart } from './PriceChart'
 import { ProductImage } from './ProductImage'
+import { ProductLink } from './RetailerLink'
 import { StatusChip } from './StatusChip'
 import { chipKindFor, productMeta } from './ProductCard'
 
@@ -76,7 +76,10 @@ export function ProductDetailPage() {
         <div className="min-w-0">
           <h1 className="font-serif text-2xl text-ink">{product.name}</h1>
           {meta ? <p className="mt-1 text-muted">{meta}</p> : null}
-          <div className="mt-3">
+          <div className="mt-1">
+            <ProductLink product={product} />
+          </div>
+          <div className="mt-2">
             <StatusChip
               kind={chipKindFor(
                 product,
@@ -177,18 +180,6 @@ export function ProductDetailPage() {
             label: AVAILABILITY_LABELS[a],
           }))}
         />
-        {product.url ? (
-          <a
-            href={product.url}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="mt-4 inline-flex min-h-touch items-center gap-2 text-sm text-accent underline underline-offset-4"
-          >
-            Open at {product.retailer ?? 'the retailer'}
-            <ExternalLink aria-hidden="true" size={16} />
-            <span className="sr-only">(opens in a new tab)</span>
-          </a>
-        ) : null}
         {product.notes ? (
           <p className="mt-4 text-muted">{product.notes}</p>
         ) : null}

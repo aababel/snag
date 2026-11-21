@@ -19,7 +19,7 @@ Between M5 and M6: all M2 to M5 roadmap items are built; M6 (release checks, own
 | Data (`src/data`) | Done | Pure mutations; provider with seed on first run, validation, serialized saves applied to freshly read data, cross-tab reload, error states, backup before any reset |
 | Features | Done (MVP) | Dashboard, lists, items, price history chart, calendar and tasks, purchases and budget, settings, backup |
 | Design | Done | `docs/DESIGN.md`; tokens in `src/app/index.css`; contrast measured |
-| Tests | 296 unit and component tests (domain coverage 99.24% statements, 96.93% branches); 52 e2e runs (26 specs per desktop and mobile profile, including axe) | Local e2e uses Edge (52 passed 2026-11-20); CI uses Chromium |
+| Tests | 328 unit and component tests (domain coverage 99.24% statements, 96.93% branches); 52 e2e runs (26 specs per desktop and mobile profile, including axe) | Local e2e uses Edge (52 passed 2026-11-20); CI uses Chromium |
 | CI | `check` and `e2e` jobs | See the PR for the latest run |
 | Deployment | Deployed | https://snag-ten-fawn.vercel.app/ on Vercel (`vercel.json`: SPA rewrite, `npm run build`, `dist`). Owner verified by hand on 2026-11-19: pages load, refresh on a non-home page works |
 
@@ -28,6 +28,8 @@ Between M5 and M6: all M2 to M5 roadmap items are built; M6 (release checks, own
 React 19, strict TypeScript, Vite, Tailwind 4, react-router, zod, lucide-react, @fontsource-variable (Newsreader, Instrument Sans), Vitest, React Testing Library, Playwright, @axe-core/playwright, ESLint, Prettier, npm, GitHub Actions. Exact versions are pinned in `package.json`.
 
 ## Recent Changes
+
+Retailer links on branch `feat/retailer-links` (PR open): schema 2, seed links, backfill of saved seed items, links on cards and item page. Visually checked at 390x844 and 1280x800; see `docs/SESSION_HANDOFF.md` for what was not.
 
 See `CHANGELOG.md` and the commit history of `feat/mvp-build`.
 

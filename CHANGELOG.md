@@ -6,6 +6,8 @@ All notable changes to Snag. Dates are absolute. The format follows [Keep a Chan
 
 ### Added
 
+- 2026-11-19: "View at <retailer>" link on item cards and the item page (http/https only, opens in a new tab), "Add link" when an item has none, seed links for six Christmas 2026 items, and a schema 1 to 2 migration that fills empty links on saved seed items.
+
 - 2026-11-19: Design brief and verified tokens (`docs/DESIGN.md`); app shell with routing, responsive navigation, self-hosted fonts, and a persisted light/dark theme.
 - 2026-11-19: Domain core: integer-cent money helpers, stable ids, zod schemas with integrity checks, append-only price observations, recommendation engine with reasons, centralized budget and savings math, product state transitions, purchase records, and the Christmas 2026 seed.
 - 2026-11-19: Lists and items (create, edit, skip, delete), item cards with image fallback, manual price entry with observation dates, availability, and an accessible SVG price history chart.

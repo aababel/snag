@@ -11,7 +11,7 @@ The initial user is the repo owner and the initial list is their Christmas 2026 
 ## MVP Features
 
 1. Responsive dashboard: spending, budget, savings, upcoming tasks.
-2. Shopping lists with products, images, retailer links, colors, sizes, prices.
+2. Shopping lists with products, images, retailer links (shown as "View at <retailer>" on cards and the item page, http/https only; "Add link" when missing), colors, sizes, prices.
 3. Manual price entry with recorded observation dates.
 4. Configurable BUY NOW / CONSIDER / WAIT / UNKNOWN recommendations.
 5. Interactive shopping calendar and daily task checklist.

@@ -1,6 +1,7 @@
 export * from './budget'
 export * from './dates'
 export * from './ids'
+export * from './migrations'
 export * from './money'
 export * from './pricing'
 export * from './productState'

@@ -30,10 +30,31 @@ describe('export and import round trip', () => {
     >
     expect(file).toMatchObject({
       app: 'snag',
-      schemaVersion: 1,
+      schemaVersion: 2,
       exportedAt: NOW,
     })
     expect(exportFilename('2026-11-19')).toBe('snag-backup-2026-11-19.json')
+  })
+
+  it('imports a schema 1 backup and fills the seed product links', () => {
+    const data = seed()
+    const file = JSON.parse(createExport(data, NOW)) as {
+      data: { products: Record<string, unknown>[] }
+    }
+    const old = {
+      ...file,
+      schemaVersion: 1,
+      data: {
+        ...file.data,
+        products: file.data.products.map((product) => {
+          const copy = { ...product }
+          delete copy.url // schema 1 had no seed links
+          return copy
+        }),
+      },
+    }
+    const result = parseImport(JSON.stringify(old), TODAY)
+    expect(result).toEqual({ ok: true, value: { data, exportedAt: NOW } })
   })
 
   it('round-trips an empty dataset', () => {
@@ -65,7 +86,7 @@ describe('parseImport rejects bad files with a reason and without throwing', () 
       string,
       unknown
     >
-    expect(reason(JSON.stringify({ ...file, schemaVersion: 2 }))).toMatch(
+    expect(reason(JSON.stringify({ ...file, schemaVersion: 3 }))).toMatch(
       /newer version/,
     )
     expect(reason(JSON.stringify({ ...file, schemaVersion: 0 }))).toMatch(
