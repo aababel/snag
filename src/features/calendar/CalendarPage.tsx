@@ -174,6 +174,7 @@ export function CalendarPage() {
         </EmptyState>
       ) : (
         <>
+          <TaskGroup title="Due today" tasks={groups.today} />
           <TaskGroup title="Overdue" tasks={groups.overdue} />
           <TaskGroup title="Coming up" tasks={groups.upcoming} />
           <TaskGroup title="No date" tasks={groups.undated} />

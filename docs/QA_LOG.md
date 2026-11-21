@@ -2,6 +2,28 @@
 
 Dated, honest record of what was checked and the result. Newest first.
 
+## 2026-11-20 — Task 6: calendar and tasks against the requirements
+
+Requirement: "Interactive shopping calendar and daily task checklist" (MVP feature 5), plus the calendar rules in DECISIONS.md. Checked in the real app with Playwright (`e2e/calendar.spec.ts`) and in component tests.
+
+| Requirement | Result |
+|---|---|
+| Daily tasks (a list for the selected day) | Works |
+| Upcoming events ("Coming up") | Works |
+| Check-off | Works (checkbox, moves to Done) |
+| Custom reminders | Works (type "Reminder") |
+| Reschedule | **Not available**: a task's date can only be set when it is created. Larger gap, in the ROADMAP backlog |
+| Past activity | Partly: completed tasks are listed under "Done", but without a completion date and not ordered by it. In the ROADMAP backlog |
+| Own checks versus confirmed promotions | Works (labels, icons, source note shown; weak notes count as your own) |
+| Product links from tasks | Works (task links to its item) |
+| No pre-filled sale dates | Confirmed: seed has no tasks; no Black Friday or Cyber Monday anywhere in the app |
+
+**Bug found and fixed:** tasks due today disappeared from the page when you selected any other day (the "today" group was computed but never shown, and the selected-day list shows only that day). Now an open task due today appears under "Due today" while another day is selected. Regression: `src/features/calendar/calendarToday.test.tsx` (failed before the fix: the task was not found), plus the e2e above.
+
+**Found, not fixed (backlog):** the selected day does not follow midnight if the page stays open (it keeps the day that was selected at load); reschedule; completion date for past activity; the 40px-wide day cells at 320px.
+
+**Not checked:** a real iPhone; very large numbers of tasks.
+
 ## 2026-11-20 — Task 5: test quality pass
 
 **Result: no vacuous or implementation-coupled tests found; behavior gaps filled.**

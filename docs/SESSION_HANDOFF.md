@@ -40,7 +40,8 @@ PR stack / merge order (merges were denied by settings, so each PR is based on t
 2. PR #11 `test/a11y-keyboard` (base `test/visual-qa-matrix`)
 3. PR #12 `test/data-safety` (base `test/a11y-keyboard`)
 4. PR #13 `test/money-dates` (base `test/data-safety`)
-5. `test/quality-pass` (base `test/money-dates`)
+5. PR #14 `test/quality-pass` (base `test/money-dates`)
+6. `fix/calendar-requirements` (base `test/quality-pass`)
 
 ## Task 1: visual QA matrix (branch `test/visual-qa-matrix`)
 
@@ -61,3 +62,7 @@ Read the domain code; no defect found. Added money edge-case tests, Los Angeles 
 ## Task 5: test quality (branch `test/quality-pass`)
 
 Audited tests, mutation-checked five core rules (all caught), added 14 recommendation and budget tests. No test weakened or removed. Coverage per file is in `docs/QA_LOG.md`. Not verified: full mutation testing.
+
+## Task 6: calendar (branch `fix/calendar-requirements`)
+
+Compared the feature to the requirements (table in `docs/QA_LOG.md`). Fixed: tasks due today vanished when another day was selected (regression test red then green, plus e2e). Backlog added to ROADMAP: reschedule, past activity, selected day following midnight, 44px cells at 320. Not verified: real device.
