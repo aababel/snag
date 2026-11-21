@@ -17,8 +17,13 @@ All notable changes to Snag. Dates are absolute. The format follows [Keep a Chan
 
 ### Fixed
 
+- 2026-11-20: seed reference prices for Revice TLC Jeans ($88.00) and Revice Westside Tank ($38.00) corrected from the sale prices; fresh installs only, saved data is not changed. Seed total fixtures updated.
 - 2026-11-20 (review fixes): the load-error screen no longer offers to replace data saved by a newer version, and keeps a copy (`snag:data.backup`) before any reset; two tabs no longer overwrite each other (changes apply to freshly read data, and tabs reload on storage, focus and visibility changes); purchased items cannot be deleted and undoing a purchase says what is discarded; import rejects future dates, $0 prices, inconsistent tasks and non-https images; the budget "after plan" figure says how many items it leaves out; prices over 7 days old carry a recheck note; "today" updates past midnight; backup download works in Safari and Firefox; the import preview shows the local date; budget and margin save together; each Home total states its basis; a promotion is "confirmed" only with a link or a real source note.
 - 2026-11-20: a list that contains purchased items can no longer be deleted (undo the purchases first); removed the unused `setBudget` and `setConsiderMargin` mutations.
+
+### Changed
+
+- 2026-11-20: removed committed scratch screenshots; `scratch-*.png` is now gitignored. Added `docs/PRICE_NOTES.md` (owner-entered prices and placeholder-target verdicts).
 
 ### Known limitations
 

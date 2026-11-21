@@ -117,7 +117,8 @@ export function createSeedData(clock: Clock): SnagData {
       name: 'Revice TLC Jeans',
       color: 'Optical White',
       size: '26',
-      referenceCents: 6800,
+      // Regular price; the $68.00 first stored here was a sale price.
+      referenceCents: 8800,
       targetCents: 5500,
       status: 'wanted',
     },
@@ -128,7 +129,8 @@ export function createSeedData(clock: Clock): SnagData {
       name: 'Revice Westside Tank',
       color: 'Oakland',
       // Size is not decided yet; left unset rather than guessed.
-      referenceCents: 3400,
+      // Regular price; the $34.00 first stored here was a sale price.
+      referenceCents: 3800,
       targetCents: 2900,
       status: 'wanted',
     },

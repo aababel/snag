@@ -155,3 +155,18 @@ Lightweight ADR log. Newest at the bottom. Format: date, decision, alternatives,
 - **Alternatives:** a one-off write on app start (breaks "reads never write"); applying the seed only to fresh installs (existing data would never get the links).
 - **Reason:** The seed only applies to fresh installs, so the owner's already-saved data would otherwise stay without links. The version bump is what the versioned store already provides for this.
 - **Display:** Links render only for http(s) (`safeHttpUrl`); the label is the retailer name, or the site name when no retailer is saved. Without a link the card and detail page show "Add link", which goes to the edit form.
+
+## 2026-11-20 — Revice reference prices corrected (seed only)
+
+- **Decision:** The seed's reference prices for Revice TLC Jeans (Optical White, 26) and Revice Westside Tank (Oakland) are now the regular prices, $88.00 (8800) and $38.00 (3800). They held $68.00 and $34.00, which were sale prices. Owner-entered, 2026-11-20. Seed fixtures that depend on them changed: reference total $703.95, remaining estimate $603.95, potential savings $132.95. No other item, no target, and no schema was touched; there is no migration.
+- **Existing saved data in a browser is not changed.** The seed only applies to fresh installs, so a browser that already holds the old values keeps $68.00 and $34.00 until the owner edits those two items in the app.
+
+## 2026-11-20 — Open questions: provisional defaults
+
+- **Decision:** Kept as provisional defaults, still awaiting owner confirmation: CONSIDER stays at target + 15%; the 7-day stale-price note stays a note and never changes a verdict; the Christmas 2026 budget stays unset (no number is invented).
+- **Reason:** The owner asked to leave these as they are for now.
+
+## 2026-11-20 — Seed buy targets are unreviewed placeholders
+
+- **Decision:** The seed targets ($145, $68, $54, $120, $55, $29) came with the project setup; the owner did not choose them and their origin is undocumented. They are unchanged and are labeled as placeholders in `docs/PRICE_NOTES.md`, together with the verdicts they produce for the owner's 2026-11-20 observed prices.
+- **Reason:** A verdict is only as meaningful as its target.

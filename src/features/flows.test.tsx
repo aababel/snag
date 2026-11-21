@@ -24,7 +24,7 @@ describe('dashboard', () => {
       /comes to \$471\.00 at your targets, before tax and shipping\./,
     )
     expect(text).toMatch(
-      /Those targets are \$108\.95 under the reference prices\./,
+      /Those targets are \$132.95 under the reference prices\./,
     )
     expect(text).not.toMatch(/Totals leave out/)
     expect(screen.getByText(/No budget set/)).toBeInTheDocument()
