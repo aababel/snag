@@ -119,9 +119,6 @@ function implausibleReason(data: SnagData, today: string): string | null {
     ) {
       return `A return deadline (${p.returnDeadline}) is before its purchase date (${p.purchasedOn}).`
     }
-    if (p.discountCents !== null && p.discountCents > p.itemCents) {
-      return 'A discount is larger than the item price.'
-    }
   }
   for (const t of data.tasks) {
     if (t.done !== (t.completedAt !== null)) {

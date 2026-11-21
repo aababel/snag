@@ -1,4 +1,6 @@
 import { fixedClock } from '../shared/test/factories'
+import { summarizeBudget } from './budget'
+import { signedSavingsCents } from './pricing'
 import { createSeedData, SEED_PRODUCT_IDS } from './seed'
 
 // Owner-entered, 2026-11-20. The Revice reference prices are the regular
@@ -23,5 +25,20 @@ describe('seed reference and target prices', () => {
       [SEED_PRODUCT_IDS.jeans, 8800, 5500],
       [SEED_PRODUCT_IDS.tank, 3800, 2900],
     ])
+  })
+})
+
+describe('seeded purchase', () => {
+  it('the Supreme backpack: reference $100, paid $100, so it saves $0 and totals $100', () => {
+    const data = createSeedData(fixedClock)
+    const [purchase] = data.purchases
+    const backpack = data.products.find(
+      (p) => p.id === SEED_PRODUCT_IDS.backpack,
+    )
+    expect(data.purchases).toHaveLength(1)
+    expect(purchase?.paidCents).toBe(10000)
+    expect(purchase).not.toHaveProperty('discountCents')
+    expect(signedSavingsCents(backpack?.referenceCents ?? null, 10000)).toBe(0)
+    expect(summarizeBudget(data).spentCents).toBe(10000)
   })
 })

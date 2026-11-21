@@ -39,9 +39,16 @@ const envelopeOf = (data: SnagData): Envelope =>
   JSON.parse(createExport(data, NOW)) as Envelope
 
 /** Rewrites a current export as an older schema would have written it. */
-function asSchema(version: 1 | 2 | 3, data: SnagData): string {
+function asSchema(version: 1 | 2 | 3 | 4, data: SnagData): string {
   const file = envelopeOf(data)
   file.schemaVersion = version
+  if (version < 4) {
+    // Before schema 4 a purchase held an item price and a discount.
+    file.data.purchases = file.data.purchases.map((p: Record<string, any>) => {
+      const { paidCents, ...rest } = p
+      return { ...rest, itemCents: paidCents, discountCents: null }
+    })
+  }
   if (version < 3) delete file.data.settings.suggestionDiscountPercent
   if (version < 2) {
     for (const p of file.data.products) delete p.url
@@ -56,7 +63,7 @@ function rejection(text: string): string {
 }
 
 describe('export then import across schema versions', () => {
-  it.each([1, 2, 3] as const)(
+  it.each([1, 2, 3, 4] as const)(
     'a schema %i backup of a fuller dataset imports to the current shape',
     (version) => {
       const data = richData()
@@ -67,7 +74,7 @@ describe('export then import across schema versions', () => {
     },
   )
 
-  it.each([1, 2, 3] as const)(
+  it.each([1, 2, 3, 4] as const)(
     'a schema %i backup of the plain seed imports to the current shape',
     (version) => {
       const data = createSeedData(fixedClock)
@@ -77,6 +84,33 @@ describe('export then import across schema versions', () => {
       })
     },
   )
+
+  it('keeps the total paid of a discounted purchase exactly the same through the upgrade', () => {
+    const data = richData()
+    const file = envelopeOf(data)
+    file.schemaVersion = 3
+    const rest = { ...file.data.purchases[0] }
+    delete rest.paidCents
+    // Legacy: item $88.00, discount $20.00, tax $5.00, shipping $3.00 = $76.00 paid.
+    file.data.purchases = [
+      {
+        ...rest,
+        itemCents: 8800,
+        discountCents: 2000,
+        taxCents: 500,
+        shippingCents: 300,
+      },
+    ]
+    const result = parseImport(JSON.stringify(file), TODAY)
+    if (!result.ok) throw new Error(result.error)
+    const [purchase] = result.value.data.purchases
+    expect(purchase?.paidCents).toBe(6800)
+    expect(
+      (purchase?.paidCents ?? 0) +
+        (purchase?.taxCents ?? 0) +
+        (purchase?.shippingCents ?? 0),
+    ).toBe(8800 - 2000 + 500 + 300)
+  })
 
   it('keeps a user-entered link when upgrading a schema 1 backup', () => {
     const file = envelopeOf(richData())
@@ -94,7 +128,6 @@ describe('export then import across schema versions', () => {
     if (!backpack) throw new Error('seed has a purchase')
     data.purchases[0] = makePurchase({
       ...backpack,
-      discountCents: 500,
       taxCents: 825,
       shippingCents: 1000,
       purchasedOn: '2026-11-01',

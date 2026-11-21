@@ -1,9 +1,5 @@
 import { createSeedData, SEED_PRODUCT_IDS, type SnagData } from '../../domain'
-import {
-  fixedClock,
-  makeObservation,
-  makePurchase,
-} from '../../shared/test/factories'
+import { fixedClock, makeObservation } from '../../shared/test/factories'
 import {
   createExport,
   describeData,
@@ -30,7 +26,7 @@ describe('export and import round trip', () => {
     >
     expect(file).toMatchObject({
       app: 'snag',
-      schemaVersion: 3,
+      schemaVersion: 4,
       exportedAt: NOW,
     })
     expect(exportFilename('2026-11-19')).toBe('snag-backup-2026-11-19.json')
@@ -108,7 +104,7 @@ describe('parseImport rejects bad files with a reason and without throwing', () 
       string,
       unknown
     >
-    expect(reason(JSON.stringify({ ...file, schemaVersion: 4 }))).toMatch(
+    expect(reason(JSON.stringify({ ...file, schemaVersion: 5 }))).toMatch(
       /newer version/,
     )
     expect(reason(JSON.stringify({ ...file, schemaVersion: 0 }))).toMatch(
@@ -230,20 +226,20 @@ describe('parseImport rejects data that is valid in shape but implausible', () =
     ).toMatch(/return deadline/i)
   })
 
-  it('a discount on a $0 item', () => {
-    expect(
-      reasonFor((d) => ({
-        ...d,
-        purchases: [
-          makePurchase({
-            id: 'purchase_seed-supreme-fleece-backpack',
-            productId: SEED_PRODUCT_IDS.backpack,
-            itemCents: 0,
-            discountCents: 100,
-          }),
-        ],
-      })),
-    ).toMatch(/discount/i)
+  it('an old backup whose discount exceeds the item price is imported with a visible note, not rejected or clamped in silence', () => {
+    const file = JSON.parse(createExport(seed(), NOW)) as {
+      schemaVersion: number
+      data: { purchases: Record<string, unknown>[] }
+    }
+    file.schemaVersion = 3
+    const rest = { ...file.data.purchases[0] }
+    delete rest.paidCents
+    file.data.purchases = [{ ...rest, itemCents: 0, discountCents: 100 }]
+    const result = parseImport(JSON.stringify(file), TODAY)
+    if (!result.ok) throw new Error(result.error)
+    const [purchase] = result.value.data.purchases
+    expect(purchase?.paidCents).toBe(0)
+    expect(purchase?.note).toMatch(/discount.*larger than the item price/i)
   })
 
   it('a task completed before it was created, or done without a completion time', () => {

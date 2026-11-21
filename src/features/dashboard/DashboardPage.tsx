@@ -5,10 +5,9 @@ import { formatDate } from '../../domain/dates'
 import { groupTasks } from '../calendar/calendar'
 import { TaskList } from '../calendar/TaskList'
 import { StatusChip } from '../products/StatusChip'
-import { BudgetStatus } from '../purchases/BudgetStatus'
+import { WhereYouStand } from '../purchases/SpendingSummary'
 import { useToday } from '../../shared/hooks/useToday'
 import { EmptyState } from '../../shared/ui/EmptyState'
-import { Money } from '../../shared/ui/Money'
 import { PageHeader } from '../../shared/ui/PageHeader'
 import { attentionItems, type AttentionKind } from './attention'
 
@@ -49,53 +48,7 @@ export function DashboardPage() {
     <>
       <PageHeader title="Home" description={formatDate(today)} />
 
-      <section aria-labelledby="stand-heading" className="mb-10">
-        <h2 id="stand-heading" className="mb-3 font-serif text-xl text-ink">
-          Where you stand
-        </h2>
-        <p className="max-w-prose text-lg text-ink">
-          You have spent <Money cents={summary.spentCents} /> on{' '}
-          {summary.purchaseCount}{' '}
-          {summary.purchaseCount === 1 ? 'purchase' : 'purchases'}, including
-          any tax and shipping you entered.{' '}
-          {summary.remainingAtTarget.cents > 0 ? (
-            <>
-              The rest of your list comes to{' '}
-              <Money cents={summary.remainingAtTarget.cents} /> at your targets,
-              before tax and shipping.
-              {summary.potentialSavingsCents > 0 ? (
-                <>
-                  {' '}
-                  Those targets are{' '}
-                  <Money cents={summary.potentialSavingsCents} /> under the
-                  reference prices.
-                </>
-              ) : null}
-            </>
-          ) : null}
-        </p>
-        {summary.remainingAtTarget.unpricedCount > 0 ? (
-          <p className="mt-1 max-w-prose text-sm text-muted">
-            {summary.remainingAtTarget.unpricedCount}{' '}
-            {summary.remainingAtTarget.unpricedCount === 1
-              ? 'item without a target is'
-              : 'items without a target are'}{' '}
-            not counted in the targets total.
-          </p>
-        ) : null}
-        {summary.savingsUncomparedCount > 0 ? (
-          <p className="mt-1 max-w-prose text-sm text-muted">
-            {summary.savingsUncomparedCount}{' '}
-            {summary.savingsUncomparedCount === 1
-              ? 'item with a target has no reference price, so it is'
-              : 'items with a target have no reference price, so they are'}{' '}
-            left out of that comparison.
-          </p>
-        ) : null}
-        <div className="mt-5">
-          <BudgetStatus summary={summary} />
-        </div>
-      </section>
+      <WhereYouStand summary={summary} />
 
       <section aria-labelledby="today-heading" className="mb-10 max-w-prose">
         <h2 id="today-heading" className="mb-3 font-serif text-xl text-ink">

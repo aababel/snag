@@ -1,36 +1,26 @@
 import { makeProduct, makePurchase, fixedClock } from '../shared/test/factories'
-import {
-  purchaseNetItemCents,
-  purchaseTotalCents,
-  summarizeBudget,
-} from './budget'
+import { purchaseTotalCents, summarizeBudget } from './budget'
 import { undoPurchase } from './productState'
 import { createSeedData } from './seed'
 
 describe('purchaseTotalCents', () => {
-  it('is item minus discount plus tax plus shipping', () => {
+  it('is price paid plus tax plus shipping, with nothing subtracted', () => {
     expect(
       purchaseTotalCents(
-        makePurchase({
-          itemCents: 14500,
-          discountCents: 500,
-          taxCents: 1120,
-          shippingCents: 800,
-        }),
+        makePurchase({ paidCents: 14000, taxCents: 1120, shippingCents: 800 }),
       ),
     ).toBe(15920)
   })
 
   it('treats unset parts as zero', () => {
-    expect(purchaseTotalCents(makePurchase({ itemCents: 10000 }))).toBe(10000)
+    expect(purchaseTotalCents(makePurchase({ paidCents: 10000 }))).toBe(10000)
   })
 
-  it('net item price excludes tax and shipping', () => {
+  it('applies a discount only once: the price paid is already discounted', () => {
+    // A $100 item bought for $90: the $90 is typed, and $10 is never subtracted again.
     expect(
-      purchaseNetItemCents(
-        makePurchase({ itemCents: 10000, discountCents: 1000, taxCents: 700 }),
-      ),
-    ).toBe(9000)
+      purchaseTotalCents(makePurchase({ paidCents: 9000, taxCents: 700 })),
+    ).toBe(9700)
   })
 })
 
@@ -65,7 +55,14 @@ describe('summarizeBudget with the Christmas 2026 seed', () => {
   it('reports potential savings of reference minus target on unbought items', () => {
     expect(summary.remainingAtTarget.cents).toBe(47100)
     expect(summary.potentialSavingsCents).toBe(13295)
-    expect(summary.realizedSavingsCents).toBe(0)
+    expect(summary.savedCents).toBe(0) // the backpack: reference $100, paid $100
+    expect(summary.toGo).toEqual({
+      fullPriceCents: 60395,
+      plannedSavingsCents: 13295,
+      toGoCents: 47100,
+      noTargetCount: 0,
+      noReferenceCount: 0,
+    })
   })
 
   it('has no budget unless the user sets one', () => {
@@ -88,7 +85,7 @@ describe('summarizeBudget budget math', () => {
   const purchases = [
     makePurchase({
       productId: 'a',
-      itemCents: 9000,
+      paidCents: 9000,
       taxCents: 720,
       shippingCents: 500,
     }),
@@ -105,7 +102,7 @@ describe('summarizeBudget budget math', () => {
     expect(s.budgetAfterPlanCents).toBe(35780) // minus 4000 still to buy at target
   })
 
-  it('counts wanted items with no target that the plan leaves out', () => {
+  it('counts wanted items with no target at full price, and leaves out items with no reference', () => {
     const s = summarizeBudget({
       products: [
         ...products,
@@ -117,8 +114,10 @@ describe('summarizeBudget budget math', () => {
       purchases,
       settings: { budgetCents: 50000 },
     })
-    expect(s.excludedFromPlanCount).toBe(2)
-    expect(s.budgetAfterPlanCents).toBe(35780)
+    // 'b' (5000 - 1000 planned savings) plus 'c' at its full 3000; 'd' has no
+    // reference price, so it is left out and counted.
+    expect(s.excludedFromPlanCount).toBe(1)
+    expect(s.budgetAfterPlanCents).toBe(50000 - 10220 - 7000)
   })
 
   it('counts wanted items whose target has no reference to compare with', () => {
@@ -145,24 +144,31 @@ describe('summarizeBudget budget math', () => {
     expect(s.budgetRemainingCents).toBe(-220)
   })
 
-  it('realized savings compare reference with the net price paid', () => {
+  it('saved is the reference price minus the price paid, item prices only', () => {
     const s = summarizeBudget({
       products,
       purchases: [
-        makePurchase({ productId: 'a', itemCents: 9000, discountCents: 500 }),
+        makePurchase({
+          productId: 'a',
+          paidCents: 8500,
+          taxCents: 700,
+          shippingCents: 300,
+        }),
       ],
       settings: { budgetCents: null },
     })
-    expect(s.realizedSavingsCents).toBe(1500)
+    expect(s.savedCents).toBe(1500) // tax and shipping do not change it
+    expect(s.spentCents).toBe(9500) // but they are in what was spent
+    expect(s.savedNotCountedCount).toBe(0)
   })
 
-  it('never reports negative savings when the price paid beats nothing', () => {
+  it('shows a net overspend as a negative figure instead of clamping it to zero', () => {
     const s = summarizeBudget({
       products,
-      purchases: [makePurchase({ productId: 'a', itemCents: 12000 })],
+      purchases: [makePurchase({ productId: 'a', paidCents: 12000 })],
       settings: { budgetCents: null },
     })
-    expect(s.realizedSavingsCents).toBe(0)
+    expect(s.savedCents).toBe(-2000)
   })
 
   it('excludes skipped products from reference and remaining totals', () => {
@@ -218,8 +224,7 @@ describe('summarizeBudget: purchased items are never double counted', () => {
   })
   const purchase = makePurchase({
     productId: 'a',
-    itemCents: 9000,
-    discountCents: 1000,
+    paidCents: 8000,
     taxCents: 720,
     shippingCents: 500,
   })
@@ -257,7 +262,7 @@ describe('summarizeBudget: purchased items are never double counted', () => {
     expect(s.spentCents).toBe(0)
     expect(s.purchaseCount).toBe(0)
     expect(s.remainingAtTarget.cents).toBe(8000 + 4000)
-    expect(s.realizedSavingsCents).toBe(0)
+    expect(s.savedCents).toBe(0)
   })
 
   it('leaves the budget figures null, and spending intact, when no budget is set', () => {
@@ -281,12 +286,13 @@ describe('summarizeBudget: purchased items are never double counted', () => {
     })
     const s = summarizeBudget({
       products: [noRef],
-      purchases: [makePurchase({ productId: 'c', itemCents: 2500 })],
+      purchases: [makePurchase({ productId: 'c', paidCents: 2500 })],
       settings: { budgetCents: null },
     })
     expect(s.referenceTotal).toEqual({ cents: 0, unpricedCount: 1 })
     expect(s.remainingEstimate).toEqual({ cents: 0, unpricedCount: 0 })
-    expect(s.realizedSavingsCents).toBe(0)
+    expect(s.savedCents).toBe(0)
+    expect(s.savedNotCountedCount).toBe(1)
     expect(s.spentCents).toBe(2500)
   })
 
@@ -298,5 +304,181 @@ describe('summarizeBudget: purchased items are never double counted', () => {
     })
     expect(s.budgetRemainingCents).toBe(0)
     expect(s.budgetAfterPlanCents).toBe(0)
+  })
+})
+
+describe('summarizeBudget: spent, saved and the to-go subtraction', () => {
+  const wanted = (
+    id: string,
+    referenceCents: number | null,
+    targetCents: number | null,
+  ) => makeProduct({ id, referenceCents, targetCents })
+  const none = { budgetCents: null }
+
+  it('to go is full price minus planned savings, and the three numbers add up', () => {
+    const s = summarizeBudget({
+      products: [wanted('a', 8800, 5500), wanted('b', 3800, 2900)],
+      purchases: [],
+      settings: none,
+    })
+    expect(s.toGo).toEqual({
+      fullPriceCents: 12600,
+      plannedSavingsCents: 3300 + 900,
+      toGoCents: 12600 - 4200,
+      noTargetCount: 0,
+      noReferenceCount: 0,
+    })
+    expect(s.toGo.fullPriceCents - s.toGo.plannedSavingsCents).toBe(
+      s.toGo.toGoCents,
+    )
+  })
+
+  it('an item with no target counts at full price with no planned savings, and is counted', () => {
+    const s = summarizeBudget({
+      products: [
+        wanted('a', 8800, 5500),
+        wanted('b', 3800, null),
+        wanted('c', 1000, null),
+      ],
+      purchases: [],
+      settings: none,
+    })
+    expect(s.toGo.noTargetCount).toBe(2)
+    expect(s.toGo.fullPriceCents).toBe(13600)
+    expect(s.toGo.plannedSavingsCents).toBe(3300)
+    expect(s.toGo.toGoCents).toBe(10300)
+  })
+
+  it('an item with no reference price is left out of everything and is counted', () => {
+    const s = summarizeBudget({
+      products: [
+        wanted('a', 8800, 5500),
+        wanted('b', null, 2000),
+        wanted('c', null, null),
+      ],
+      purchases: [],
+      settings: none,
+    })
+    expect(s.toGo.noReferenceCount).toBe(2)
+    expect(s.toGo.noTargetCount).toBe(0) // c is left out, not counted as "no target"
+    expect(s.toGo.fullPriceCents).toBe(8800)
+    expect(s.toGo.toGoCents).toBe(5500)
+  })
+
+  it('a target at or above the reference gives no planned savings', () => {
+    const s = summarizeBudget({
+      products: [wanted('a', 5000, 5000), wanted('b', 5000, 6500)],
+      purchases: [],
+      settings: none,
+    })
+    expect(s.toGo.plannedSavingsCents).toBe(0)
+    expect(s.toGo.toGoCents).toBe(10000)
+    expect(s.toGo.noTargetCount).toBe(0)
+  })
+
+  it('purchased and skipped items are not to go', () => {
+    const s = summarizeBudget({
+      products: [
+        wanted('a', 5000, 4000),
+        makeProduct({ id: 'b', status: 'purchased', referenceCents: 9000 }),
+        makeProduct({ id: 'c', status: 'skipped', referenceCents: 7000 }),
+      ],
+      purchases: [makePurchase({ productId: 'b', paidCents: 8000 })],
+      settings: none,
+    })
+    expect(s.toGo.fullPriceCents).toBe(5000)
+    expect(s.toGo.toGoCents).toBe(4000)
+  })
+
+  it('nothing left to buy is all zeros', () => {
+    const s = summarizeBudget({ products: [], purchases: [], settings: none })
+    expect(s.toGo).toEqual({
+      fullPriceCents: 0,
+      plannedSavingsCents: 0,
+      toGoCents: 0,
+      noTargetCount: 0,
+      noReferenceCount: 0,
+    })
+    expect(s.spentCents).toBe(0)
+    expect(s.savedCents).toBe(0)
+  })
+
+  it('with a budget, "after plan" uses the same to-go figure and spent stays confirmed', () => {
+    const s = summarizeBudget({
+      products: [
+        makeProduct({ id: 'a', status: 'purchased', referenceCents: 10000 }),
+        wanted('b', 5000, 4000),
+        wanted('c', 3000, null),
+      ],
+      purchases: [
+        makePurchase({ productId: 'a', paidCents: 9000, taxCents: 500 }),
+      ],
+      settings: { budgetCents: 40000 },
+    })
+    expect(s.spentCents).toBe(9500)
+    expect(s.budgetRemainingCents).toBe(30500) // confirmed: budget minus spent
+    expect(s.toGo.toGoCents).toBe(4000 + 3000)
+    expect(s.budgetAfterPlanCents).toBe(30500 - 7000) // an estimate
+  })
+
+  describe('saved', () => {
+    const bought = (
+      id: string,
+      referenceCents: number | null,
+      paid: number,
+    ) => ({
+      product: makeProduct({ id, status: 'purchased', referenceCents }),
+      purchase: makePurchase({
+        id: `purchase_${id}`,
+        productId: id,
+        paidCents: paid,
+      }),
+    })
+    const summarize = (items: ReturnType<typeof bought>[]) =>
+      summarizeBudget({
+        products: items.map((i) => i.product),
+        purchases: items.map((i) => i.purchase),
+        settings: none,
+      })
+
+    it('is zero with no purchases', () => {
+      expect(summarize([]).savedCents).toBe(0)
+    })
+
+    it('adds up reference minus price paid across purchased items', () => {
+      const s = summarize([bought('a', 8800, 6800), bought('b', 3800, 3400)])
+      expect(s.savedCents).toBe(2000 + 400)
+      expect(s.savedNotCountedCount).toBe(0)
+    })
+
+    it('nets an overspend against savings', () => {
+      const s = summarize([bought('a', 8800, 6800), bought('b', 3800, 5300)])
+      expect(s.savedCents).toBe(2000 - 1500)
+    })
+
+    it('is a negative net when the overspend is larger', () => {
+      expect(summarize([bought('a', 1000, 2500)]).savedCents).toBe(-1500)
+    })
+
+    it('does not count purchases whose item has no reference price, and says how many', () => {
+      const s = summarize([
+        bought('a', 8800, 6800),
+        bought('b', null, 1000),
+        bought('c', 0, 500),
+      ])
+      expect(s.savedCents).toBe(2000)
+      expect(s.savedNotCountedCount).toBe(2)
+    })
+
+    it('does not count a purchase whose product no longer exists', () => {
+      const s = summarizeBudget({
+        products: [],
+        purchases: [makePurchase({ productId: 'gone', paidCents: 500 })],
+        settings: none,
+      })
+      expect(s.savedCents).toBe(0)
+      expect(s.savedNotCountedCount).toBe(1)
+      expect(s.spentCents).toBe(500)
+    })
   })
 })

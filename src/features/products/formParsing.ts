@@ -184,9 +184,9 @@ export function parseObservationForm(
 }
 
 export interface PurchaseFormValues {
-  item: string
+  /** Price paid, after any discount. */
+  paid: string
   purchasedOn: string
-  discount: string
   tax: string
   shipping: string
   returnDeadline: string
@@ -199,8 +199,9 @@ export type PurchaseFormResult =
   | { ok: false; errors: FieldErrors<keyof PurchaseFormValues> }
 
 /**
- * Tax, shipping, and discount are optional and left unset when blank: Snag
- * never estimates them. `today` is `YYYY-MM-DD`.
+ * Tax and shipping are optional and left unset when blank: Snag never
+ * estimates them. There is no discount field: the price paid is already the
+ * discounted price, and the saving is calculated from the reference price. `today` is `YYYY-MM-DD`.
  */
 export function parsePurchaseForm(
   values: PurchaseFormValues,
@@ -208,12 +209,10 @@ export function parsePurchaseForm(
 ): PurchaseFormResult {
   const errors: FieldErrors<keyof PurchaseFormValues> = {}
 
-  const item = parseMoney(values.item)
-  if (!item.ok) errors.item = item.error
+  const paid = parseMoney(values.paid)
+  if (!paid.ok) errors.paid = paid.error
 
-  const optionalMoney = (
-    field: 'discount' | 'tax' | 'shipping',
-  ): Cents | null => {
+  const optionalMoney = (field: 'tax' | 'shipping'): Cents | null => {
     if (values[field].trim() === '') return null
     const parsed = parseMoney(values[field])
     if (!parsed.ok) {
@@ -222,17 +221,8 @@ export function parsePurchaseForm(
     }
     return parsed.value
   }
-  const discountCents = optionalMoney('discount')
   const taxCents = optionalMoney('tax')
   const shippingCents = optionalMoney('shipping')
-  if (
-    item.ok &&
-    discountCents !== null &&
-    !errors.discount &&
-    discountCents > item.value
-  ) {
-    errors.discount = 'The discount cannot be more than the item price.'
-  }
 
   const isDate = (v: string) => /^\d{4}-\d{2}-\d{2}$/.test(v)
   if (!isDate(values.purchasedOn)) {
@@ -252,13 +242,12 @@ export function parsePurchaseForm(
     }
   }
 
-  if (Object.keys(errors).length > 0 || !item.ok) return { ok: false, errors }
+  if (Object.keys(errors).length > 0 || !paid.ok) return { ok: false, errors }
   return {
     ok: true,
     value: {
       purchasedOn: values.purchasedOn,
-      itemCents: item.value,
-      discountCents,
+      paidCents: paid.value,
       taxCents,
       shippingCents,
       returnDeadline:

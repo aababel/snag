@@ -84,12 +84,24 @@ test('keyboard only: add an item, record a price, buy it', async ({ page }) => {
   await page.keyboard.press('Enter') // submits the form
   await expect(page.getByRole('status')).toHaveText('Price saved.')
 
+  // Opening the form puts focus in the price paid, which starts empty.
   await press(page.getByRole('button', { name: 'Mark as purchased' }))
-  await expect(page.getByLabel('Item price you paid')).toHaveValue('75.00')
-  await press(page.getByRole('button', { name: 'Record purchase' }))
+  await expectFocus(page, 'Price you paid')
+  await expect(page.getByLabel('Price you paid')).toHaveValue('')
+  // Cancelling returns focus to the button that opened it.
+  await press(page.getByRole('button', { name: 'Cancel' }))
+  await expectFocus(page, 'Mark as purchased')
+
+  await press(page.getByRole('button', { name: 'Mark as purchased' }))
+  await page.keyboard.type('75')
   await expect(
-    page.getByRole('heading', { name: 'Your purchase' }),
+    page.getByText('You saved $25.00 compared to the $100.00 reference price'),
   ).toBeVisible()
+  await press(page.getByRole('button', { name: 'Record purchase' }))
+  const heading = page.getByRole('heading', { name: 'Your purchase' })
+  await expect(heading).toBeVisible()
+  // After saving, focus lands on the new heading rather than being lost.
+  await expect(heading).toBeFocused()
 })
 
 test('keyboard only: export a backup', async ({ page }) => {

@@ -12,6 +12,7 @@ import {
   latestObservation,
   lowestObservation,
   savingsCents,
+  signedSavingsCents,
   suggestTarget,
 } from './pricing'
 
@@ -245,5 +246,39 @@ describe('suggestTarget', () => {
 
   it.each([1, 90])('accepts the bound %s', (ok) => {
     expect(() => suggestTarget(product, [], ok)).not.toThrow()
+  })
+})
+
+describe('signedSavingsCents', () => {
+  it('is reference minus price paid when you paid less', () => {
+    expect(signedSavingsCents(8800, 6800)).toBe(2000)
+  })
+
+  it('is zero when you paid exactly the reference price (no discount)', () => {
+    expect(signedSavingsCents(10000, 10000)).toBe(0)
+  })
+
+  it('is negative when you paid more than the reference price', () => {
+    expect(signedSavingsCents(8800, 9200)).toBe(-400)
+  })
+
+  it('is null when there is no reference price', () => {
+    expect(signedSavingsCents(null, 6800)).toBeNull()
+  })
+
+  it('is null for a $0 reference, which is not a usable yardstick', () => {
+    expect(signedSavingsCents(0, 6800)).toBeNull()
+    expect(signedSavingsCents(0, 0)).toBeNull()
+  })
+
+  it('handles a free item against a real reference', () => {
+    expect(signedSavingsCents(5000, 0)).toBe(5000)
+  })
+
+  it('stays exact in whole cents', () => {
+    expect(signedSavingsCents(1999, 1000)).toBe(999)
+    expect(Number.isInteger(signedSavingsCents(9999999999, 1) as number)).toBe(
+      true,
+    )
   })
 })

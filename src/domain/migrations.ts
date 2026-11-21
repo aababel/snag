@@ -1,3 +1,4 @@
+import { formatMoney } from './money'
 import { DEFAULT_SUGGESTION_DISCOUNT_PERCENT } from './schema'
 import { SEED_PRODUCT_LINKS } from './seed'
 
@@ -49,5 +50,43 @@ export function addSuggestionDiscountDefault(data: unknown): unknown {
       ...data.settings,
       suggestionDiscountPercent: DEFAULT_SUGGESTION_DISCOUNT_PERCENT,
     },
+  }
+}
+
+function isCentsNumber(value: unknown): value is number {
+  return typeof value === 'number' && Number.isSafeInteger(value) && value >= 0
+}
+
+/**
+ * Schema 3 to 4. A purchase used to hold an item price and a separate
+ * discount; it now holds only the price paid. New price paid = old item price
+ * minus old discount, so the total paid (price plus tax and shipping) of every
+ * existing purchase is unchanged. A discount larger than the item price was
+ * never valid, so only a hand-edited file can hold one; it is not clamped in
+ * silence: the price paid becomes $0.00 and the record's note says what the
+ * file held. Records already in the new shape, and shapes it does not
+ * understand, pass through unchanged for the validator. Pure.
+ */
+export function pricePaidFromItemAndDiscount(data: unknown): unknown {
+  if (!isRecord(data) || !Array.isArray(data.purchases)) return data
+  return {
+    ...data,
+    purchases: data.purchases.map((purchase: unknown) => {
+      if (!isRecord(purchase) || !('itemCents' in purchase)) return purchase
+      const { itemCents, discountCents, ...rest } = purchase
+      const discount = discountCents ?? 0
+      if (!isCentsNumber(itemCents) || !isCentsNumber(discount)) {
+        return purchase
+      }
+      if (discount <= itemCents) {
+        return { ...rest, paidCents: itemCents - discount }
+      }
+      const warning = `Snag upgrade: the saved discount (${formatMoney(discount)}) was larger than the item price (${formatMoney(itemCents)}), so the price paid was set to $0.00.`
+      const note =
+        typeof rest.note === 'string' && rest.note.trim() !== ''
+          ? `${rest.note} ${warning}`
+          : warning
+      return { ...rest, paidCents: 0, note }
+    }),
   }
 }

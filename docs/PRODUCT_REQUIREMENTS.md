@@ -10,12 +10,12 @@ The initial user is the repo owner and the initial list is their Christmas 2026 
 
 ## MVP Features
 
-1. Responsive dashboard: spending, budget, savings, upcoming tasks.
+1. Responsive dashboard: spending, budget, savings, upcoming tasks. "Where you stand" (Home and Purchases share it) leads with **Spent** (total paid including entered tax and shipping) and **Saved** (reference minus price paid across purchased items that have a reference price; item prices only; a net overspend is shown as "Over reference"; items without a reference price are counted in a note). Below it, a table that adds up: remaining items at full price, minus planned savings (reference minus target where the target is below the reference), equals **To go**. Items with no target count at full price and items with no reference price are left out, each with a note giving how many. With no purchases it shows $0 spent, $0 saved and a friendly line.
 2. Shopping lists with products, images, retailer links (shown as "View at <retailer>" on cards and the item page, http/https only; "Add link" when missing), colors, sizes, prices.
 3. Manual price entry with recorded observation dates.
 4. Configurable BUY NOW / CONSIDER / WAIT / UNKNOWN recommendations.
 5. Interactive shopping calendar and daily task checklist.
-6. Actual purchase tracking, including taxes and shipping.
+6. Actual purchase tracking, including taxes and shipping. A purchase records the **price paid** (after any discount, typed by the owner, required, never pre-filled), optional tax and shipping, the date, an optional return deadline, retailer and note. Total paid = price paid + tax + shipping. There is no discount field: the saving is calculated as the product's reference price minus the price paid and shown live on the form ("You saved $20.00 compared to the $88.00 reference price", "$4.00 over the ... reference price", or "No reference price set, so savings can't be calculated").
 7. Reliable browser-based persistence.
 8. Light and dark mode.
 9. JSON import and export.

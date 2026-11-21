@@ -1,5 +1,5 @@
 import { sumCents, type Cents } from './money'
-import { savingsCents } from './pricing'
+import { savingsCents, signedSavingsCents } from './pricing'
 import type { Product, Purchase, Settings } from './schema'
 
 /**
@@ -13,19 +13,13 @@ export interface Tally {
   unpricedCount: number
 }
 
-/** What was actually paid: item minus discount, plus tax and shipping. */
+/** What was actually paid: the price paid plus tax and shipping. */
 export function purchaseTotalCents(purchase: Purchase): Cents {
   return (
-    purchase.itemCents -
-    (purchase.discountCents ?? 0) +
+    purchase.paidCents +
     (purchase.taxCents ?? 0) +
     (purchase.shippingCents ?? 0)
   )
-}
-
-/** Item price after discount, before tax and shipping. */
-export function purchaseNetItemCents(purchase: Purchase): Cents {
-  return purchase.itemCents - (purchase.discountCents ?? 0)
 }
 
 function tally(values: readonly (Cents | null)[]): Tally {
@@ -34,6 +28,26 @@ function tally(values: readonly (Cents | null)[]): Tally {
     cents: sumCents(priced),
     unpricedCount: values.length - priced.length,
   }
+}
+
+/**
+ * What is left to buy, as a subtraction that adds up on screen:
+ * `fullPriceCents - plannedSavingsCents = toGoCents`.
+ * Over unpurchased wanted items only. Items with no reference price are left
+ * out of all three (and counted). An item with no target counts at its full
+ * reference price with no planned savings (and is counted). A target at or
+ * above the reference saves nothing.
+ */
+export interface ToGo {
+  /** Sum of the reference prices. */
+  fullPriceCents: Cents
+  /** Sum of reference minus target where the target is below the reference. */
+  plannedSavingsCents: Cents
+  toGoCents: Cents
+  /** Counted at full price because they have no target. */
+  noTargetCount: number
+  /** Left out because they have no reference price. */
+  noReferenceCount: number
 }
 
 export interface BudgetInput {
@@ -50,13 +64,14 @@ export interface BudgetSummary {
   purchaseCount: number
   /** Budget minus spent; negative when over. `null` without a budget. */
   budgetRemainingCents: Cents | null
-  /** Budget minus spent minus items still to buy at target. */
+  /** Budget minus spent minus `toGo.toGoCents`. An estimate; `spent` is not. */
   budgetAfterPlanCents: Cents | null
   /**
-   * Wanted items with no target. They add nothing to `budgetAfterPlanCents`,
-   * so that figure is understated by whatever they will cost.
+   * Wanted items with no reference price. They add nothing to `toGo`, so
+   * `budgetAfterPlanCents` is understated by whatever they will cost.
    */
   excludedFromPlanCount: number
+  toGo: ToGo
   /** Reference prices of every non-skipped product, bought or not. */
   referenceTotal: Tally
   /** Reference prices of items still to buy (excludes tax and shipping). */
@@ -69,8 +84,39 @@ export interface BudgetSummary {
   potentialSavingsCents: Cents
   /** Wanted items with a target but no reference, left out of the savings. */
   savingsUncomparedCount: number
-  /** Reference minus net price paid across purchases of priced products. */
-  realizedSavingsCents: Cents
+  /**
+   * Reference minus price paid, summed over purchases whose product has a
+   * reference price (item prices only, no tax or shipping). Negative when you
+   * paid more than the reference prices in total.
+   */
+  savedCents: number
+  /** Purchases left out of `savedCents` because there is no reference price. */
+  savedNotCountedCount: number
+}
+
+function computeToGo(wanted: readonly Product[]): ToGo {
+  let fullPriceCents = 0
+  let plannedSavingsCents = 0
+  let noTargetCount = 0
+  let noReferenceCount = 0
+  for (const product of wanted) {
+    const reference = product.referenceCents
+    if (reference === null) {
+      noReferenceCount += 1
+      continue
+    }
+    fullPriceCents += reference
+    const target = product.targetCents
+    if (target === null) noTargetCount += 1
+    else if (target < reference) plannedSavingsCents += reference - target
+  }
+  return {
+    fullPriceCents,
+    plannedSavingsCents,
+    toGoCents: fullPriceCents - plannedSavingsCents,
+    noTargetCount,
+    noReferenceCount,
+  }
 }
 
 export function summarizeBudget(input: BudgetInput): BudgetSummary {
@@ -81,13 +127,21 @@ export function summarizeBudget(input: BudgetInput): BudgetSummary {
 
   const spentCents = sumCents(purchases.map(purchaseTotalCents))
   const remainingAtTarget = tally(wanted.map((p) => p.targetCents))
-  const bought = purchases.map((p) => purchaseNetItemCents(p))
+  const bought = purchases.map((p) => p.paidCents)
 
   const targetTotalParts = tally(wanted.map((p) => p.targetCents))
   const targetTotal: Tally = {
     cents: targetTotalParts.cents + sumCents(bought),
     unpricedCount: targetTotalParts.unpricedCount,
   }
+
+  const toGo = computeToGo(wanted)
+  const saved = purchases.map((purchase) =>
+    signedSavingsCents(
+      productById.get(purchase.productId)?.referenceCents ?? null,
+      purchase.paidCents,
+    ),
+  )
 
   const budgetCents = settings.budgetCents
   return {
@@ -97,10 +151,9 @@ export function summarizeBudget(input: BudgetInput): BudgetSummary {
     budgetRemainingCents:
       budgetCents === null ? null : budgetCents - spentCents,
     budgetAfterPlanCents:
-      budgetCents === null
-        ? null
-        : budgetCents - spentCents - remainingAtTarget.cents,
-    excludedFromPlanCount: remainingAtTarget.unpricedCount,
+      budgetCents === null ? null : budgetCents - spentCents - toGo.toGoCents,
+    excludedFromPlanCount: toGo.noReferenceCount,
+    toGo,
     referenceTotal: tally(inPlan.map((p) => p.referenceCents)),
     remainingEstimate: tally(wanted.map((p) => p.referenceCents)),
     targetTotal,
@@ -111,16 +164,7 @@ export function summarizeBudget(input: BudgetInput): BudgetSummary {
     potentialSavingsCents: sumCents(
       wanted.map((p) => savingsCents(p.referenceCents, p.targetCents) ?? 0),
     ),
-    realizedSavingsCents: sumCents(
-      purchases.map((purchase) => {
-        const product = productById.get(purchase.productId)
-        return (
-          savingsCents(
-            product?.referenceCents ?? null,
-            purchaseNetItemCents(purchase),
-          ) ?? 0
-        )
-      }),
-    ),
+    savedCents: sumCents(saved.filter((v): v is number => v !== null)),
+    savedNotCountedCount: saved.filter((v) => v === null).length,
   }
 }

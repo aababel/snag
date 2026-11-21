@@ -44,8 +44,8 @@ export function transitionProduct(
 
 export interface PurchaseInput {
   purchasedOn: string | null
-  itemCents: number
-  discountCents?: number | null
+  /** Item price paid, after any discount, before tax and shipping. */
+  paidCents: number
   taxCents?: number | null
   shippingCents?: number | null
   returnDeadline?: string | null
@@ -70,8 +70,7 @@ export function recordPurchase(
     id: newId('purchase', deps.token),
     productId: product.id,
     purchasedOn: input.purchasedOn,
-    itemCents: input.itemCents,
-    discountCents: input.discountCents ?? null,
+    paidCents: input.paidCents,
     taxCents: input.taxCents ?? null,
     shippingCents: input.shippingCents ?? null,
     returnDeadline: input.returnDeadline ?? null,

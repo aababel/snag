@@ -55,7 +55,9 @@ for (const scheme of ['light', 'dark'] as const) {
         await expect(page.getByRole('status')).toHaveText('Price saved.')
       }
       await page.getByRole('button', { name: 'Mark as purchased' }).click()
-      await expect(page.getByLabel('Item price you paid')).toBeVisible()
+      await expect(page.getByLabel('Price you paid')).toBeVisible()
+      await page.getByLabel('Price you paid').fill('140')
+      await expect(page.getByText(/You saved \$/)).toBeVisible()
       await expectNoViolations(page)
     })
 

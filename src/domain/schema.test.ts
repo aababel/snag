@@ -85,13 +85,23 @@ describe('parseSnagData', () => {
     ).toBe(false)
   })
 
-  it('rejects a discount larger than the item price', () => {
+  it('rejects a purchase in the old item-and-discount shape (it must be migrated first)', () => {
     const data = createSeedData(fixedClock)
-    const bad = {
-      ...data,
-      purchases: [{ ...data.purchases[0], discountCents: 20000 }],
-    }
-    expect(parseSnagData(bad).ok).toBe(false)
+    const { paidCents, ...rest } = data.purchases[0] as Record<string, unknown>
+    const old = { ...rest, itemCents: paidCents, discountCents: 0 }
+    expect(parseSnagData({ ...data, purchases: [old] }).ok).toBe(false)
+  })
+
+  it('accepts a $0 price paid (a free item) and rejects a negative or fractional one', () => {
+    const data = createSeedData(fixedClock)
+    const withPaid = (paidCents: unknown) =>
+      parseSnagData({
+        ...data,
+        purchases: [{ ...data.purchases[0], paidCents }],
+      }).ok
+    expect(withPaid(0)).toBe(true)
+    expect(withPaid(-1)).toBe(false)
+    expect(withPaid(10.5)).toBe(false)
   })
 
   it('requires a source note on promotions so guesses are never presented as sales', () => {

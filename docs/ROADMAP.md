@@ -60,6 +60,10 @@ _Last updated: 2026-11-20. Milestone-based; check items only when verified compl
 
 ## Backlog / Future
 
+Purchases backlog (not built):
+
+- [ ] Edit a recorded purchase. Acceptance: from "Your purchase" the owner can change the price paid, tax, shipping, date, return deadline, retailer and note with the same form behavior as recording (price paid required, no discount field, live saving against the reference price); total paid and the Where you stand figures update; focus returns to the heading; a unit test covers the mutation and an e2e covers the flow.
+
 Calendar backlog (found 2026-11-20; not built):
 
 - [ ] Reschedule a task. Acceptance: from a task row, change its due date (or clear it); the calendar dots, "Due today", "Coming up" and "Overdue" update immediately; a completed task keeps its completion time; works by keyboard; a unit test covers the mutation and an e2e covers the flow. No date is ever pre-filled for a promotion.

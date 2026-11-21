@@ -1,5 +1,9 @@
 import { fixedClock } from '../shared/test/factories'
-import { addSuggestionDiscountDefault, backfillSeedLinks } from './migrations'
+import {
+  addSuggestionDiscountDefault,
+  backfillSeedLinks,
+  pricePaidFromItemAndDiscount,
+} from './migrations'
 import { createSeedData, SEED_PRODUCT_IDS } from './seed'
 
 const seedUrl = (id: string) =>
@@ -103,4 +107,106 @@ describe('addSuggestionDiscountDefault', () => {
       expect(addSuggestionDiscountDefault(input)).toBe(input)
     },
   )
+})
+
+describe('pricePaidFromItemAndDiscount (schema 3 to 4)', () => {
+  const purchase = (over: Record<string, unknown> = {}) => ({
+    id: 'purchase_a',
+    productId: 'product_a',
+    purchasedOn: '2026-11-01',
+    itemCents: 10000,
+    discountCents: null,
+    taxCents: 825,
+    shippingCents: 500,
+    returnDeadline: null,
+    recordedAt: '2026-11-01T12:00:00.000Z',
+    ...over,
+  })
+  const run = (p: unknown) =>
+    (
+      pricePaidFromItemAndDiscount({ purchases: [p] }) as {
+        purchases: Record<string, unknown>[]
+      }
+    ).purchases[0]!
+  const total = (p: Record<string, unknown>, legacy: boolean) =>
+    legacy
+      ? (p.itemCents as number) -
+        ((p.discountCents as number | null) ?? 0) +
+        ((p.taxCents as number | null) ?? 0) +
+        ((p.shippingCents as number | null) ?? 0)
+      : (p.paidCents as number) +
+        ((p.taxCents as number | null) ?? 0) +
+        ((p.shippingCents as number | null) ?? 0)
+
+  it('keeps a record with no discount at the same price and total', () => {
+    const legacy = purchase()
+    const migrated = run(legacy)
+    expect(migrated.paidCents).toBe(10000)
+    expect(total(migrated, false)).toBe(total(legacy, true))
+    expect(migrated).not.toHaveProperty('itemCents')
+    expect(migrated).not.toHaveProperty('discountCents')
+  })
+
+  it('subtracts the old discount once, so the total paid is unchanged', () => {
+    const legacy = purchase({ itemCents: 8800, discountCents: 2000 })
+    const migrated = run(legacy)
+    expect(migrated.paidCents).toBe(6800)
+    expect(total(migrated, false)).toBe(total(legacy, true))
+  })
+
+  it('treats a discount equal to the price as a free item', () => {
+    const legacy = purchase({ itemCents: 500, discountCents: 500 })
+    const migrated = run(legacy)
+    expect(migrated.paidCents).toBe(0)
+    expect(total(migrated, false)).toBe(total(legacy, true))
+  })
+
+  it('keeps every other field exactly as it was', () => {
+    const legacy = purchase({
+      retailer: 'Nordstrom',
+      note: 'gift',
+      returnDeadline: '2026-12-01',
+    })
+    const { paidCents, ...rest } = run(legacy)
+    const { itemCents, discountCents, ...before } = legacy
+    expect(paidCents).toBe(itemCents)
+    expect(discountCents).toBeNull()
+    expect(rest).toEqual(before)
+  })
+
+  it('does not clamp silently: an impossible discount gives $0 paid and a note saying so', () => {
+    const legacy = purchase({ itemCents: 1000, discountCents: 1500 })
+    const migrated = run(legacy)
+    expect(migrated.paidCents).toBe(0)
+    expect(migrated.note).toMatch(/discount.*larger than the item price/i)
+    expect(migrated.note).toMatch(/\$10\.00/)
+    expect(migrated.note).toMatch(/\$15\.00/)
+  })
+
+  it('appends to an existing note instead of replacing it', () => {
+    const migrated = run(
+      purchase({ itemCents: 1000, discountCents: 1500, note: 'birthday' }),
+    )
+    expect(migrated.note).toMatch(/^birthday /)
+  })
+
+  it('leaves a record already in the new shape alone', () => {
+    const current = { id: 'purchase_a', paidCents: 4200 }
+    expect(run(current)).toBe(current)
+  })
+
+  it('passes shapes it does not understand through for the validator', () => {
+    for (const input of [null, 'x', [], {}, { purchases: 'nope' }]) {
+      expect(pricePaidFromItemAndDiscount(input)).toBe(input)
+    }
+    const odd = { id: 'p', itemCents: 'lots', discountCents: null }
+    expect(run(odd)).toBe(odd)
+  })
+
+  it('does not touch its input', () => {
+    const data = { purchases: [purchase({ discountCents: 100 })] }
+    const copy = JSON.parse(JSON.stringify(data))
+    pricePaidFromItemAndDiscount(data)
+    expect(data).toEqual(copy)
+  })
 })

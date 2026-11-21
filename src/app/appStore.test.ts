@@ -1,4 +1,11 @@
-import { DEFAULT_SETTINGS, parseSnagData, SEED_PRODUCT_IDS } from '../domain'
+import {
+  createSeedData,
+  DEFAULT_SETTINGS,
+  parseSnagData,
+  SEED_PRODUCT_IDS,
+  summarizeBudget,
+} from '../domain'
+import { fixedClock } from '../shared/test/factories'
 import { createMemoryAdapter } from '../shared/storage'
 import { createAppStore, SCHEMA_VERSION } from './appStore'
 
@@ -30,8 +37,8 @@ function v1Data(url?: string) {
 }
 
 describe('app store schema 1 to 2', () => {
-  it('is at schema version 3', () => {
-    expect(SCHEMA_VERSION).toBe(3)
+  it('is at schema version 4', () => {
+    expect(SCHEMA_VERSION).toBe(4)
   })
 
   it('backfills a saved product link on read without writing', async () => {
@@ -107,5 +114,94 @@ describe('app store schema 2 to 3', () => {
     if (!read.ok || !read.value) throw new Error('read failed')
     expect(read.value.settings.suggestionDiscountPercent).toBe(20)
     expect(read.value.products[0]?.url).toMatch(/nordstrom/)
+  })
+})
+
+describe('app store schema 3 to 4', () => {
+  const legacy = (over: Record<string, unknown> = {}) => ({
+    id: 'purchase_a',
+    productId: 'product_a',
+    purchasedOn: '2026-11-01',
+    itemCents: 8800,
+    discountCents: 2000,
+    taxCents: 500,
+    shippingCents: 300,
+    returnDeadline: null,
+    recordedAt: '2026-11-01T12:00:00.000Z',
+    ...over,
+  })
+  const dataWith = (purchases: unknown[]) => {
+    const seed = createSeedData(fixedClock)
+    return {
+      ...seed,
+      products: [
+        ...seed.products.filter((p) => p.id !== 'product_a'),
+        {
+          id: 'product_a',
+          listId: seed.lists[0]?.id,
+          name: 'Old purchase',
+          referenceCents: 8800,
+          targetCents: null,
+          considerCents: null,
+          availability: 'in-stock',
+          status: 'purchased',
+          createdAt: '2026-11-01T12:00:00.000Z',
+          updatedAt: '2026-11-01T12:00:00.000Z',
+        },
+      ],
+      purchases,
+    }
+  }
+
+  async function readSaved(purchases: unknown[]) {
+    const adapter = createMemoryAdapter()
+    const raw = JSON.stringify({
+      schemaVersion: 3,
+      data: dataWith(purchases),
+    })
+    await adapter.set('snag:data', raw)
+    const read = await createAppStore(adapter).read('data', validate)
+    return { adapter, raw, read }
+  }
+
+  it('turns item and discount into the price paid; the total is unchanged; nothing is written', async () => {
+    const { adapter, raw, read } = await readSaved([
+      legacy(),
+      legacy({
+        id: 'purchase_b',
+        productId: 'product_seed-supreme-fleece-backpack',
+        itemCents: 10000,
+        discountCents: null,
+        taxCents: null,
+        shippingCents: null,
+      }),
+    ])
+    if (!read.ok || !read.value) throw new Error('read failed')
+    const [a, backpack] = read.value.purchases
+    expect(a?.paidCents).toBe(6800)
+    expect(summarizeBudget(read.value).spentCents).toBe(
+      8800 - 2000 + 500 + 300 + 10000,
+    )
+    expect(backpack?.paidCents).toBe(10000) // reference $100, paid $100: saves $0
+    expect(a).not.toHaveProperty('discountCents')
+    expect(await adapter.get('snag:data')).toEqual({ ok: true, value: raw })
+  })
+
+  it('still loads a record whose discount was larger than the price, with a note and $0 paid', async () => {
+    const { read } = await readSaved([
+      legacy({ itemCents: 1000, discountCents: 1500, taxCents: 100 }),
+      legacy({
+        id: 'purchase_b',
+        productId: 'product_seed-supreme-fleece-backpack',
+        itemCents: 10000,
+        discountCents: null,
+        taxCents: null,
+        shippingCents: null,
+      }),
+    ])
+    if (!read.ok || !read.value) throw new Error('read failed')
+    const [p] = read.value.purchases
+    expect(p?.paidCents).toBe(0)
+    expect(p?.note).toMatch(/discount.*larger than the item price/i)
   })
 })
