@@ -229,6 +229,44 @@ export function setTarget(
   }
 }
 
+/**
+ * Saves an image Snag found for a product's link, but only if the product has
+ * no image yet and still has the link it was found for. It is checked against
+ * the data as it is when the change is applied, so an image the owner typed in
+ * the meantime is never overwritten. Missing product or a changed link: no-op.
+ */
+export function setImageIfEmpty(
+  productId: string,
+  imageUrl: string,
+  forLink: string,
+): Mutation<Product | null> {
+  return (data, deps) => {
+    const existing = findProduct(data, productId)
+    if (!existing) return ok({ data, value: null })
+    if (existing.imageUrl !== undefined || existing.url !== forLink) {
+      return ok({ data, value: existing })
+    }
+    // Snag keeps https images only.
+    if (!imageUrl.startsWith('https://'))
+      return err('Only https images are saved.')
+    const parsed = productSchema.safeParse({
+      ...existing,
+      imageUrl,
+      updatedAt: deps.clock.nowIso(),
+    })
+    if (!parsed.success) return err(describeZodError(parsed.error))
+    return finish(
+      {
+        ...data,
+        products: data.products.map((p) =>
+          p.id === productId ? parsed.data : p,
+        ),
+      },
+      parsed.data,
+    )
+  }
+}
+
 export function setAvailability(
   productId: string,
   availability: Availability,

@@ -12,6 +12,7 @@ import { EmptyState } from '../../shared/ui/EmptyState'
 import { Money } from '../../shared/ui/Money'
 import { PageHeader } from '../../shared/ui/PageHeader'
 import { ProductCard } from '../products/ProductCard'
+import { useAutoImages } from '../products/useAutoImages'
 import { SpentAndSaved } from '../purchases/SpendingSummary'
 import { ListForm } from './ListForm'
 
@@ -22,6 +23,8 @@ export function ListDetailPage() {
   const navigate = useNavigate()
   const [renaming, setRenaming] = useState(false)
   const [deleteError, setDeleteError] = useState<string | null>(null)
+  const listProducts = data.products.filter((p) => p.listId === listId)
+  useAutoImages(listProducts)
 
   const list = data.lists.find((l) => l.id === listId)
   if (!list) {

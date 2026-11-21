@@ -12,6 +12,7 @@ import {
   recordPurchase,
   replaceAll,
   setAvailability,
+  setImageIfEmpty,
   setSettings,
   setTarget,
   setProductStatus,
@@ -365,5 +366,66 @@ describe('setTarget', () => {
 
   it('fails for an item that no longer exists', () => {
     expect(fails(seed(), setTarget('product_gone', 100))).toBeTruthy()
+  })
+})
+
+describe('setImageIfEmpty', () => {
+  const link = 'https://shop.example.com/p'
+  const withLink = (image?: string) => {
+    const data = seed()
+    const product = data.products[1]!
+    data.products[1] = { ...product, url: link, imageUrl: image }
+    return { data, id: product.id }
+  }
+
+  it('stores a found image for a product with a link and no image', () => {
+    const { data, id } = withLink()
+    const after = run(
+      data,
+      setImageIfEmpty(id, 'https://cdn.example.com/a.jpg', link),
+    )
+    expect(after.data.products[1]?.imageUrl).toBe(
+      'https://cdn.example.com/a.jpg',
+    )
+  })
+
+  it('never overwrites an image the owner entered', () => {
+    const { data, id } = withLink('https://mine.example.com/photo.jpg')
+    const after = run(
+      data,
+      setImageIfEmpty(id, 'https://cdn.example.com/a.jpg', link),
+    )
+    expect(after.data.products[1]?.imageUrl).toBe(
+      'https://mine.example.com/photo.jpg',
+    )
+  })
+
+  it('does nothing if the link changed while the request was running', () => {
+    const { data, id } = withLink()
+    const after = run(
+      data,
+      setImageIfEmpty(
+        id,
+        'https://cdn.example.com/a.jpg',
+        'https://other.example.com/',
+      ),
+    )
+    expect(after.data.products[1]?.imageUrl).toBeUndefined()
+  })
+
+  it('does nothing for a product that no longer exists, and rejects a non-https image', () => {
+    const { data, id } = withLink()
+    expect(
+      run(
+        data,
+        setImageIfEmpty('product_gone', 'https://cdn.example.com/a.jpg', link),
+      ).data,
+    ).toEqual(data)
+    expect(
+      fails(data, setImageIfEmpty(id, 'javascript:alert(1)', link)),
+    ).toBeTruthy()
+    expect(
+      fails(data, setImageIfEmpty(id, 'http://cdn.example.com/a.jpg', link)),
+    ).toBeTruthy()
   })
 })

@@ -8,6 +8,7 @@ import { formatMoneyInput, parseMoney } from '../../domain/money'
 import type { ProductInput } from '../../data/mutations'
 import { Button } from '../../shared/ui/Button'
 import { SelectField, TextField } from '../../shared/ui/Field'
+import { requestPreview } from './linkPreview'
 import { SuggestedTarget } from './SuggestedTarget'
 import {
   parseProductForm,
@@ -44,6 +45,10 @@ export function ProductForm({
   const [errors, setErrors] = useState<FieldErrors<keyof ProductFormValues>>({})
   const [formError, setFormError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
+  const [finding, setFinding] = useState(false)
+  const [findMessage, setFindMessage] = useState('')
+  // The image address we filled in ourselves; only that may be replaced by a retry.
+  const [foundImage, setFoundImage] = useState<string | null>(null)
 
   const text =
     (field: keyof ProductFormValues) =>
@@ -52,6 +57,32 @@ export function ProductForm({
 
   const parsedReference = parseMoney(values.reference)
   const referenceCents = parsedReference.ok ? parsedReference.value : null
+
+  async function findImage() {
+    if (finding) return
+    const link = values.url.trim()
+    if (link === '') {
+      setFindMessage('Add a product link first, then try again.')
+      return
+    }
+    setFinding(true)
+    setFindMessage('Looking for an image...')
+    const outcome = await requestPreview(link)
+    setFinding(false)
+    if (outcome.imageUrl) {
+      setValues((v) =>
+        v.imageUrl.trim() === '' || v.imageUrl === foundImage
+          ? { ...v, imageUrl: outcome.imageUrl }
+          : v,
+      )
+      setFoundImage(outcome.imageUrl)
+      setFindMessage('Found an image.')
+    } else {
+      setFindMessage(
+        "Couldn't find an image for this link. Some stores block this. You can paste an image address instead.",
+      )
+    }
+  }
 
   async function handleSubmit(event: FormEvent) {
     event.preventDefault()
@@ -156,6 +187,21 @@ export function ProductForm({
         onChange={text('imageUrl')}
         error={errors.imageUrl}
       />
+      <div className="-mt-2">
+        {values.imageUrl.trim() === '' || values.imageUrl === foundImage ? (
+          <Button
+            variant="secondary"
+            onClick={() => void findImage()}
+            aria-busy={finding}
+          >
+            Find image
+          </Button>
+        ) : null}
+        {/* Always rendered so screen readers pick up each message politely. */}
+        <p role="status" className="mt-2 max-w-prose text-sm text-muted">
+          {findMessage}
+        </p>
+      </div>
       <TextField label="Notes" value={values.notes} onChange={text('notes')} />
 
       {formError ? (

@@ -1,10 +1,12 @@
 import { NavLink, Outlet } from 'react-router'
+import { useSaveFoundImages } from '../features/products/useAutoImages'
 import { NAV_ITEMS } from './nav'
 
 const sidebarLink =
   'flex min-h-touch items-center gap-3 rounded-control px-3 text-sm transition-colors'
 
 export function Shell() {
+  useSaveFoundImages()
   return (
     <div className="min-h-dvh lg:grid lg:grid-cols-[var(--spacing-sidebar)_1fr]">
       <a
