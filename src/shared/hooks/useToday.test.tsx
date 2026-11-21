@@ -44,3 +44,47 @@ describe('useToday', () => {
     expect(vi.getTimerCount()).toBe(0)
   })
 })
+
+describe('useToday in Los Angeles around daylight-saving changes', () => {
+  beforeEach(() => vi.useFakeTimers())
+  afterEach(() => vi.useRealTimers())
+
+  it('rolls over at local midnight when the clocks go back (Nov 1 to Nov 2, 2026)', () => {
+    // 23:59:40 PST on Nov 1, expressed in UTC.
+    vi.setSystemTime(new Date('2026-11-02T07:59:40.000Z'))
+    render(<Today />)
+    expect(screen.getByText('2026-11-01')).toBeInTheDocument()
+    act(() => {
+      vi.advanceTimersByTime(30_000)
+    })
+    expect(screen.getByText('2026-11-02')).toBeInTheDocument()
+  })
+
+  it('shows the 25-hour day on Nov 1 as one day, not two', () => {
+    // 01:30 PDT (first pass) and 01:30 PST (second pass) are the same date.
+    vi.setSystemTime(new Date('2026-11-01T08:30:00.000Z'))
+    render(<Today />)
+    expect(screen.getByText('2026-11-01')).toBeInTheDocument()
+    act(() => {
+      vi.setSystemTime(new Date('2026-11-01T09:30:00.000Z'))
+      vi.advanceTimersByTime(30_000)
+    })
+    expect(screen.getByText('2026-11-01')).toBeInTheDocument()
+  })
+
+  it('rolls over at local midnight when the clocks go forward (Mar 7 to Mar 8, 2026)', () => {
+    vi.setSystemTime(new Date('2026-03-08T07:59:40.000Z')) // 23:59:40 PST Mar 7
+    render(<Today />)
+    expect(screen.getByText('2026-03-07')).toBeInTheDocument()
+    act(() => {
+      vi.advanceTimersByTime(30_000)
+    })
+    expect(screen.getByText('2026-03-08')).toBeInTheDocument()
+  })
+
+  it('does not call it tomorrow at 23:30 local just because UTC has moved on', () => {
+    vi.setSystemTime(new Date('2026-11-21T07:30:00.000Z')) // 23:30 PST Nov 20
+    render(<Today />)
+    expect(screen.getByText('2026-11-20')).toBeInTheDocument()
+  })
+})

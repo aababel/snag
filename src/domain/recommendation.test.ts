@@ -142,6 +142,34 @@ describe('recommend: stale prices and stock', () => {
     expect(r?.reason).not.toMatch(/days old/)
   })
 
+  it('counts the 7 days the same across a daylight-saving change', () => {
+    // Nov 1, 2026 is a 25-hour day in Los Angeles; whole dates are unaffected.
+    const across = recommend(
+      ugg,
+      [seen(14500, '2026-10-28')],
+      settings,
+      '2026-11-04',
+    )
+    expect(across?.reason).not.toMatch(/days old/)
+    const over = recommend(
+      ugg,
+      [seen(14500, '2026-10-27')],
+      settings,
+      '2026-11-04',
+    )
+    expect(over?.reason).toMatch(/price is 8 days old/)
+  })
+
+  it('adds no note for a price dated after today (clock skew or a late-evening entry)', () => {
+    const r = recommend(
+      ugg,
+      [seen(14500, '2026-11-20')],
+      settings,
+      '2026-11-19',
+    )
+    expect(r?.reason).not.toMatch(/days old/)
+  })
+
   it('keeps the category but says the price is stale after 7 days', () => {
     const r = recommend(ugg, [seen(14500, daysAgo(8))], settings, TODAY)
     expect(r?.status).toBe('BUY_NOW')

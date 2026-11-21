@@ -38,7 +38,8 @@ Edit the two Revice reference prices in the app; enter the six observed prices (
 PR stack / merge order (merges were denied by settings, so each PR is based on the previous branch):
 1. PR #10 `test/visual-qa-matrix` (base `main`)
 2. PR #11 `test/a11y-keyboard` (base `test/visual-qa-matrix`)
-3. `test/data-safety` (base `test/a11y-keyboard`)
+3. PR #12 `test/data-safety` (base `test/a11y-keyboard`)
+4. `test/money-dates` (base `test/data-safety`)
 
 ## Task 1: visual QA matrix (branch `test/visual-qa-matrix`)
 
@@ -51,3 +52,7 @@ Checked: axe on all routes plus suggestion UI, keyboard flows, error association
 ## Task 3: data safety (branch `test/data-safety`)
 
 Checked and logged in `docs/QA_LOG.md`. No defect found; added 42 tests (round trips v1/v2/v3, malformed files and data, load-time storage failures). Not verified: real private mode, real full quota, simultaneous tabs.
+
+## Task 4: money and dates (branch `test/money-dates`)
+
+Read the domain code; no defect found. Added money edge-case tests, Los Angeles DST date tests, `useToday` midnight tests; tests now run with `TZ=America/Los_Angeles` (`vite.config.ts`). Not verified: other zones; CI in the pinned zone (see the PR).

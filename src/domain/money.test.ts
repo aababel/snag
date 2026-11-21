@@ -97,3 +97,59 @@ describe('isCents', () => {
     expect(isCents('5')).toBe(false)
   })
 })
+
+describe('parseMoney: edge cases people actually type', () => {
+  it.each([
+    ['$1,234.5', 123450],
+    ['$ 5', 500],
+    ['1,000', 100000],
+    ['0001', 100],
+    ['99999999.99', 9999999999],
+  ])('accepts %j as %i cents', (text, cents) => {
+    expect(parseMoney(text)).toEqual({ ok: true, value: cents })
+  })
+
+  it.each([
+    '.99',
+    '12.345',
+    '1e3',
+    '1E3',
+    '-0',
+    '-$5',
+    '+5',
+    '5-',
+    '(5)',
+    '5 dollars',
+    '1,23,456',
+    '1,2345',
+    ',500',
+    '１２３', // full-width digits
+    '१२३', // Devanagari digits
+    'Infinity',
+    'NaN',
+    '0x10',
+    '5\n6',
+  ])('rejects %j without throwing', (text) => {
+    expect(() => parseMoney(text)).not.toThrow()
+    expect(parseMoney(text).ok).toBe(false)
+  })
+
+  it.each([
+    '100000000',
+    '99999999.995',
+    '1'.repeat(400),
+    '9'.repeat(400) + '.99',
+  ])('rejects an amount that is too large: %.20s', (text) => {
+    const result = parseMoney(text)
+    expect(result.ok).toBe(false)
+  })
+
+  it('never produces a value that is not a safe, non-negative whole number of cents', () => {
+    for (const text of ['0', '0.01', '99999999.99', '$1,234.50', '7.1']) {
+      const result = parseMoney(text)
+      if (!result.ok) throw new Error(text)
+      expect(Number.isSafeInteger(result.value)).toBe(true)
+      expect(result.value).toBeGreaterThanOrEqual(0)
+    }
+  })
+})

@@ -6,6 +6,9 @@ export default defineConfig({
   plugins: [react(), tailwindcss()],
   test: {
     globals: true,
+    // Date logic is local-time logic; pin the zone so tests are the same on a
+    // laptop and in CI. Los Angeles has daylight-saving changes to exercise.
+    env: { TZ: 'America/Los_Angeles' },
     environment: 'jsdom',
     exclude: ['e2e/**', 'node_modules/**'],
     coverage: {

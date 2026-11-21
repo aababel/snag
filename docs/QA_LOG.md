@@ -2,6 +2,18 @@
 
 Dated, honest record of what was checked and the result. Newest first.
 
+## 2026-11-20 — Task 4: money and date correctness
+
+**Result: no defects found; tests added.** The domain code was read in full (`money.ts`, `dates.ts`, the stale-note and return-deadline logic, `useToday`). Money is parsed from digit strings and bounded by `isCents`; dates are whole `YYYY-MM-DD` strings compared by UTC day numbers, so daylight saving cannot add or drop a day.
+
+**Added:** `parseMoney` edge cases (accepts `$1,234.5`, `$ 5`, `0001`, the $99,999,999.99 maximum; rejects `.99`, `12.345`, `1e3`, `-0`, `+5`, `(5)`, full-width and Devanagari digits, `Infinity`, `NaN`, `0x10`, embedded newline, and 400-digit strings, none of which throw); Los Angeles date tests (`src/domain/datesLosAngeles.test.ts`: local-vs-UTC day late in the evening, `addDays`, `daysBetween` and the month grid across Mar 8 and Nov 1, 2026); `useToday` rollover at local midnight on both change nights and on the 25-hour day; the 7-day stale note across the November change and for a price dated after today. The test zone is now pinned to America/Los_Angeles in `vite.config.ts` (`test.env.TZ`), so the whole suite runs the same on a laptop and in CI; the full suite passes under it.
+
+**Behavior worth knowing, not changed:** `.99` and `12.` are rejected on purpose (existing tests say so) with the message "Enter an amount like 145 or 145.50, with at most two decimals." A leading `.` is a plausible thing to type; accepting it would be a behavior change, so it is listed here instead.
+
+**Return deadlines and overdue tasks:** existing tests cover the 14-day window edges, tasks due today versus overdue, and completed tasks never being overdue. There is no way to reschedule a task (no mutation); see task 6.
+
+**Not checked:** other time zones (the zone is fixed to Los Angeles); a real device clock change.
+
 ## 2026-11-20 — Task 3: data safety
 
 **Result: no defects found; tests added.** Existing tests already covered: corrupt JSON and wrong-shape data at load (value kept, backup before any reset, reset blocked when the backup fails), newer schema version (never offered a reset), quota errors on write (screen keeps the previous state), private-mode `localStorage` access errors in the adapter, and the confirm-before-replace import flow (cancel leaves data alone).
