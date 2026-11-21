@@ -103,7 +103,7 @@ export function ListDetailPage() {
               <h2 className="mb-3 font-serif text-xl text-ink">
                 {section.title}
               </h2>
-              <ul className="grid gap-3 lg:grid-cols-2">
+              <ul className="grid grid-cols-1 gap-3 lg:grid-cols-2">
                 {section.items.map((product) => (
                   <ProductCard
                     key={product.id}

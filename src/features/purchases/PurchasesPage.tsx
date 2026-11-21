@@ -38,7 +38,7 @@ export function PurchasesPage() {
           <p className="mb-4 text-sm text-muted">
             Includes tax and shipping where you entered them.
           </p>
-          <ul className="grid gap-3 lg:grid-cols-2">
+          <ul className="grid grid-cols-1 gap-3 lg:grid-cols-2">
             {purchases.map((purchase) => {
               const product = data.products.find(
                 (p) => p.id === purchase.productId,
@@ -49,11 +49,11 @@ export function PurchasesPage() {
                   className="rounded-card border border-line bg-surface p-5"
                 >
                   <div className="mb-2 flex items-center justify-between gap-4">
-                    <h3 className="font-serif text-lg text-ink">
+                    <h3 className="min-w-0 font-serif text-lg text-ink">
                       {product ? (
                         <Link
                           to={`/lists/${product.listId}/products/${product.id}`}
-                          className="inline-flex min-h-touch items-center underline-offset-4 hover:underline"
+                          className="inline-flex min-h-touch max-w-full items-center underline-offset-4 hover:underline [overflow-wrap:anywhere]"
                         >
                           {product.name}
                         </Link>
@@ -61,7 +61,7 @@ export function PurchasesPage() {
                         'Removed item'
                       )}
                     </h3>
-                    <span className="text-ink">
+                    <span className="shrink-0 text-ink">
                       <Money cents={purchaseTotalCents(purchase)} />
                     </span>
                   </div>

@@ -126,7 +126,7 @@ export function DashboardPage() {
             You are all caught up. Nothing needs a decision right now.
           </p>
         ) : (
-          <ul className="grid max-w-prose gap-2">
+          <ul className="grid max-w-prose grid-cols-1 gap-2">
             {attention.map((item) => (
               <li key={item.key}>
                 <Link

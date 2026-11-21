@@ -2,6 +2,26 @@
 
 Dated, honest record of what was checked and the result. Newest first.
 
+## 2026-11-20 — Task 7: performance and robustness
+
+**Bundle (production build, `npm run build`):** one JS file of 439.7 kB (133.5 kB gzip), CSS 22.6 kB (5.8 kB gzip), self-hosted font files 11 to 58 kB each (five woff2 files, about 148 kB together, loaded as needed). By source size inside the JS bundle: react-dom about 620 kB, zod about 362 kB, react-router about 360 kB, app code about 194 kB, lucide-react 23 kB (icons are imported one by one). **Decision: no lazy loading.** The price chart is a small piece of the app code, and the three big pieces (React, zod validation of saved data on every start, the router) are needed on the first screen, so splitting would add requests without a clear win.
+
+**Stress data** (Edge, dev server, 390 and 1280 wide; 200 extra items with 3 very long names, a 134-character unbroken name, 100 images that cannot load, 100 observations on one item, long links, retailers and notes):
+
+| Page | Time to settled (ms) | Result |
+|---|---|---|
+| List of 207 items | about 810 | 4,850 DOM nodes, no overflow, failed images fall back to the monogram tile |
+| Home with 207 items | about 650 to 700 | Overflowed by up to 1,066px: **fixed** |
+| Item with 100 observations | about 620 to 650 | Chart and table fine |
+| Item with a very long name; edit form; purchases; calendar | about 650 to 690 | Fine (purchases and others had overflow with unbroken text: **fixed**, see below) |
+| Saving a price with 207 items | 55 to 56 | Fast |
+
+These are one-off timings on this machine including page navigation and the dev server, so they show "nothing is slow", not a benchmark. No virtualization was added: 207 items render in well under a second.
+
+**Bugs found and fixed (layout with long unbroken text; each was a grid or flex item that would not shrink):** Home "Needs your attention" list and task list (grid items), the task's product link, the item page's observation table "Where" column, the back link, the page header, the Purchases card title, and the lists and list-detail grids. Regression: `e2e/layout.spec.ts` "a very long, unbroken product name does not break any page layout" fails on Home, the item page, the edit page, list detail and Purchases before the fixes and passes after.
+
+**Not checked:** memory use, a throttled CPU or network, an iPhone, more than about 200 items.
+
 ## 2026-11-20 — Task 6: calendar and tasks against the requirements
 
 Requirement: "Interactive shopping calendar and daily task checklist" (MVP feature 5), plus the calendar rules in DECISIONS.md. Checked in the real app with Playwright (`e2e/calendar.spec.ts`) and in component tests.
