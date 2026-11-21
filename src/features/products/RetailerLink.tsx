@@ -44,7 +44,7 @@ export function ProductLink({ product }: { product: Product }) {
         aria-label={`View at ${retailerLabel(product)} for ${product.name} (opens in a new tab)`}
         className={`${base} text-accent`}
       >
-        <span className="min-w-0 truncate">
+        <span className="min-w-0 break-words">
           View at {retailerLabel(product)}
         </span>
         <ExternalLink aria-hidden="true" size={16} className="shrink-0" />
