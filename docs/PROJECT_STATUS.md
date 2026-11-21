@@ -4,7 +4,7 @@ _Last updated: 2026-11-20_
 
 ## Summary
 
-The MVP is on `main` and deployed at https://snag-ten-fawn.vercel.app/ (PRs #4 to #7 merged): shell and theming, domain core, lists and items with price history, retailer links, dashboard, calendar and tasks, purchases and budget, JSON backup and restore. Several rules are provisional pending owner review (see `docs/DECISIONS.md`). Tagged `v0.1.0` (2026-11-20). The seed's two Revice reference prices were corrected to the regular prices (fresh installs only). Suggested targets are built on `feat/target-suggestions` (see Recent Changes).
+The MVP is on `main` and deployed at https://snag-ten-fawn.vercel.app/ (PRs #4 to #7 merged): shell and theming, domain core, lists and items with price history, retailer links, dashboard, calendar and tasks, purchases and budget, JSON backup and restore. Several rules are provisional pending owner review (see `docs/DECISIONS.md`). Tagged `v0.1.0` (2026-11-20). A stack of QA and hardening PRs (#10 to #18) awaits merge, then `v0.1.1`; see `docs/SESSION_HANDOFF.md`. The seed's two Revice reference prices were corrected to the regular prices (fresh installs only). Suggested targets are built on `feat/target-suggestions` (see Recent Changes).
 
 ## Current Phase
 
