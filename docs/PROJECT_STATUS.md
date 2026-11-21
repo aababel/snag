@@ -8,7 +8,7 @@ The MVP feature set is built on the integration branch `feat/mvp-build` (draft P
 
 ## Current Phase
 
-Between M5 and M6: all M2 to M5 roadmap items are built; M6 (release checks, owner review, tag) needs the owner. Real mobile Safari has not been tested.
+Between M5 and M6: all M2 to M5 roadmap items are built; M6 (release checks, owner review, tag) needs the owner. The owner verified the deployed app on a real iPhone in Safari by hand (2026-11-19).
 
 ## Component Status
 
@@ -21,7 +21,7 @@ Between M5 and M6: all M2 to M5 roadmap items are built; M6 (release checks, own
 | Design | Done | `docs/DESIGN.md`; tokens in `src/app/index.css`; contrast measured |
 | Tests | 328 unit and component tests (domain coverage 99.24% statements, 96.93% branches); 52 e2e runs (26 specs per desktop and mobile profile, including axe) | Local e2e uses Edge (52 passed 2026-11-20); CI uses Chromium |
 | CI | `check` and `e2e` jobs | See the PR for the latest run |
-| Deployment | Config only | `vercel.json` (SPA rewrite, `npm run build`, `dist`) on PR `chore/vercel-config`; Vercel project not created or touched, nothing deployed |
+| Deployment | Deployed | https://snag-ten-fawn.vercel.app/ on Vercel (`vercel.json`: SPA rewrite, `npm run build`, `dist`). Owner verified by hand on 2026-11-19: pages load, refresh on a non-home page works |
 
 ## Tech Stack
 
@@ -35,9 +35,9 @@ See `CHANGELOG.md` and the commit history of `feat/mvp-build`.
 
 ## Known Issues / Blockers
 
-- Real mobile Safari and real safe-area insets are untested (desktop Edge and Chromium profiles only).
+- Automated tests cover desktop only (Edge and Chromium profiles). Real iPhone Safari, including safe-area spacing and the export download, was verified by the owner by hand on 2026-11-19; there is no automated WebKit coverage.
 - Provisional decisions awaiting owner review: recommendation rules, budget/tax/shipping handling, data model, backup format, calendar rules.
-- Branch protection and Vercel are not set up. TypeScript is pinned to 6.0.3 and jsdom to 29.1.1 (see DECISIONS.md).
+- Branch protection is not set up. TypeScript is pinned to 6.0.3 and jsdom to 29.1.1 (see DECISIONS.md).
 - Two tabs: changes no longer overwrite each other, but a write from another tab can still land between a commit's read and write (no compare-and-swap in localStorage). No cross-device sync.
 
 ## Open Questions

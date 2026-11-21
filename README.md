@@ -6,7 +6,7 @@ Snag is a mobile-first shopping intelligence and gift-planning web app. You keep
 
 Everything is stored in your browser (localStorage). There is no backend, no account, and Snag never fetches live retailer prices: every price is one you entered. The first run starts with the owner's Christmas 2026 planning list (historical planning prices, not live prices).
 
-Status: MVP build, not yet released. See [docs/PROJECT_STATUS.md](docs/PROJECT_STATUS.md) and [docs/ROADMAP.md](docs/ROADMAP.md). Scope is in [docs/PRODUCT_REQUIREMENTS.md](docs/PRODUCT_REQUIREMENTS.md).
+Live at https://snag-ten-fawn.vercel.app/ (deployed on Vercel). Status: MVP, not yet tagged as a release. See [docs/PROJECT_STATUS.md](docs/PROJECT_STATUS.md) and [docs/ROADMAP.md](docs/ROADMAP.md). Scope is in [docs/PRODUCT_REQUIREMENTS.md](docs/PRODUCT_REQUIREMENTS.md).
 
 ## What it does
 
@@ -42,7 +42,7 @@ npm run lint           # ESLint
 npm run format:check   # Prettier (npm run format to fix)
 ```
 
-End-to-end tests start the dev server themselves. Locally they use the installed Microsoft Edge (`channel: msedge`); in CI they use Playwright's Chromium (`npx playwright install --with-deps chromium`). Real mobile Safari is not tested.
+End-to-end tests start the dev server themselves. Locally they use the installed Microsoft Edge (`channel: msedge`); in CI they use Playwright's Chromium (`npx playwright install --with-deps chromium`). Automated tests cover desktop only; real iPhone Safari was verified by the owner by hand (see [docs/PROJECT_STATUS.md](docs/PROJECT_STATUS.md)).
 
 ## Where things are
 
