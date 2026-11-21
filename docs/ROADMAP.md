@@ -19,7 +19,7 @@ _Last updated: 2026-11-18. Milestone-based; check items only when verified compl
 - [x] `README.md` (install, run, test)
 - [x] `.env.example` and `.gitignore`
 - [x] GitHub Actions CI: typecheck, lint, format check, unit tests, build (on PRs and pushes to `main`); passed on PR #1 (2026-11-18). The push-to-`main` trigger has not run yet
-- [ ] Vercel deployment connected
+- [x] Vercel deployment connected
 
 ## M2 — Pricing and Budget Core
 
@@ -45,7 +45,7 @@ _Last updated: 2026-11-18. Milestone-based; check items only when verified compl
 ## M5 — Data Portability and Polish
 
 - [x] JSON export; JSON import with runtime validation and tests (2026-11-19)
-- [ ] Accessibility and mobile Safari pass (axe: 0 violations on all routes, light and dark, desktop and mobile Chromium/Edge profiles; real mobile Safari NOT tested)
+- [ ] Accessibility and mobile Safari pass (axe: 0 violations on all routes, light and dark, desktop and mobile Chromium/Edge profiles; automated tests cover desktop only; real iPhone Safari verified by the owner by hand on 2026-11-19, see PROJECT_STATUS)
 - [x] Critical-path Playwright e2e tests (2026-11-19)
 
 ## M6 — MVP Release
