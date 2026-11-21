@@ -5,6 +5,7 @@ import {
   deleteProduct,
   setAvailability,
   setProductStatus,
+  setTarget,
 } from '../../data/mutations'
 import {
   AVAILABILITY,
@@ -25,6 +26,7 @@ import { ObservationForm } from './ObservationForm'
 import { PriceChart } from './PriceChart'
 import { ProductImage } from './ProductImage'
 import { ProductLink } from './RetailerLink'
+import { SuggestedTarget } from './SuggestedTarget'
 import { StatusChip } from './StatusChip'
 import { chipKindFor, productMeta } from './ProductCard'
 
@@ -108,6 +110,19 @@ export function ProductDetailPage() {
             cents={verdict?.considerCents ?? null}
           />
         </dl>
+
+        {canObserve ? (
+          <div className="mb-6 max-w-prose">
+            <SuggestedTarget
+              productId={product.id}
+              referenceCents={product.referenceCents}
+              observations={data.observations}
+              discountPercent={data.settings.suggestionDiscountPercent}
+              targetIsSet={product.targetCents !== null}
+              onUse={(cents) => void commit(setTarget(product.id, cents))}
+            />
+          </div>
+        ) : null}
 
         <PriceChart history={history} targetCents={product.targetCents} />
 

@@ -203,6 +203,32 @@ export function updateProduct(
   }
 }
 
+/** Sets only the buy target; used by "Use this" on a suggestion. */
+export function setTarget(
+  productId: string,
+  targetCents: Cents,
+): Mutation<Product> {
+  return (data, deps) => {
+    const existing = findProduct(data, productId)
+    if (!existing) return err(MISSING_PRODUCT)
+    const parsed = productSchema.safeParse({
+      ...existing,
+      targetCents,
+      updatedAt: deps.clock.nowIso(),
+    })
+    if (!parsed.success) return err(describeZodError(parsed.error))
+    return finish(
+      {
+        ...data,
+        products: data.products.map((p) =>
+          p.id === productId ? parsed.data : p,
+        ),
+      },
+      parsed.data,
+    )
+  }
+}
+
 export function setAvailability(
   productId: string,
   availability: Availability,
@@ -315,16 +341,25 @@ export function undoPurchase(productId: string): Mutation<null> {
   }
 }
 
-/** Budget and consider margin in one commit, so they save together or not at all. */
+/** Budget, consider margin and suggestion discount in one commit, so they save together or not at all. */
 export function setSettings(
   budgetCents: Cents | null,
   considerMarginPercent: number,
+  /** Left as saved when omitted. */
+  suggestionDiscountPercent?: number,
 ): Mutation<null> {
   return (data) =>
     finish(
       {
         ...data,
-        settings: { ...data.settings, budgetCents, considerMarginPercent },
+        settings: {
+          ...data.settings,
+          budgetCents,
+          considerMarginPercent,
+          ...(suggestionDiscountPercent === undefined
+            ? {}
+            : { suggestionDiscountPercent }),
+        },
       },
       null,
     )

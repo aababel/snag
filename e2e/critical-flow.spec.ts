@@ -91,3 +91,34 @@ test('importing a damaged file explains the problem and keeps your data', async 
   await page.goto('/purchases')
   await expect(page.getByText(/Spent so far:/)).toContainText('$100.00')
 })
+
+test('accept a suggested target, and a set target is never overridden', async ({
+  page,
+}) => {
+  await page.goto(`${LIST}/products/new`)
+  await page.getByLabel('Name', { exact: true }).fill('E2E scarf')
+  await page.getByLabel('Reference price').fill('50')
+  // Suggested from the reference price, but not applied on its own.
+  await expect(
+    page.getByText('Reference price $50.00 minus 20%.'),
+  ).toBeVisible()
+  await expect(page.getByLabel('Buy target')).toHaveValue('')
+  await page.getByRole('button', { name: 'Use this' }).click()
+  await expect(page.getByLabel('Buy target')).toHaveValue('40.00')
+  await page.getByRole('button', { name: 'Add item' }).click()
+  await expect(
+    page.getByRole('heading', { name: 'E2E scarf', level: 1 }),
+  ).toBeVisible()
+  await expect(
+    page.getByText('Buy target').locator('xpath=following-sibling::dd'),
+  ).toHaveText('$40.00')
+
+  // With a target set, the suggestion waits until asked for.
+  await expect(page.getByText('Suggested target')).toHaveCount(0)
+  await page.getByRole('button', { name: 'Suggest a target' }).click()
+  await expect(page.getByText('Suggested target')).toBeVisible()
+  await page.getByRole('button', { name: 'Dismiss' }).click()
+  await expect(
+    page.getByText('Buy target').locator('xpath=following-sibling::dd'),
+  ).toHaveText('$40.00')
+})

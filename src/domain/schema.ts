@@ -133,6 +133,8 @@ export const settingsSchema = z.object({
   budgetCents: cents.nullable(),
   /** CONSIDER ceiling = target + this percent, unless a product overrides it. */
   considerMarginPercent: z.number().int().min(0).max(100),
+  /** Suggested target = reference price minus this percent. Whole number, 1 to 90. */
+  suggestionDiscountPercent: z.number().int().min(1).max(90),
 })
 
 export type ShoppingList = z.infer<typeof shoppingListSchema>
@@ -147,9 +149,12 @@ export type TaskKind = (typeof TASK_KINDS)[number]
 
 export const DEFAULT_CONSIDER_MARGIN_PERCENT = 15
 
+export const DEFAULT_SUGGESTION_DISCOUNT_PERCENT = 20
+
 export const DEFAULT_SETTINGS: Settings = {
   budgetCents: null,
   considerMarginPercent: DEFAULT_CONSIDER_MARGIN_PERCENT,
+  suggestionDiscountPercent: DEFAULT_SUGGESTION_DISCOUNT_PERCENT,
 }
 
 /** Everything Snag persists, and exactly what export and import carry. */

@@ -12,6 +12,7 @@ import {
   latestObservation,
   lowestObservation,
   savingsCents,
+  suggestTarget,
 } from './pricing'
 
 describe('createObservation', () => {
@@ -176,5 +177,73 @@ describe('savingsCents', () => {
   it('is null when either price is unknown', () => {
     expect(savingsCents(null, 100)).toBeNull()
     expect(savingsCents(100, null)).toBeNull()
+  })
+})
+
+describe('suggestTarget', () => {
+  const product = makeProduct({ id: 'p1', referenceCents: 10000 })
+  const obs = (cents: number, observedOn: string) =>
+    makeObservation({ productId: 'p1', observedCents: cents, observedOn })
+
+  it('is the reference price minus the percentage', () => {
+    const s = suggestTarget(product, [], 20)
+    expect(s.cents).toBe(8000)
+    expect(s.reason).toBe('Reference price $100.00 minus 20%.')
+    expect(s.lowestSeen).toBeNull()
+  })
+
+  it('rounds the discount half up to a whole cent', () => {
+    // 17495 * 15% = 2624.25 -> 2624
+    expect(
+      suggestTarget({ id: 'p1', referenceCents: 17495 }, [], 15).cents,
+    ).toBe(14871)
+    // 1005 * 10% = 100.5 -> 101 (half up)
+    expect(
+      suggestTarget({ id: 'p1', referenceCents: 1005 }, [], 10).cents,
+    ).toBe(904)
+  })
+
+  it('never suggests $0', () => {
+    expect(suggestTarget({ id: 'p1', referenceCents: 1 }, [], 90).cents).toBe(1)
+  })
+
+  it('gives no suggestion, and says why, without a reference price', () => {
+    const s = suggestTarget({ id: 'p1', referenceCents: null }, [], 20)
+    expect(s.cents).toBeNull()
+    expect(s.reason).toMatch(/reference price/i)
+  })
+
+  it('stays quiet about the lowest seen price below 3 observations', () => {
+    const s = suggestTarget(
+      product,
+      [obs(9000, '2026-11-01'), obs(7000, '2026-11-02')],
+      20,
+    )
+    expect(s.lowestSeen).toBeNull()
+    expect(s.reason).not.toMatch(/lowest/)
+  })
+
+  it('adds the lowest seen price, as information only, from 3 observations', () => {
+    const s = suggestTarget(
+      product,
+      [
+        obs(9000, '2026-11-01'),
+        obs(7000, '2026-11-05'),
+        obs(8000, '2026-11-09'),
+        makeObservation({ productId: 'other', observedCents: 100 }),
+      ],
+      20,
+    )
+    expect(s.cents).toBe(8000) // unchanged by the hint
+    expect(s.lowestSeen).toEqual({ cents: 7000, observedOn: '2026-11-05' })
+    expect(s.reason).toContain('lowest price you have seen is $70.00 on')
+  })
+
+  it.each([0, 91, 20.5, Number.NaN, -5])('rejects a discount of %s', (bad) => {
+    expect(() => suggestTarget(product, [], bad)).toThrow(RangeError)
+  })
+
+  it.each([1, 90])('accepts the bound %s', (ok) => {
+    expect(() => suggestTarget(product, [], ok)).not.toThrow()
   })
 })

@@ -1,3 +1,4 @@
+import { DEFAULT_SUGGESTION_DISCOUNT_PERCENT } from './schema'
 import { SEED_PRODUCT_LINKS } from './seed'
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -30,5 +31,23 @@ export function backfillSeedLinks(data: unknown): unknown {
       if (link === undefined || !isEmptyLink(product.url)) return product
       return { ...product, url: link }
     }),
+  }
+}
+
+/**
+ * Schema 2 to 3. Adds the suggested-target discount setting with its default
+ * when it is missing. An existing value is kept as is (the validator rejects it
+ * if it is out of range). Shapes it does not understand pass through unchanged.
+ * Pure.
+ */
+export function addSuggestionDiscountDefault(data: unknown): unknown {
+  if (!isRecord(data) || !isRecord(data.settings)) return data
+  if (data.settings.suggestionDiscountPercent !== undefined) return data
+  return {
+    ...data,
+    settings: {
+      ...data.settings,
+      suggestionDiscountPercent: DEFAULT_SUGGESTION_DISCOUNT_PERCENT,
+    },
   }
 }

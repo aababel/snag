@@ -6,6 +6,7 @@ All notable changes to Snag. Dates are absolute. The format follows [Keep a Chan
 
 ### Added
 
+- 2026-11-20: Suggested target on the item form and item page (reference price minus a percentage, with the reason; lowest seen price shown as information from 3 observations; "Use this" applies it, never automatically). New setting for the percentage (default 20, 1 to 90) and schema version 3 with a migration that adds it.
 - 2026-11-19: "View at <retailer>" link on item cards and the item page (http/https only, opens in a new tab), "Add link" when an item has none, seed links for six Christmas 2026 items, and a schema 1 to 2 migration that fills empty links on saved seed items.
 
 - 2026-11-19: Design brief and verified tokens (`docs/DESIGN.md`); app shell with routing, responsive navigation, self-hosted fonts, and a persisted light/dark theme.

@@ -1,5 +1,5 @@
 import { fixedClock } from '../shared/test/factories'
-import { backfillSeedLinks } from './migrations'
+import { addSuggestionDiscountDefault, backfillSeedLinks } from './migrations'
 import { createSeedData, SEED_PRODUCT_IDS } from './seed'
 
 const seedUrl = (id: string) =>
@@ -74,4 +74,33 @@ describe('backfillSeedLinks (schema 1 to 2)', () => {
     const mixed = { products: [null, 3, { id: 7 }] }
     expect(backfillSeedLinks(mixed)).toEqual(mixed)
   })
+})
+
+describe('addSuggestionDiscountDefault', () => {
+  const old = { budgetCents: null, considerMarginPercent: 15 }
+
+  it('adds the default when the setting is missing', () => {
+    expect(addSuggestionDiscountDefault({ settings: old, lists: [] })).toEqual({
+      settings: { ...old, suggestionDiscountPercent: 20 },
+      lists: [],
+    })
+  })
+
+  it('keeps a value that is already there', () => {
+    const data = { settings: { ...old, suggestionDiscountPercent: 35 } }
+    expect(addSuggestionDiscountDefault(data)).toBe(data)
+  })
+
+  it('does not touch its input', () => {
+    const data = { settings: { ...old } }
+    addSuggestionDiscountDefault(data)
+    expect(data.settings).toEqual(old)
+  })
+
+  it.each([null, 'x', [], {}, { settings: 'x' }])(
+    'passes %j through unchanged for the validator to reject',
+    (input) => {
+      expect(addSuggestionDiscountDefault(input)).toBe(input)
+    },
+  )
 })

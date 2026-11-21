@@ -1,6 +1,7 @@
+import { formatDate } from './dates'
 import { err, ok, type Result } from '../shared/storage/result'
 import { newId, type TokenSource } from './ids'
-import { isCents, percentOfCents, type Cents } from './money'
+import { formatMoney, isCents, percentOfCents, type Cents } from './money'
 import {
   describeZodError,
   priceObservationSchema,
@@ -120,4 +121,66 @@ export function savingsCents(
 ): Cents | null {
   if (referenceCents === null || priceCents === null) return null
   return Math.max(0, referenceCents - priceCents)
+}
+
+export const MIN_SUGGESTION_DISCOUNT_PERCENT = 1
+export const MAX_SUGGESTION_DISCOUNT_PERCENT = 90
+/** Observations needed before the lowest seen price is mentioned. */
+export const LOWEST_SEEN_HINT_MIN_OBSERVATIONS = 3
+
+export interface TargetSuggestion {
+  /** The suggested buy target, or `null` when there is nothing to base one on. */
+  cents: Cents | null
+  /** Plain-language explanation, always present. */
+  reason: string
+  /** Information only; never feeds `cents`. Set with 3 or more observations. */
+  lowestSeen: { cents: Cents; observedOn: string } | null
+}
+
+/**
+ * A starting point for a buy target: the reference price minus a percentage,
+ * rounded half up to a whole cent (the same rule as the consider ceiling). It
+ * is a suggestion, not a prediction of any sale. With 3 or more observations
+ * the lowest price seen is reported alongside, as information only.
+ */
+export function suggestTarget(
+  product: Pick<Product, 'id' | 'referenceCents'>,
+  observations: readonly PriceObservation[],
+  discountPercent: number,
+): TargetSuggestion {
+  if (
+    !Number.isInteger(discountPercent) ||
+    discountPercent < MIN_SUGGESTION_DISCOUNT_PERCENT ||
+    discountPercent > MAX_SUGGESTION_DISCOUNT_PERCENT
+  ) {
+    throw new RangeError('discountPercent must be a whole number from 1 to 90')
+  }
+  if (product.referenceCents === null) {
+    return {
+      cents: null,
+      reason: 'Add a reference price to get a suggested target.',
+      lowestSeen: null,
+    }
+  }
+  const reference = product.referenceCents
+  // At least one cent, so a tiny reference never suggests a $0 target.
+  const cents = Math.max(
+    1,
+    reference - percentOfCents(reference, discountPercent),
+  )
+
+  const history = historyFor(product.id, observations)
+  const lowest =
+    history.length >= LOWEST_SEEN_HINT_MIN_OBSERVATIONS
+      ? lowestObservation(product.id, observations)
+      : null
+  const lowestSeen = lowest
+    ? { cents: lowest.observedCents, observedOn: lowest.observedOn }
+    : null
+
+  let reason = `Reference price ${formatMoney(reference)} minus ${discountPercent}%.`
+  if (lowestSeen) {
+    reason += ` For information, the lowest price you have seen is ${formatMoney(lowestSeen.cents)} on ${formatDate(lowestSeen.observedOn)}.`
+  }
+  return { cents, reason, lowestSeen }
 }

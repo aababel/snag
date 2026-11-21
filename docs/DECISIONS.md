@@ -170,3 +170,11 @@ Lightweight ADR log. Newest at the bottom. Format: date, decision, alternatives,
 
 - **Decision:** The seed targets ($145, $68, $54, $120, $55, $29) came with the project setup; the owner did not choose them and their origin is undocumented. They are unchanged and are labeled as placeholders in `docs/PRICE_NOTES.md`, together with the verdicts they produce for the owner's 2026-11-20 observed prices.
 - **Reason:** A verdict is only as meaningful as its target.
+
+## 2026-11-20 — Suggested targets: schema 3 and one new setting
+
+- **Decision:** `settings.suggestionDiscountPercent` (whole number 1 to 90, default 20, editable in Settings) is the only data model change. Persisted data moves to schema version 3; the 2 to 3 migration (`addSuggestionDiscountDefault`) adds the default when it is missing and keeps an existing value. Reads still do not write. Backup import applies the same migration to schema 1 and 2 backups, and an out-of-range value is rejected by validation.
+- **Suggestion rule:** `suggestTarget` returns reference price minus that percentage, rounded half up to a whole cent (same rule as the consider ceiling), never below 1 cent. No reference price gives no suggestion and says why. With 3 or more observations the lowest seen price and its date are reported as information only.
+- **UI rule:** it is labelled "Suggestion", never "expected sale price", and promises no discount. It shows when the target is empty, or after "Suggest a target"; "Use this" is the only way it applies, and a target the owner set is never overridden automatically.
+- **Alternatives:** predicting sale prices or using the observed low as the suggestion (rejected: no data to support a prediction, and the owner ruled out predictions); a per-item percentage (more data model than authorised).
+- **Reason:** The seed targets are unreviewed placeholders; a visible, explainable starting point is better than a blank field without inventing numbers. The default of 20% is provisional and awaits owner confirmation.

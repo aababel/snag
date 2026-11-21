@@ -13,6 +13,7 @@ import {
   replaceAll,
   setAvailability,
   setSettings,
+  setTarget,
   setProductStatus,
   setTaskDone,
   undoPurchase,
@@ -270,12 +271,26 @@ describe('purchases', () => {
 describe('setSettings', () => {
   it('saves the budget and the margin together', () => {
     const { settings } = run(seed(), setSettings(250000, 20)).data
-    expect(settings).toEqual({ budgetCents: 250000, considerMarginPercent: 20 })
+    expect(settings).toMatchObject({
+      budgetCents: 250000,
+      considerMarginPercent: 20,
+    })
+  })
+
+  it('saves the suggestion discount, and leaves it alone when omitted', () => {
+    const set = run(seed(), setSettings(null, 15, 30)).data
+    expect(set.settings.suggestionDiscountPercent).toBe(30)
+    const kept = run(set, setSettings(null, 15)).data
+    expect(kept.settings.suggestionDiscountPercent).toBe(30)
+  })
+
+  it.each([0, 91, 12.5])('rejects a suggestion discount of %s', (bad) => {
+    expect(fails(seed(), setSettings(null, 15, bad))).toBeTruthy()
   })
 
   it('clears the budget with null and keeps the margin within bounds', () => {
     const set = run(seed(), setSettings(100000, 15)).data
-    expect(run(set, setSettings(null, 20)).data.settings).toEqual({
+    expect(run(set, setSettings(null, 20)).data.settings).toMatchObject({
       budgetCents: null,
       considerMarginPercent: 20,
     })
@@ -333,5 +348,22 @@ describe('replaceAll', () => {
     const incoming = JSON.parse(JSON.stringify(seed())) as unknown
     expect(run(seed(), replaceAll(incoming)).data.products).toHaveLength(7)
     expect(fails(seed(), replaceAll({ lists: 1 }))).toBeTruthy()
+  })
+})
+
+describe('setTarget', () => {
+  it('changes only the target and the update time', () => {
+    const before = seed()
+    const product = before.products[1]!
+    const after = run(before, setTarget(product.id, 12345)).data.products[1]!
+    expect(after).toEqual({
+      ...product,
+      targetCents: 12345,
+      updatedAt: after.updatedAt,
+    })
+  })
+
+  it('fails for an item that no longer exists', () => {
+    expect(fails(seed(), setTarget('product_gone', 100))).toBeTruthy()
   })
 })

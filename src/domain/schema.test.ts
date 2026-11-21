@@ -36,10 +36,29 @@ describe('parseSnagData', () => {
     for (const bad of [0.5, -100, '100']) {
       const data = {
         ...emptyData(),
-        settings: { budgetCents: bad, considerMarginPercent: 15 },
+        settings: { ...emptyData().settings, budgetCents: bad },
       }
       expect(parseSnagData(data).ok).toBe(false)
     }
+  })
+
+  it.each([0, 91, 20.5, '20', null])(
+    'rejects a suggestion discount of %j',
+    (bad) => {
+      const data = {
+        ...emptyData(),
+        settings: { ...emptyData().settings, suggestionDiscountPercent: bad },
+      }
+      expect(parseSnagData(data).ok).toBe(false)
+    },
+  )
+
+  it.each([1, 20, 90])('accepts a suggestion discount of %s', (good) => {
+    const data = {
+      ...emptyData(),
+      settings: { ...emptyData().settings, suggestionDiscountPercent: good },
+    }
+    expect(parseSnagData(data).ok).toBe(true)
   })
 
   it('rejects javascript: and other non-http links', () => {
