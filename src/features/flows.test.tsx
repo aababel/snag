@@ -15,19 +15,16 @@ describe('dashboard', () => {
     expect(
       await screen.findByRole('heading', { name: 'Where you stand' }),
     ).toBeInTheDocument()
-    // Each figure states its own basis: what was paid includes entered tax and
-    // shipping; the targets never do.
-    const text = screen.getByText(/You have spent/).textContent
-    expect(text).toMatch(
-      /spent \$100\.00 on 1 purchase, including any tax and shipping you entered\./,
+    // Spent and saved lead; what is left is a subtraction that adds up.
+    expect(screen.getByText('Spent').nextElementSibling).toHaveTextContent(
+      '$100.00',
     )
-    expect(text).toMatch(
-      /comes to \$471\.00 at your targets, before tax and shipping\./,
+    expect(screen.getByText('Saved').nextElementSibling).toHaveTextContent(
+      '$0.00',
     )
-    expect(text).toMatch(
-      /Those targets are \$132.95 under the reference prices\./,
-    )
-    expect(text).not.toMatch(/Totals leave out/)
+    expect(
+      screen.getByRole('table', { name: 'Still to buy' }),
+    ).toBeInTheDocument()
     expect(screen.getByText(/No budget set/)).toBeInTheDocument()
     expect(
       screen.getByRole('link', { name: 'Set a budget' }),
@@ -98,9 +95,9 @@ describe('recording a purchase', () => {
 
   it('shows what was spent on the purchases page', async () => {
     renderApp('/purchases')
-    expect(await screen.findByText(/Spent so far:/)).toHaveTextContent(
-      '$100.00',
-    )
+    expect(
+      (await screen.findByText('Spent')).nextElementSibling,
+    ).toHaveTextContent('$100.00')
     expect(screen.getByText('Purchase date not recorded')).toBeInTheDocument()
     expect(screen.getByText(/No budget set/)).toBeInTheDocument()
   })

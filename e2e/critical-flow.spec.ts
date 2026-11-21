@@ -1,7 +1,17 @@
 import { readFile } from 'node:fs/promises'
-import { expect, test } from '@playwright/test'
+import { expect, test, type Page } from '@playwright/test'
 
 const LIST = '/lists/list_christmas-2026'
+
+/** The "Spent" figure in Where you stand. */
+const spent = (page: Page) =>
+  page
+    .locator('dt', { hasText: /^Spent$/ })
+    .locator('xpath=following-sibling::dd')
+const saved = (page: Page) =>
+  page
+    .locator('dt', { hasText: /^Saved$/ })
+    .locator('xpath=following-sibling::dd')
 
 test('add an item, record a price, buy it, then export and restore', async ({
   page,
@@ -43,11 +53,11 @@ test('add an item, record a price, buy it, then export and restore', async ({
 
   // 4. Spending updates: $100.00 backpack + $151.20.
   await page.goto('/purchases')
-  await expect(page.getByText(/Spent so far:/)).toContainText('$251.20')
+  await expect(spent(page)).toContainText('$251.20')
 
   // 5. It survives a reload.
   await page.reload()
-  await expect(page.getByText(/Spent so far:/)).toContainText('$251.20')
+  await expect(spent(page)).toContainText('$251.20')
 
   // 6. Export a backup.
   await page.goto('/settings')
@@ -69,7 +79,7 @@ test('add an item, record a price, buy it, then export and restore', async ({
   // 7. Wipe local data (a fresh start re-seeds), then restore from the file.
   await page.evaluate(() => localStorage.removeItem('snag:data'))
   await page.goto('/purchases')
-  await expect(page.getByText(/Spent so far:/)).toContainText('$100.00')
+  await expect(spent(page)).toContainText('$100.00')
 
   await page.goto('/settings')
   await page.getByLabel('Import a backup').setInputFiles(backupPath)
@@ -80,7 +90,7 @@ test('add an item, record a price, buy it, then export and restore', async ({
   ).toBeVisible()
 
   await page.goto('/purchases')
-  await expect(page.getByText(/Spent so far:/)).toContainText('$251.20')
+  await expect(spent(page)).toContainText('$251.20')
   await expect(page.getByRole('link', { name: 'E2E boots' })).toBeVisible()
 })
 
@@ -95,7 +105,7 @@ test('importing a damaged file explains the problem and keeps your data', async 
   await expect(page.getByRole('alert')).toContainText('not valid JSON')
   await expect(page.getByRole('alert')).toContainText('has not been changed')
   await page.goto('/purchases')
-  await expect(page.getByText(/Spent so far:/)).toContainText('$100.00')
+  await expect(spent(page)).toContainText('$100.00')
 })
 
 test('accept a suggested target, and a set target is never overridden', async ({
@@ -127,4 +137,39 @@ test('accept a suggested target, and a set target is never overridden', async ({
   await expect(
     page.getByText('Buy target').locator('xpath=following-sibling::dd'),
   ).toHaveText('$40.00')
+})
+
+const dollars = (text: string) => Number(text.replace(/[$,]/g, ''))
+
+test('where you stand: spent, saved and the to-go subtraction', async ({
+  page,
+}) => {
+  await page.goto('/purchases')
+  await expect(spent(page)).toContainText('$100.00')
+  await expect(saved(page)).toContainText('$0.00')
+
+  // Buy the Revice jeans (reference $88.00) for $68.00 plus $5.00 tax.
+  await page.goto(`${LIST}/products/product_seed-revice-tlc-jeans`)
+  await page.getByRole('button', { name: 'Mark as purchased' }).click()
+  await page.getByLabel('Price you paid').fill('68')
+  await page.getByLabel('Tax').fill('5')
+  await page.getByRole('button', { name: 'Record purchase' }).click()
+  await expect(
+    page.getByRole('heading', { name: 'Your purchase' }),
+  ).toBeVisible()
+
+  await page.goto('/')
+  await expect(spent(page)).toContainText('$173.00') // 100 + 68 + 5
+  await expect(saved(page)).toContainText('$20.00') // 88 - 68, tax excluded
+
+  // Five items remain: $603.95 - $88.00 = $515.95 at full price, and the
+  // three rows add up on screen.
+  const cells = page
+    .getByRole('table', { name: 'Still to buy' })
+    .getByRole('cell')
+  await expect(cells.nth(0)).toHaveText('$515.95')
+  const full = dollars(await cells.nth(0).innerText())
+  const planned = dollars(await cells.nth(1).innerText())
+  const toGo = dollars(await cells.nth(2).innerText())
+  expect(Math.round((full - planned) * 100)).toBe(Math.round(toGo * 100))
 })

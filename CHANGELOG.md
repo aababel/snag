@@ -6,6 +6,7 @@ All notable changes to Snag. Dates are absolute. The format follows [Keep a Chan
 
 ### Added
 
+- 2026-11-20: Home and Purchases share a "Where you stand" block: Spent (including tax and shipping) and Saved (reference minus price paid, item prices only, or "Over reference"), then a table that adds up (remaining items at full price, minus planned savings, equals to go) with notes for items with no target (counted at full price) and no reference price (left out), and an empty state. The budget "after plan" estimate and the list pages use the same to-go figure.
 - 2026-11-20: the purchase form takes the **price you paid** (after any discount; required; never pre-filled) and shows the saving live against the reference price, announced politely to screen readers. Focus moves into the form when it opens, back to the button on cancel, and to "Your purchase" after saving. A purchase's page shows the saving too.
 - 2026-11-20: Suggested target on the item form and item page (reference price minus a percentage, with the reason; lowest seen price shown as information from 3 observations; "Use this" applies it, never automatically). New setting for the percentage (default 20, 1 to 90) and schema version 3 with a migration that adds it.
 - 2026-11-19: "View at <retailer>" link on item cards and the item page (http/https only, opens in a new tab), "Add link" when an item has none, seed links for six Christmas 2026 items, and a schema 1 to 2 migration that fills empty links on saved seed items.

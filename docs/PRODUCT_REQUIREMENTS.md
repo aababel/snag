@@ -10,7 +10,7 @@ The initial user is the repo owner and the initial list is their Christmas 2026 
 
 ## MVP Features
 
-1. Responsive dashboard: spending, budget, savings, upcoming tasks.
+1. Responsive dashboard: spending, budget, savings, upcoming tasks. "Where you stand" (Home and Purchases share it) leads with **Spent** (total paid including entered tax and shipping) and **Saved** (reference minus price paid across purchased items that have a reference price; item prices only; a net overspend is shown as "Over reference"; items without a reference price are counted in a note). Below it, a table that adds up: remaining items at full price, minus planned savings (reference minus target where the target is below the reference), equals **To go**. Items with no target count at full price and items with no reference price are left out, each with a note giving how many. With no purchases it shows $0 spent, $0 saved and a friendly line.
 2. Shopping lists with products, images, retailer links (shown as "View at <retailer>" on cards and the item page, http/https only; "Add link" when missing), colors, sizes, prices.
 3. Manual price entry with recorded observation dates.
 4. Configurable BUY NOW / CONSIDER / WAIT / UNKNOWN recommendations.

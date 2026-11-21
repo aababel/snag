@@ -73,8 +73,7 @@ export function ListsPage() {
                   </p>
                   {toBuy > 0 ? (
                     <p className="text-sm text-muted">
-                      <Money cents={summary.remainingAtTarget.cents} /> still to
-                      spend at your targets
+                      <Money cents={summary.toGo.toGoCents} /> still to go
                     </p>
                   ) : null}
                 </Link>

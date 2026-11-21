@@ -58,9 +58,10 @@ export function BudgetStatus({ summary }: { summary: BudgetSummary }) {
           style={{ width: `${percent}%` }}
         />
       </div>
-      {afterPlan !== null && summary.remainingAtTarget.cents > 0 ? (
+      {afterPlan !== null && summary.toGo.toGoCents > 0 ? (
         <p className="mt-2 text-sm text-muted">
-          If you buy everything left at your targets,{' '}
+          If you buy everything left (at your targets where you set one,
+          otherwise at full price),{' '}
           {afterPlan >= 0 ? (
             <>
               you would have <Money cents={afterPlan} /> to spare
@@ -77,8 +78,8 @@ export function BudgetStatus({ summary }: { summary: BudgetSummary }) {
         <p className="mt-1 text-sm text-muted">
           {summary.excludedFromPlanCount}{' '}
           {summary.excludedFromPlanCount === 1
-            ? 'item without a target is'
-            : 'items without a target are'}{' '}
+            ? 'item without a reference price is'
+            : 'items without a reference price are'}{' '}
           not counted, so the real total will be higher.
         </p>
       ) : null}

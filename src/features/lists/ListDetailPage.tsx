@@ -80,13 +80,12 @@ export function ListDetailPage() {
 
       {products.length > 0 ? (
         <p className="mb-8 max-w-prose text-ink">
-          <Money cents={summary.remainingAtTarget.cents} /> to go at your
-          targets
-          {summary.remainingAtTarget.unpricedCount > 0
-            ? `, not counting ${summary.remainingAtTarget.unpricedCount} without a target`
+          <Money cents={summary.toGo.toGoCents} /> to go
+          {summary.toGo.noReferenceCount > 0
+            ? `, not counting ${summary.toGo.noReferenceCount} without a reference price`
             : ''}
           . Planned savings against reference prices:{' '}
-          <Money cents={summary.potentialSavingsCents} />.
+          <Money cents={summary.toGo.plannedSavingsCents} />.
         </p>
       ) : null}
 

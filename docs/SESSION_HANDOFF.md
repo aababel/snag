@@ -1,45 +1,31 @@
 # Session Handoff
 
-_Overwritten each session. Written 2026-11-20 at the end of the Day 2 QA session._
+_Overwritten each session. Written 2026-11-20 at the end of the purchase-form follow-up._
 
 ## State
 
-- `main` holds the MVP, `v0.1.0` (tag on 37c677a), target suggestions (PR #9) and the Day 2 cleanup (PR #8). CI on `main` was green for the PR #9 merge. The live site (https://snag-ten-fawn.vercel.app/) served the same JS bundle as a local build of `main` at that point; Vercel's own deployment status was not readable from here.
-- The QA and hardening work is **not merged**: merges were denied by the owner's settings. It is a stack of eight pull requests, each based on the one below it. Merge bottom first (CI was green on #10 to #16; check #17 and #18 before merging):
+- `main` (CI green at the start of this session) has the MVP, target suggestions and the Day 2 QA stack; tags `v0.1.0` and `v0.1.1` exist and were not touched.
+- This session's work is on `feat/purchase-price-paid-and-summary`, one PR into `main`, two commits:
+  1. **Price paid, not item price and discount (schema 4).** The form asks for "Price you paid" (after any discount; required; empty at first; the reference price is helper text) and shows the saving live and politely announced. No discount field. A purchase stores `paidCents`; total paid = price paid + tax + shipping. Migration 3 to 4 sets `paidCents = itemCents - discountCents` so every total is unchanged; a discount larger than the price (possible only in a hand-edited file) becomes $0 paid plus a note on the record. Backups of schema 1 to 3 import and migrate; exports write schema 4. The saving is `signedSavingsCents` in `pricing.ts`.
+  2. **Where you stand.** Home and Purchases share one component: Spent and Saved up front (Saved is item prices only; a net overspend reads "Over reference"; uncounted items are noted), then "Remaining items at full price, minus planned savings, equals to go" as a labelled table, with notes for items with no target (counted at full price) and no reference price (left out). "To go" was redefined so the three numbers add up; the budget "after plan" estimate and the list pages use the same figure. See `docs/DECISIONS.md`.
 
-| Order | PR | Branch | Task |
-|---|---|---|---|
-| 1 | #10 | `test/visual-qa-matrix` | Visual QA matrix; purchases tap target, empty history on purchased items, retailer link wrap; layout e2e |
-| 2 | #11 | `test/a11y-keyboard` | Keyboard focus fixes; keyboard and axe e2e |
-| 3 | #12 | `test/data-safety` | Backup round-trip, malformed input and storage-failure tests |
-| 4 | #13 | `test/money-dates` | Money edge cases; Los Angeles DST tests; test zone pinned |
-| 5 | #14 | `test/quality-pass` | Recommendation and budget behavior tests |
-| 6 | #15 | `fix/calendar-requirements` | Tasks due today stay visible; calendar backlog |
-| 7 | #16 | `test/robustness-perf` | Long-text overflow fixes; performance report |
-| 8 | #17 | `docs/clean-clone-verification` | Clean clone, secret scan, docs aligned with code |
-| 9 | #18 | `docs/final-handoff` | This handoff |
+## Known limits
 
-After merging, tag `v0.1.1` (adds target suggestions and the QA and hardening work) once CI on `main` is green.
-
-## What this session did
-
-Everything is recorded with results and what was not checked in `docs/QA_LOG.md`. Bugs fixed (each with a regression test written first): purchases link tap target; purchased items showing an empty chart and a prompt to add a price; keyboard focus lost on six control swaps; tasks due today vanishing when another day was selected; long unbroken text overflowing Home, the item and edit pages, list pages and Purchases. Tests added: about 150 (backup round trips and malformed files, storage failures, money parsing, daylight-saving dates, recommendation and budget cases, keyboard, axe, layout, calendar).
+- The saving uses the product's **current** reference price, so editing a reference price changes the savings shown for past purchases (recorded in DECISIONS; no snapshot stored).
+- There is no edit-purchase screen (only record and undo), so "apply the same to editing" had nothing to change. It is in the ROADMAP backlog.
+- The unit-test zone is America/Los_Angeles.
 
 ## Not verified
 
-- Real iPhone Safari, VoiceOver, NVDA or any screen reader, forced-colors mode.
-- Vercel's deployment status (`gh api` was denied and the Vercel CLI is not installed).
-- Calendar day cells are 40px wide at 320px (accepted, in the backlog).
-- Clean-clone e2e (CI does that); other time zones; memory use; more than about 200 items.
-
-## Decisions waiting for the owner
-
-CONSIDER at target + 15%; the 7-day stale note as a note only; the 20% suggestion default; the seed targets, which are unreviewed placeholders; the Christmas 2026 budget (unset).
+- Real iPhone Safari, VoiceOver or NVDA, forced-colors mode.
+- Vercel's deployment status (not readable from here), and the live site after this PR deploys.
+- The Playwright MCP could not be used: it only allows `http://localhost:5173`, which is held by a stale dev server here. Visual checks were done with Playwright scripts and screenshots instead (Home 320 light, 320 and 1280 dark with an over-reference item, an uncounted item and very large numbers; the empty state at 390 dark; Purchases at 390 dark and light; the form with and without a reference price at 390). Not viewed by eye: Purchases at 320, and several light/dark combinations of the table (covered by a no-overflow check at every width but not by eye).
+- E2E ran locally against a dev server on port 5191 with a temporary config (not committed); CI is the other place it runs.
 
 ## Owner to do
 
-Merge the stack in order; confirm the Vercel deployment; edit the two Revice reference prices in the app ($88.00 and $38.00); enter the six observed prices from `docs/PRICE_NOTES.md`; set your own targets and budget; open the live site on your iPhone and check the retailer links and suggestions.
+Merge the PR (`gh pr merge <n> --merge`); check the Vercel deployment and the live site; tag a new version if you want one; enter your real purchases in the new form (your saved data is migrated on load and written with your next change); set targets and the budget; confirm the provisional rules in `docs/DECISIONS.md`.
 
 ## Backlog
 
-See `docs/ROADMAP.md`: reschedule a task, past activity, the selected day following midnight, 44px calendar cells at 320px.
+See `docs/ROADMAP.md`: edit a recorded purchase, and the calendar items.
