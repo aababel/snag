@@ -6,7 +6,7 @@ import {
   validateTargetUrl,
   type Deps,
   type PreviewResult,
-} from './_lib/linkPreview'
+} from './_lib/linkPreview.js'
 
 /**
  * GET /api/link-preview?url=<product page>  ->  { imageUrl: string | null, reason?: string }
