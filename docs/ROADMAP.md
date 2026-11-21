@@ -60,6 +60,11 @@ _Last updated: 2026-11-20. Milestone-based; check items only when verified compl
 
 ## Backlog / Future
 
+Images backlog (not built):
+
+- [ ] Upload an image as a fallback when a store blocks the image finder. Acceptance: the item form accepts an image file; it is resized in the browser and stored in the product's image field as a small data or hosted image without breaking backup export and import limits (decide the format first); an e2e covers choose, preview, save and remove.
+- [ ] Protect `/api/link-preview` from abuse if it is ever hit by strangers. Acceptance: a rate limit or a shared secret, or an allowed-hosts list set in Vercel; a test for the rejection.
+
 Purchases backlog (not built):
 
 - [ ] Edit a recorded purchase. Acceptance: from "Your purchase" the owner can change the price paid, tax, shipping, date, return deadline, retailer and note with the same form behavior as recording (price paid required, no discount field, live saving against the reference price); total paid and the Where you stand figures update; focus returns to the heading; a unit test covers the mutation and an e2e covers the flow.

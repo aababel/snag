@@ -4,7 +4,7 @@ _Last updated: 2026-11-20. Describes the code on `main`._
 
 ## Stack
 
-React 19 + strict TypeScript + Vite + Tailwind CSS 4; React Router (`react-router`); zod for runtime validation; lucide-react icons; self-hosted variable fonts (Newsreader, Instrument Sans via `@fontsource-variable`). Tests: Vitest + React Testing Library (unit and component), Playwright with `@axe-core/playwright` (e2e and accessibility). Tooling: ESLint, Prettier, npm. CI: GitHub Actions (`check` job and `e2e` job). Hosting: Vercel (`vercel.json`: SPA rewrite). No backend or database.
+React 19 + strict TypeScript + Vite + Tailwind CSS 4; React Router (`react-router`); zod for runtime validation; lucide-react icons; self-hosted variable fonts (Newsreader, Instrument Sans via `@fontsource-variable`). Tests: Vitest + React Testing Library (unit and component), Playwright with `@axe-core/playwright` (e2e and accessibility). Tooling: ESLint, Prettier, npm. CI: GitHub Actions (`check` job and `e2e` job). Hosting: Vercel (`vercel.json`: SPA rewrite). One small server-side piece: the `/api/link-preview` function (below). No database.
 
 ## Principles
 
@@ -61,6 +61,14 @@ Schemas are the source of truth; TypeScript types are inferred from them.
 - `data/mutations.ts`: every change is a pure `Mutation` (data in, data and value out, or an error string). Each result is re-validated as a whole.
 - `data/DataProvider.tsx`: loads and validates on start; first run writes the Christmas 2026 seed; applies mutations one at a time, saves, and only then updates the screen; shows loading, error (retry, guarded reset), and save-failure states. Unreadable data is never overwritten automatically.
 - Two tabs: the provider listens for `storage`, focus and visibility changes and reloads, and each commit is applied to freshly read data, so changes do not overwrite each other. A write from another tab can still land between a commit's read and write (localStorage has no compare-and-swap). Not handled: cross-device sync (Supabase is the planned future adapter).
+
+## Server-side piece: `/api/link-preview` (the only one)
+
+- **What:** a Vercel Node function, `api/link-preview.ts` (Web-standard `GET`), with its logic in `api/_lib/linkPreview.ts` (the `_` keeps it from becoming a route). `GET /api/link-preview?url=<product page>` returns only JSON, `{ imageUrl: string | null, reason?: string }`: the page's `og:image` (falling back to `twitter:image`), as an absolute http(s) address. It never proxies or stores image bytes. Hits are cached for a day, misses for five minutes.
+- **Why:** to find a product's picture from the retailer link the owner already saved, without scraping or asking for an upload. The image address is saved in the product's existing `imageUrl` field.
+- **Safety (SSRF; the endpoint is public):** https only; no credentials, custom ports, IP-literal or local-looking hosts; the hostname is resolved and every address must be public (loopback, private, link-local, cloud-metadata, CGNAT, multicast, documentation, and IPv4-mapped, NAT64 and 6to4 forms of those are refused); the validated address is pinned for the connection (no DNS rebinding); each redirect is re-validated, at most 3; 5 second overall budget; at most about 512 KB of HTML, only `text/html`; no cookies; no compression; an honest `User-Agent` (`SnagLinkPreview/1.0 (personal app)`); a block (401, 403, 429, 503), a captcha page or a timeout returns `imageUrl: null` with a reason and is never retried or worked around. `LINK_PREVIEW_ALLOWED_HOSTS` (optional, in `.env.example`) restricts the hosts.
+- **Client:** `features/products/linkPreview.ts` (`requestPreview`, and a queue that runs two requests at a time and asks once per item and link per session), `useAutoImages` (items shown with a link and no image), `useSaveFoundImages` (mounted in the shell, saves via `setImageIfEmpty`, which never overwrites an image and ignores a changed link), and a "Find image" button on the item form. Everything fails quietly: the local dev server answers `/api/...` with the app's own page, which is treated as "not available". Use `vercel dev` to run the function locally.
+- **Routing:** `vercel.json` rewrites every path except `/api/...` to the app.
 
 ## UI
 
