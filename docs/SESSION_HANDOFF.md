@@ -37,7 +37,8 @@ Edit the two Revice reference prices in the app; enter the six observed prices (
 
 PR stack / merge order (merges were denied by settings, so each PR is based on the previous branch):
 1. PR #10 `test/visual-qa-matrix` (base `main`)
-2. `test/a11y-keyboard` (base `test/visual-qa-matrix`)
+2. PR #11 `test/a11y-keyboard` (base `test/visual-qa-matrix`)
+3. `test/data-safety` (base `test/a11y-keyboard`)
 
 ## Task 1: visual QA matrix (branch `test/visual-qa-matrix`)
 
@@ -46,3 +47,7 @@ Checked: 14 pages x 5 widths x 2 themes with a DOM audit, plus MCP screenshots (
 ## Task 2: accessibility (branch `test/a11y-keyboard`)
 
 Checked: axe on all routes plus suggestion UI, keyboard flows, error association, reduced motion. Fixed: focus lost to the page on five control swaps (suggestion, two-step confirm, add task, import cancel); added live region for "Target set". Tests: `e2e/keyboard.spec.ts`, additions in `e2e/a11y.spec.ts`. Not verified: any screen reader, real device. 
+
+## Task 3: data safety (branch `test/data-safety`)
+
+Checked and logged in `docs/QA_LOG.md`. No defect found; added 42 tests (round trips v1/v2/v3, malformed files and data, load-time storage failures). Not verified: real private mode, real full quota, simultaneous tabs.

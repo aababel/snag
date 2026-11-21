@@ -2,6 +2,17 @@
 
 Dated, honest record of what was checked and the result. Newest first.
 
+## 2026-11-20 — Task 3: data safety
+
+**Result: no defects found; tests added.** Existing tests already covered: corrupt JSON and wrong-shape data at load (value kept, backup before any reset, reset blocked when the backup fails), newer schema version (never offered a reset), quota errors on write (screen keeps the previous state), private-mode `localStorage` access errors in the adapter, and the confirm-before-replace import flow (cancel leaves data alone).
+
+**Added** (`src/features/settings/backupHardening.test.ts`, `src/data/storageStates.test.tsx`; 42 tests):
+- Export then import round-trips of a fuller dataset and of the plain seed written as schema 1, 2 and 3, a user-entered link surviving the 1 to 2 step, and a purchase with every money field.
+- 16 malformed-data cases (wrong type, missing field, string/negative/fractional/huge/beyond-safe-integer cents, 5,000-character name, 100,000-character note, duplicate ids, broken references, setting out of range, `javascript:` link) and 12 malformed-file cases (empty, array, null, number, wrong app, no data, string or fractional version, truncated JSON), the future version 99 and an over-size file. Each is rejected with a reason and does not throw.
+- At load: storage unavailable shows an alert, offers no reset and performs no write; corrupt data of three kinds shows an alert and performs no write, and the stored value is byte-identical.
+
+**Not checked:** a real browser in private mode (the unavailable case is simulated with an adapter that fails every call), a real full-quota localStorage, two tabs writing at the same moment (documented limitation).
+
 ## 2026-11-20 — Task 2: accessibility and keyboard
 
 **Checked (automated, Edge, desktop and mobile profiles):** axe (WCAG 2.0/2.1 A and AA) on every route, light and dark, as before, plus the new suggestion UI (shown on a new item; asked for on an existing one) and an invalid form. Keyboard flows with real key presses: add an item, use a suggestion, enter a price (Enter submits), mark purchased and record a purchase, export a backup (Space), import then cancel the confirmation. Reduced motion: the stylesheet's `prefers-reduced-motion` rule was confirmed to zero transitions on the nav. Error association: an invalid field has `aria-invalid`, `aria-describedby` pointing at visible words. Status chips are icon plus label (read in `StatusChip.tsx`), not color alone.
