@@ -70,7 +70,7 @@ describe('Purchases page', () => {
   })
 })
 
-describe('Home to-go notes', () => {
+describe('Purchases to-go notes', () => {
   it('says which items are left out for want of a reference price', async () => {
     const adapter = createMemoryAdapter()
     const data = createSeedData(fixedClock)
@@ -80,7 +80,7 @@ describe('Home to-go notes', () => {
         p.id === SEED_PRODUCT_IDS.ugg ? { ...p, referenceCents: null } : p,
       ),
     })
-    renderApp('/', adapter)
+    renderApp('/purchases', adapter)
     expect(
       await screen.findByText(
         /1 item has no reference price and is left out\./,
@@ -99,7 +99,7 @@ describe('Home to-go notes', () => {
           : p,
       ),
     })
-    renderApp('/', adapter)
+    renderApp('/purchases', adapter)
     expect(
       await screen.findByText(
         /2 items have no target, counted at full price\./,

@@ -9,13 +9,36 @@ function type(label: string | RegExp, value: string) {
   fireEvent.change(screen.getByLabelText(label), { target: { value } })
 }
 
-describe('dashboard', () => {
-  it('summarises the seed in words and asks for the missing budget', async () => {
+describe('Home (shopping actions only)', () => {
+  it('shows today and what needs attention, and nothing about money spent', async () => {
     renderApp('/')
+    await screen.findByRole('heading', { name: 'Home', level: 1 })
+    // Six unpurchased items have no price yet.
+    expect(
+      screen.getAllByText('No price recorded yet. Add one you have seen.'),
+    ).toHaveLength(6)
+    expect(screen.getByText(/Nothing due today/)).toBeInTheDocument()
+    // Purchase information lives on the Purchases tab only.
+    for (const gone of [
+      'Where you stand',
+      'Spent',
+      'Saved',
+      'Still to buy',
+      /Budget/,
+      /Returns closing soon/,
+    ]) {
+      expect(screen.queryByText(gone)).not.toBeInTheDocument()
+    }
+    expect(screen.queryByRole('table')).not.toBeInTheDocument()
+  })
+})
+
+describe('Purchases tab (all purchase information)', () => {
+  it('holds the budget, spent, saved and the to-go table', async () => {
+    renderApp('/purchases')
     expect(
       await screen.findByRole('heading', { name: 'Where you stand' }),
     ).toBeInTheDocument()
-    // Spent and saved lead; what is left is a subtraction that adds up.
     expect(screen.getByText('Spent').nextElementSibling).toHaveTextContent(
       '$100.00',
     )
@@ -31,11 +54,8 @@ describe('dashboard', () => {
     expect(
       screen.getByRole('link', { name: 'Set your budget' }),
     ).toBeInTheDocument()
-    // Six unpurchased items have no price yet.
-    expect(
-      screen.getAllByText('No price recorded yet. Add one you have seen.'),
-    ).toHaveLength(6)
-    expect(screen.getByText(/Nothing due today/)).toBeInTheDocument()
+    // No return deadline on the seed purchase, so no returns section.
+    expect(screen.queryByText('Returns closing soon')).not.toBeInTheDocument()
   })
 })
 

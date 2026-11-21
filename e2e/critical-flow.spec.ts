@@ -141,9 +141,7 @@ test('accept a suggested target, and a set target is never overridden', async ({
 
 const dollars = (text: string) => Number(text.replace(/[$,]/g, ''))
 
-test('where you stand: spent, saved and the to-go subtraction', async ({
-  page,
-}) => {
+test('Purchases: spent, saved and the to-go subtraction', async ({ page }) => {
   await page.goto('/purchases')
   await expect(spent(page)).toContainText('$100.00')
   await expect(saved(page)).toContainText('$0.00')
@@ -158,7 +156,7 @@ test('where you stand: spent, saved and the to-go subtraction', async ({
     page.getByRole('heading', { name: 'Your purchase' }),
   ).toBeVisible()
 
-  await page.goto('/')
+  await page.goto('/purchases')
   await expect(spent(page)).toContainText('$173.00') // 100 + 68 + 5
   await expect(saved(page)).toContainText('$20.00') // 88 - 68, tax excluded
 
@@ -195,4 +193,19 @@ test('automatic budget: labelled, links to the budget field, and replaced by you
   ).toBeVisible()
   await expect(page.getByText(/automatic/i)).toHaveCount(0)
   await expect(page.getByText(/spent\./).first()).toContainText('$2,000.00')
+})
+
+test('Home has shopping actions only; money lives on Purchases', async ({
+  page,
+}) => {
+  await page.goto('/')
+  await expect(
+    page.getByRole('heading', { name: 'Home', level: 1 }),
+  ).toBeVisible()
+  await expect(
+    page.getByRole('heading', { name: 'Needs your attention' }),
+  ).toBeVisible()
+  await expect(page.getByText('Where you stand')).toHaveCount(0)
+  await expect(page.getByText(/Budget/)).toHaveCount(0)
+  await expect(page.getByRole('table')).toHaveCount(0)
 })

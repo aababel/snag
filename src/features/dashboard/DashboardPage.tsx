@@ -1,11 +1,9 @@
 import { Link } from 'react-router'
 import { useData } from '../../data/DataProvider'
-import { summarizeBudget } from '../../domain'
 import { formatDate } from '../../domain/dates'
 import { groupTasks } from '../calendar/calendar'
 import { TaskList } from '../calendar/TaskList'
 import { StatusChip } from '../products/StatusChip'
-import { WhereYouStand } from '../purchases/SpendingSummary'
 import { useToday } from '../../shared/hooks/useToday'
 import { EmptyState } from '../../shared/ui/EmptyState'
 import { PageHeader } from '../../shared/ui/PageHeader'
@@ -20,7 +18,6 @@ const CHIP_FOR: Partial<Record<AttentionKind, 'BUY_NOW' | 'UNKNOWN'>> = {
 export function DashboardPage() {
   const { data } = useData()
   const today = useToday()
-  const summary = summarizeBudget(data)
   const attention = attentionItems(data, today)
   const groups = groupTasks(data.tasks, today)
   const dueNow = [...groups.overdue, ...groups.today]
@@ -47,8 +44,6 @@ export function DashboardPage() {
   return (
     <>
       <PageHeader title="Home" description={formatDate(today)} />
-
-      <WhereYouStand summary={summary} />
 
       <section aria-labelledby="today-heading" className="mb-10 max-w-prose">
         <h2 id="today-heading" className="mb-3 font-serif text-xl text-ink">

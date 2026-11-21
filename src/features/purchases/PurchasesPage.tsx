@@ -4,12 +4,16 @@ import { purchaseTotalCents, summarizeBudget } from '../../domain'
 import { EmptyState } from '../../shared/ui/EmptyState'
 import { Money } from '../../shared/ui/Money'
 import { PageHeader } from '../../shared/ui/PageHeader'
+import { returnsClosingSoon } from '../dashboard/attention'
+import { useToday } from '../../shared/hooks/useToday'
 import { WhereYouStand } from './SpendingSummary'
 import { PurchaseSummary } from './PurchaseSummary'
 
 export function PurchasesPage() {
   const { data } = useData()
   const summary = summarizeBudget(data)
+  const today = useToday()
+  const returns = returnsClosingSoon(data, today)
   // Newest first; purchases with no recorded date go last.
   const purchases = [...data.purchases].sort((a, b) =>
     (b.purchasedOn ?? '').localeCompare(a.purchasedOn ?? ''),
@@ -18,6 +22,31 @@ export function PurchasesPage() {
   return (
     <>
       <PageHeader title="Purchases" />
+      {returns.length > 0 ? (
+        <section aria-labelledby="returns-heading" className="mb-10">
+          <h2 id="returns-heading" className="mb-3 font-serif text-xl text-ink">
+            Returns closing soon
+          </h2>
+          <ul className="grid max-w-prose grid-cols-1 gap-2">
+            {returns.map((item) => (
+              <li key={item.key}>
+                <Link
+                  to={`/lists/${item.listId}/products/${item.productId}`}
+                  className="block min-h-touch rounded-card border border-line bg-surface p-4 transition-colors hover:border-line-strong"
+                >
+                  <span className="block font-serif text-lg text-ink">
+                    {item.productName}
+                  </span>
+                  <span className="block text-sm text-muted">
+                    {item.message}
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+
       <WhereYouStand summary={summary} />
 
       {purchases.length === 0 ? (
