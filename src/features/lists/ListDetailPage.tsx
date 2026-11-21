@@ -113,6 +113,9 @@ export function ListDetailPage() {
                   <ProductCard
                     key={product.id}
                     product={product}
+                    purchase={data.purchases.find(
+                      (p) => p.productId === product.id,
+                    )}
                     observations={data.observations}
                     settings={data.settings}
                     today={today}

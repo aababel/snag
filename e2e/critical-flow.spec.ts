@@ -226,3 +226,15 @@ test('Home has shopping actions only; money lives on Purchases', async ({
   await expect(page.getByText(/Budget/)).toHaveCount(0)
   await expect(page.getByRole('table')).toHaveCount(0)
 })
+
+test('a purchased card on the list shows what was paid, not a target', async ({
+  page,
+}) => {
+  await page.goto(LIST)
+  const bought = page.locator('section', {
+    has: page.getByRole('heading', { name: 'Bought', level: 2 }),
+  })
+  await expect(bought.getByText('Paid $100.00')).toBeVisible()
+  await expect(bought.getByText('Paid the reference price')).toBeVisible()
+  await expect(bought.getByText(/Target|Buy now/)).toHaveCount(0)
+})

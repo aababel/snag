@@ -22,3 +22,20 @@ export function describeSavings(
   }
   return `You paid the ${reference} reference price, so nothing saved`
 }
+
+/**
+ * The short saving line for a purchased card, or `null` when there is no
+ * usable reference price. Same calculation as `describeSavings`.
+ */
+export function describePurchasedSaving(
+  referenceCents: Cents | null,
+  paidCents: Cents,
+): string | null {
+  const delta = signedSavingsCents(referenceCents, paidCents)
+  if (delta === null || referenceCents === null) return null
+  if (delta > 0) {
+    return `Saved ${formatMoney(delta)} vs ${formatMoney(referenceCents)}`
+  }
+  if (delta < 0) return `${formatMoney(-delta)} over the reference price`
+  return 'Paid the reference price'
+}

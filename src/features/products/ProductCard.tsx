@@ -4,10 +4,12 @@ import {
   recommend,
   type PriceObservation,
   type Product,
+  type Purchase,
   type Settings,
 } from '../../domain'
 import { formatDate } from '../../domain/dates'
 import { Money } from '../../shared/ui/Money'
+import { describePurchasedSaving } from '../purchases/savingsText'
 import { ProductImage } from './ProductImage'
 import { ProductLink } from './RetailerLink'
 import { StatusChip, type ChipKind } from './StatusChip'
@@ -32,18 +34,24 @@ export function productMeta(product: Product): string {
 
 export function ProductCard({
   product,
+  purchase,
   observations,
   settings,
   today,
 }: {
   product: Product
+  /** The purchase record, for a purchased item: its card shows what was paid. */
+  purchase?: Purchase
   observations: readonly PriceObservation[]
   settings: Settings
   /** Local `YYYY-MM-DD`, from `useToday`. */
   today: string
 }) {
-  const latest = latestObservation(product.id, observations)
   const meta = productMeta(product)
+  if (product.status === 'purchased' && purchase) {
+    return <PurchasedCard product={product} purchase={purchase} meta={meta} />
+  }
+  const latest = latestObservation(product.id, observations)
   return (
     <li className="min-w-0 rounded-card border border-line bg-surface transition-colors hover:border-line-strong">
       <Link
@@ -84,6 +92,55 @@ export function ProductCard({
         </div>
       </Link>
       {/* A sibling of the card link, not inside it: links cannot nest. */}
+      <div className="border-t border-line px-4">
+        <ProductLink product={product} />
+      </div>
+    </li>
+  )
+}
+
+/**
+ * A bought item: what you paid and what that saved, never a target, a seen
+ * price or a recommendation. Set apart by a dashed border and the Purchased
+ * label with its icon, not by color alone.
+ */
+function PurchasedCard({
+  product,
+  purchase,
+  meta,
+}: {
+  product: Product
+  purchase: Purchase
+  meta: string
+}) {
+  const saving = describePurchasedSaving(
+    product.referenceCents,
+    purchase.paidCents,
+  )
+  return (
+    <li className="min-w-0 rounded-card border border-dashed border-line-strong bg-paper transition-colors hover:border-ink">
+      <Link
+        to={`/lists/${product.listId}/products/${product.id}`}
+        className="flex gap-4 rounded-card p-4"
+      >
+        <ProductImage name={product.name} imageUrl={product.imageUrl} />
+        <div className="min-w-0 flex-1">
+          <h3 className="font-serif text-lg text-ink">{product.name}</h3>
+          {meta ? <p className="text-sm text-muted">{meta}</p> : null}
+          <p className="mt-2 text-sm text-ink">
+            Paid <Money cents={purchase.paidCents} />
+          </p>
+          {saving ? <p className="text-sm text-muted">{saving}</p> : null}
+          {purchase.purchasedOn ? (
+            <p className="text-sm text-muted">
+              Bought {formatDate(purchase.purchasedOn)}
+            </p>
+          ) : null}
+          <div className="mt-3">
+            <StatusChip kind="PURCHASED" />
+          </div>
+        </div>
+      </Link>
       <div className="border-t border-line px-4">
         <ProductLink product={product} />
       </div>
