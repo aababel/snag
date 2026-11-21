@@ -59,7 +59,7 @@ test('two-step delete: focus moves to the safe choice and back', async ({
 test('add task: focus enters the form and returns to the button', async ({
   page,
 }) => {
-  await page.goto('/calendar')
+  await page.goto('/')
   await page.getByRole('heading', { level: 1 }).waitFor()
   await press(page.getByRole('button', { name: 'Add a task' }))
   await expectFocus(page, 'What to do')

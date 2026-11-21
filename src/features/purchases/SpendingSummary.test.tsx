@@ -30,7 +30,8 @@ function renderSummary(data: Pick<SnagData, 'products' | 'purchases'>) {
 }
 
 const amountOf = (text: string | null) => {
-  const parsed = parseMoney((text ?? '').replace(/[^0-9.$,]/g, ''))
+  const token = /\$[\d,]+\.\d{2}/.exec(text ?? '')?.[0] ?? ''
+  const parsed = parseMoney(token)
   if (!parsed.ok) throw new Error(`not money: ${text}`)
   return parsed.value
 }
@@ -224,31 +225,29 @@ describe('WhereYouStand: still to buy', () => {
   })
 })
 
-describe('Home and Purchases show the same figures', () => {
-  async function figures(path: string) {
+describe('Purchases shows the same figures the calculation layer produces', () => {
+  it('Spent, Saved and the to-go rows come straight from summarizeBudget', async () => {
     const adapter = createMemoryAdapter()
     const data = createSeedData(fixedClock)
-    await createAppStore(adapter).write('data', {
+    const edited = {
       ...data,
       products: data.products.map((p) =>
         p.id === SEED_PRODUCT_IDS.ugg ? { ...p, targetCents: null } : p,
       ),
-    })
-    renderApp(path, adapter)
-    await screen.findByRole('heading', { name: 'Where you stand' })
-    const table = screen.getByRole('table', { name: 'Still to buy' })
-    return {
-      spent: figure('Spent').textContent,
-      saved: figure('Saved').textContent,
-      table: table.textContent,
     }
-  }
-
-  it('use one shared component, so the numbers cannot disagree', async () => {
-    const home = await figures('/')
-    document.body.innerHTML = ''
-    const purchases = await figures('/purchases')
-    expect(purchases).toEqual(home)
-    expect(home.spent).toContain('$100.00')
+    await createAppStore(adapter).write('data', edited)
+    renderApp('/purchases', adapter)
+    await screen.findByRole('heading', { name: 'Where you stand' })
+    const summary = summarizeBudget(edited)
+    expect(amountOf(figure('Spent').textContent)).toBe(summary.spentCents)
+    expect(amountOf(figure('Saved').textContent)).toBe(summary.savedCents)
+    const cells = within(
+      screen.getByRole('table', { name: 'Still to buy' }),
+    ).getAllByRole('cell')
+    expect(cells.map((c) => amountOf(c.textContent))).toEqual([
+      summary.toGo.fullPriceCents,
+      summary.toGo.plannedSavingsCents,
+      summary.toGo.toGoCents,
+    ])
   })
 })

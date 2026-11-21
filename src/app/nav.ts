@@ -1,5 +1,4 @@
 import {
-  CalendarDays,
   House,
   ListChecks,
   Settings,
@@ -16,7 +15,6 @@ export interface NavItem {
 export const NAV_ITEMS: readonly NavItem[] = [
   { to: '/', label: 'Home', icon: House },
   { to: '/lists', label: 'Lists', icon: ListChecks },
-  { to: '/calendar', label: 'Calendar', icon: CalendarDays },
   { to: '/purchases', label: 'Purchases', icon: Wallet },
   { to: '/settings', label: 'Settings', icon: Settings },
 ]

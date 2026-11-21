@@ -5,7 +5,7 @@ import {
   type SnagData,
 } from '../../domain'
 import { fixedClock } from '../../shared/test/factories'
-import { attentionItems } from './attention'
+import { attentionItems, returnsClosingSoon } from './attention'
 
 const TODAY = '2026-11-19'
 
@@ -75,22 +75,13 @@ describe('attentionItems', () => {
     expect(item?.kind).toBe('needs-target')
   })
 
-  it('warns when a return window closes within two weeks, not before or after', () => {
+  it('no longer carries return windows: those live on Purchases', () => {
     const base = createSeedData(fixedClock)
-    const purchase = (returnDeadline: string | null) => ({
-      ...base.purchases[0]!,
-      returnDeadline,
-    })
-    const kinds = (deadline: string | null) =>
-      attentionItems(seedWith({ purchases: [purchase(deadline)] }), TODAY)
-        .filter((i) => i.kind === 'return-soon')
-        .map((i) => i.message)
-
-    expect(kinds('2026-12-03')[0]).toMatch(/Dec 3, 2026 \(in 14 days\)/)
-    expect(kinds('2026-11-19')[0]).toMatch(/today/)
-    expect(kinds('2026-12-04')).toEqual([]) // 15 days out
-    expect(kinds('2026-11-18')).toEqual([]) // already closed
-    expect(kinds(null)).toEqual([])
+    const purchases = [{ ...base.purchases[0]!, returnDeadline: '2026-11-25' }]
+    const kinds = attentionItems(seedWith({ purchases }), TODAY).map(
+      (i) => i.kind,
+    )
+    expect(kinds).not.toContain('return-soon')
   })
 
   it('ignores skipped items', () => {
@@ -102,5 +93,60 @@ describe('attentionItems', () => {
       (i) => i.productId,
     )
     expect(ids).not.toContain(SEED_PRODUCT_IDS.ugg)
+  })
+})
+
+describe('returnsClosingSoon', () => {
+  const base = createSeedData(fixedClock)
+  const purchase = (returnDeadline: string | null) => ({
+    ...base.purchases[0]!,
+    returnDeadline,
+  })
+  const messages = (deadline: string | null) =>
+    returnsClosingSoon(
+      seedWith({ purchases: [purchase(deadline)] }),
+      TODAY,
+    ).map((i) => i.message)
+
+  it('warns when a return window closes within two weeks, not before or after', () => {
+    expect(messages('2026-12-03')[0]).toMatch(/Dec 3, 2026 \(in 14 days\)/)
+    expect(messages('2026-11-19')[0]).toMatch(/today/)
+    expect(messages('2026-12-04')).toEqual([]) // 15 days out
+    expect(messages('2026-11-18')).toEqual([]) // already closed
+    expect(messages(null)).toEqual([])
+  })
+
+  it('names the item and links it to its list', () => {
+    const [item] = returnsClosingSoon(
+      seedWith({ purchases: [purchase('2026-11-25')] }),
+      TODAY,
+    )
+    expect(item?.productName).toBe('Supreme Fleece Backpack')
+    expect(item?.productId).toBe(SEED_PRODUCT_IDS.backpack)
+    expect(item?.kind).toBe('return-soon')
+  })
+
+  it('lists the soonest deadline first', () => {
+    const second = {
+      ...base.purchases[0]!,
+      id: 'purchase_second',
+      productId: SEED_PRODUCT_IDS.ugg,
+      returnDeadline: '2026-11-21',
+    }
+    const items = returnsClosingSoon(
+      seedWith({
+        products: base.products.map((p) =>
+          p.id === SEED_PRODUCT_IDS.ugg
+            ? { ...p, status: 'purchased' as const }
+            : p,
+        ),
+        purchases: [purchase('2026-11-28'), second],
+      }),
+      TODAY,
+    )
+    expect(items.map((i) => i.productId)).toEqual([
+      SEED_PRODUCT_IDS.ugg,
+      SEED_PRODUCT_IDS.backpack,
+    ])
   })
 })

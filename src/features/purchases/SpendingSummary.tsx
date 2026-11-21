@@ -26,7 +26,14 @@ export function WhereYouStand({ summary }: { summary: BudgetSummary }) {
   )
 }
 
-function SpentAndSaved({ summary }: { summary: BudgetSummary }) {
+/** Spent and Saved cards, shared by Purchases and a list's own page. */
+export function SpentAndSaved({
+  summary,
+  compact = false,
+}: {
+  summary: BudgetSummary
+  compact?: boolean
+}) {
   const { purchaseCount, spentCents, savedCents, savedNotCountedCount } =
     summary
   const over = savedCents < 0
@@ -36,7 +43,9 @@ function SpentAndSaved({ summary }: { summary: BudgetSummary }) {
         <div className="min-w-0 rounded-card border border-line bg-surface p-4">
           <dt className="text-sm text-muted">Spent</dt>
           <dd className="mt-1">
-            <span className="block font-serif text-2xl text-ink [overflow-wrap:anywhere]">
+            <span
+              className={`block font-serif ${compact ? 'text-xl' : 'text-2xl'} text-ink [overflow-wrap:anywhere]`}
+            >
               <Money cents={spentCents} />
             </span>
             <span className="mt-1 block text-xs text-muted">
@@ -51,7 +60,9 @@ function SpentAndSaved({ summary }: { summary: BudgetSummary }) {
             {over ? 'Over reference' : 'Saved'}
           </dt>
           <dd className="mt-1">
-            <span className="block font-serif text-2xl text-ink [overflow-wrap:anywhere]">
+            <span
+              className={`block font-serif ${compact ? 'text-xl' : 'text-2xl'} text-ink [overflow-wrap:anywhere]`}
+            >
               <Money cents={over ? -savedCents : savedCents} />
             </span>
             <span className="mt-1 block text-xs text-muted">

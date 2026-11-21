@@ -1,6 +1,5 @@
-import { Route, Routes } from 'react-router'
-import { CalendarPage } from '../features/calendar/CalendarPage'
-import { DashboardPage } from '../features/dashboard/DashboardPage'
+import { Navigate, Route, Routes, useLocation } from 'react-router'
+import { HomePage } from '../features/dashboard/HomePage'
 import { ListDetailPage } from '../features/lists/ListDetailPage'
 import { ListsPage } from '../features/lists/ListsPage'
 import { ProductDetailPage } from '../features/products/ProductDetailPage'
@@ -11,11 +10,17 @@ import { EmptyState } from '../shared/ui/EmptyState'
 import { PageHeader } from '../shared/ui/PageHeader'
 import { Shell } from './Shell'
 
+/** The Calendar tab was merged into Home; old links keep working, query included. */
+function CalendarRedirect() {
+  const { search } = useLocation()
+  return <Navigate to={{ pathname: '/', search }} replace />
+}
+
 export function App() {
   return (
     <Routes>
       <Route element={<Shell />}>
-        <Route index element={<DashboardPage />} />
+        <Route index element={<HomePage />} />
         <Route path="lists" element={<ListsPage />} />
         <Route path="lists/:listId" element={<ListDetailPage />} />
         <Route
@@ -30,7 +35,7 @@ export function App() {
           path="lists/:listId/products/:productId/edit"
           element={<ProductFormPage />}
         />
-        <Route path="calendar" element={<CalendarPage />} />
+        <Route path="calendar" element={<CalendarRedirect />} />
         <Route path="purchases" element={<PurchasesPage />} />
         <Route path="settings" element={<SettingsPage />} />
         <Route

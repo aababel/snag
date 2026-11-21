@@ -9,13 +9,36 @@ function type(label: string | RegExp, value: string) {
   fireEvent.change(screen.getByLabelText(label), { target: { value } })
 }
 
-describe('dashboard', () => {
-  it('summarises the seed in words and asks for the missing budget', async () => {
+describe('Home (shopping actions only)', () => {
+  it('shows today and what needs attention, and nothing about money spent', async () => {
     renderApp('/')
+    await screen.findByRole('heading', { name: 'Home', level: 1 })
+    // Six unpurchased items have no price yet.
+    expect(
+      screen.getAllByText('No price recorded yet. Add one you have seen.'),
+    ).toHaveLength(6)
+    expect(screen.getByText(/Nothing due today/)).toBeInTheDocument()
+    // Purchase information lives on the Purchases tab only.
+    for (const gone of [
+      'Where you stand',
+      'Spent',
+      'Saved',
+      'Still to buy',
+      /Budget/,
+      /Returns closing soon/,
+    ]) {
+      expect(screen.queryByText(gone)).not.toBeInTheDocument()
+    }
+    expect(screen.queryByRole('table')).not.toBeInTheDocument()
+  })
+})
+
+describe('Purchases tab (all purchase information)', () => {
+  it('holds the budget, spent, saved and the to-go table', async () => {
+    renderApp('/purchases')
     expect(
       await screen.findByRole('heading', { name: 'Where you stand' }),
     ).toBeInTheDocument()
-    // Spent and saved lead; what is left is a subtraction that adds up.
     expect(screen.getByText('Spent').nextElementSibling).toHaveTextContent(
       '$100.00',
     )
@@ -25,15 +48,14 @@ describe('dashboard', () => {
     expect(
       screen.getByRole('table', { name: 'Still to buy' }),
     ).toBeInTheDocument()
-    expect(screen.getByText(/No budget set/)).toBeInTheDocument()
     expect(
-      screen.getByRole('link', { name: 'Set a budget' }),
+      screen.getByRole('heading', { name: 'Budget (automatic)' }),
     ).toBeInTheDocument()
-    // Six unpurchased items have no price yet.
     expect(
-      screen.getAllByText('No price recorded yet. Add one you have seen.'),
-    ).toHaveLength(6)
-    expect(screen.getByText(/Nothing due today/)).toBeInTheDocument()
+      screen.getByRole('link', { name: 'Set your budget' }),
+    ).toBeInTheDocument()
+    // No return deadline on the seed purchase, so no returns section.
+    expect(screen.queryByText('Returns closing soon')).not.toBeInTheDocument()
   })
 })
 
@@ -179,10 +201,10 @@ describe('recording a purchase', () => {
   })
 })
 
-describe('calendar and tasks', () => {
+describe('tasks on Home', () => {
   it('adds your own check and tells it apart from a confirmed promotion', async () => {
-    renderApp('/calendar')
-    await screen.findByRole('heading', { name: 'Calendar', level: 1 })
+    renderApp('/')
+    await screen.findByRole('heading', { name: 'Home', level: 1 })
 
     fireEvent.click(screen.getByRole('button', { name: 'Add a task' }))
     type('What to do', 'Check Nordstrom for UGG')
@@ -211,8 +233,8 @@ describe('calendar and tasks', () => {
   })
 
   it('checks a task off, and each task has its own checkbox id', async () => {
-    renderApp('/calendar')
-    await screen.findByRole('heading', { name: 'Calendar', level: 1 })
+    renderApp('/')
+    await screen.findByRole('heading', { name: 'Home', level: 1 })
     fireEvent.click(screen.getByRole('button', { name: 'Add a task' }))
     type('What to do', 'Look at SKIMS')
     fireEvent.click(screen.getByRole('button', { name: 'Add task' }))
@@ -232,20 +254,21 @@ describe('calendar and tasks', () => {
     expect(new Set(ids).size).toBe(ids.length)
   })
 
-  it('lists an overdue task once, under Overdue', async () => {
-    renderApp('/calendar')
-    await screen.findByRole('heading', { name: 'Calendar', level: 1 })
+  it('lists an overdue task once, under Today', async () => {
+    renderApp('/')
+    await screen.findByRole('heading', { name: 'Home', level: 1 })
     fireEvent.click(screen.getByRole('button', { name: 'Add a task' }))
     type('What to do', 'Overdue thing')
     type('Date', '2020-01-01')
     fireEvent.click(screen.getByRole('button', { name: 'Add task' }))
-    await screen.findByRole('heading', { name: 'Overdue' })
+    await screen.findByRole('checkbox', { name: 'Overdue thing' })
+    expect(screen.queryByRole('heading', { name: 'Overdue' })).toBeNull()
     const boxes = screen.getAllByRole('checkbox', { name: 'Overdue thing' })
     expect(boxes).toHaveLength(1)
   })
 
   it('moves between months', async () => {
-    renderApp('/calendar')
+    renderApp('/')
     const heading = await screen.findByRole('heading', {
       level: 2,
       name: /\d{4}$/,

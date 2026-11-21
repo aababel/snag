@@ -25,6 +25,7 @@ import { PurchaseSection } from '../purchases/PurchaseSection'
 import { ObservationForm } from './ObservationForm'
 import { PriceChart } from './PriceChart'
 import { ProductImage } from './ProductImage'
+import { useAutoImages } from './useAutoImages'
 import { ProductLink } from './RetailerLink'
 import { SuggestedTarget } from './SuggestedTarget'
 import { StatusChip } from './StatusChip'
@@ -42,6 +43,10 @@ export function ProductDetailPage() {
   const navigate = useNavigate()
   const today = useToday()
   const [deleteError, setDeleteError] = useState<string | null>(null)
+  const shown = data.products.find(
+    (p) => p.id === productId && p.listId === listId,
+  )
+  useAutoImages(shown ? [shown] : [])
 
   const product = data.products.find(
     (p) => p.id === productId && p.listId === listId,

@@ -26,11 +26,12 @@ export function ProductImage({
     return (
       <img
         src={imageUrl}
-        alt=""
+        alt={name}
         loading="lazy"
+        decoding="async"
         referrerPolicy="no-referrer"
         onError={() => setFailedUrl(imageUrl)}
-        className={`${frame} object-cover`}
+        className={`${frame} aspect-square object-cover`}
       />
     )
   }

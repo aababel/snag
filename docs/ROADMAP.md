@@ -60,6 +60,11 @@ _Last updated: 2026-11-20. Milestone-based; check items only when verified compl
 
 ## Backlog / Future
 
+Images backlog (not built):
+
+- [ ] Upload an image as a fallback when a store blocks the image finder. Acceptance: the item form accepts an image file; it is resized in the browser and stored in the product's image field as a small data or hosted image without breaking backup export and import limits (decide the format first); an e2e covers choose, preview, save and remove.
+- [ ] Protect `/api/link-preview` from abuse if it is ever hit by strangers. Acceptance: a rate limit or a shared secret, or an allowed-hosts list set in Vercel; a test for the rejection.
+
 Purchases backlog (not built):
 
 - [ ] Edit a recorded purchase. Acceptance: from "Your purchase" the owner can change the price paid, tax, shipping, date, return deadline, retailer and note with the same form behavior as recording (price paid required, no discount field, live saving against the reference price); total paid and the Where you stand figures update; focus returns to the heading; a unit test covers the mutation and an e2e covers the flow.
@@ -68,7 +73,6 @@ Calendar backlog (found 2026-11-20; not built):
 
 - [ ] Reschedule a task. Acceptance: from a task row, change its due date (or clear it); the calendar dots, "Due today", "Coming up" and "Overdue" update immediately; a completed task keeps its completion time; works by keyboard; a unit test covers the mutation and an e2e covers the flow. No date is ever pre-filled for a promotion.
 - [ ] Past activity. Acceptance: a completed task shows when it was completed; "Done" is ordered newest first by completion time; the list is limited (for example the last 30 days) with a way to see more; empty state when nothing is done.
-- [ ] Selected day follows the date. Acceptance: if the page is left open past local midnight and the selected day is still the old "today", it moves to the new today; if the user picked another day it is left alone; a test with the injected clock covers it.
-- [ ] Calendar day cells reach 44px at 320px wide. Acceptance: no horizontal scroll at 320px and each day cell is at least 44px wide, or a documented alternative layout; the layout e2e checks it.
+- [ ] Selected day follows the date. (Now on Home.) Acceptance: if the page is left open past local midnight and the selected day is still the old "today", it moves to the new today; if the user picked another day it is left alone; a test with the injected clock covers it.
 
 Price scraping, AI price prediction, push notifications, accounts, external shopping integrations, Supabase sync, CHANGELOG/ADR upkeep.

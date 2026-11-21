@@ -65,10 +65,12 @@ describe('summarizeBudget with the Christmas 2026 seed', () => {
     })
   })
 
-  it('has no budget unless the user sets one', () => {
-    expect(summary.budgetCents).toBeNull()
-    expect(summary.budgetRemainingCents).toBeNull()
-    expect(summary.budgetAfterPlanCents).toBeNull()
+  it('with no budget set, uses the full price of the list as an automatic budget', () => {
+    expect(summary.budgetIsAutomatic).toBe(true)
+    expect(summary.budgetCents).toBe(70395) // every item at its reference price
+    expect(summary.budgetRemainingCents).toBe(70395 - 10000)
+    expect(summary.budgetAfterPlanCents).toBe(70395 - 10000 - 47100)
+    expect(summary.automaticBudgetUnpricedCount).toBe(0)
   })
 })
 
@@ -265,16 +267,16 @@ describe('summarizeBudget: purchased items are never double counted', () => {
     expect(s.savedCents).toBe(0)
   })
 
-  it('leaves the budget figures null, and spending intact, when no budget is set', () => {
+  it('with no budget set, falls back to the automatic budget and leaves spending intact', () => {
     const s = summarizeBudget({
       products: [bought, toBuy],
       purchases: [purchase],
       settings: { budgetCents: null },
     })
-    expect(s.budgetCents).toBeNull()
-    expect(s.budgetRemainingCents).toBeNull()
-    expect(s.budgetAfterPlanCents).toBeNull()
+    expect(s.budgetIsAutomatic).toBe(true)
+    expect(s.budgetCents).toBe(10000 + 5000)
     expect(s.spentCents).toBe(9220)
+    expect(s.budgetRemainingCents).toBe(15000 - 9220)
   })
 
   it('counts a purchased item with no reference price as unpriced in the reference total only', () => {
@@ -480,5 +482,96 @@ describe('summarizeBudget: spent, saved and the to-go subtraction', () => {
       expect(s.savedNotCountedCount).toBe(1)
       expect(s.spentCents).toBe(500)
     })
+  })
+})
+
+describe('summarizeBudget: the automatic budget', () => {
+  const item = (
+    id: string,
+    referenceCents: number | null,
+    status: 'wanted' | 'purchased' | 'skipped' = 'wanted',
+  ) => makeProduct({ id, referenceCents, status, targetCents: null })
+
+  it('is the sum of every non-skipped item at its reference price, never stored', () => {
+    const settings = { budgetCents: null }
+    const s = summarizeBudget({
+      products: [
+        item('a', 8800),
+        item('b', 3800),
+        item('c', 5000, 'purchased'),
+        item('skipped', 99900, 'skipped'),
+      ],
+      purchases: [makePurchase({ productId: 'c', paidCents: 4000 })],
+      settings,
+    })
+    expect(s.budgetIsAutomatic).toBe(true)
+    expect(s.budgetCents).toBe(8800 + 3800 + 5000)
+    // Derived each time: the settings object is not touched.
+    expect(settings).toEqual({ budgetCents: null })
+  })
+
+  it('leaves out items with no reference price and counts them', () => {
+    const s = summarizeBudget({
+      products: [item('a', 8800), item('b', null), item('c', null)],
+      purchases: [],
+      settings: { budgetCents: null },
+    })
+    expect(s.budgetCents).toBe(8800)
+    expect(s.automaticBudgetUnpricedCount).toBe(2)
+  })
+
+  it('updates as items change', () => {
+    const base = { purchases: [], settings: { budgetCents: null } }
+    const before = summarizeBudget({ ...base, products: [item('a', 1000)] })
+    const after = summarizeBudget({
+      ...base,
+      products: [item('a', 1000), item('b', 2500)],
+    })
+    expect(before.budgetCents).toBe(1000)
+    expect(after.budgetCents).toBe(3500)
+  })
+
+  it('a budget the user set always overrides it', () => {
+    const s = summarizeBudget({
+      products: [item('a', 8800)],
+      purchases: [],
+      settings: { budgetCents: 5000 },
+    })
+    expect(s.budgetIsAutomatic).toBe(false)
+    expect(s.budgetCents).toBe(5000)
+    expect(s.automaticBudgetUnpricedCount).toBe(0)
+  })
+
+  it('a budget of $0 that the user set is theirs, not replaced', () => {
+    const s = summarizeBudget({
+      products: [item('a', 8800)],
+      purchases: [],
+      settings: { budgetCents: 0 },
+    })
+    expect(s.budgetIsAutomatic).toBe(false)
+    expect(s.budgetCents).toBe(0)
+  })
+
+  it('is $0 for an empty list, so room left is still a figure', () => {
+    const s = summarizeBudget({
+      products: [],
+      purchases: [],
+      settings: { budgetCents: null },
+    })
+    expect(s.budgetCents).toBe(0)
+    expect(s.budgetRemainingCents).toBe(0)
+  })
+
+  it('keeps confirmed amounts apart from the estimate', () => {
+    const s = summarizeBudget({
+      products: [
+        item('a', 10000, 'purchased'),
+        makeProduct({ id: 'b', referenceCents: 5000, targetCents: 4000 }),
+      ],
+      purchases: [makePurchase({ productId: 'a', paidCents: 9000 })],
+      settings: { budgetCents: null },
+    })
+    expect(s.budgetRemainingCents).toBe(15000 - 9000) // confirmed
+    expect(s.budgetAfterPlanCents).toBe(15000 - 9000 - 4000) // estimate
   })
 })

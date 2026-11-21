@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router'
 import { useData } from '../../data/DataProvider'
 import { deleteList, updateList } from '../../data/mutations'
-import { summarizeBudget, type Product } from '../../domain'
+import { budgetForList, type Product } from '../../domain'
 import { useToday } from '../../shared/hooks/useToday'
 import { BackLink } from '../../shared/ui/BackLink'
 import { Button, LinkButton } from '../../shared/ui/Button'
@@ -12,6 +12,8 @@ import { EmptyState } from '../../shared/ui/EmptyState'
 import { Money } from '../../shared/ui/Money'
 import { PageHeader } from '../../shared/ui/PageHeader'
 import { ProductCard } from '../products/ProductCard'
+import { useAutoImages } from '../products/useAutoImages'
+import { SpentAndSaved } from '../purchases/SpendingSummary'
 import { ListForm } from './ListForm'
 
 export function ListDetailPage() {
@@ -21,6 +23,8 @@ export function ListDetailPage() {
   const navigate = useNavigate()
   const [renaming, setRenaming] = useState(false)
   const [deleteError, setDeleteError] = useState<string | null>(null)
+  const listProducts = data.products.filter((p) => p.listId === listId)
+  useAutoImages(listProducts)
 
   const list = data.lists.find((l) => l.id === listId)
   if (!list) {
@@ -35,12 +39,7 @@ export function ListDetailPage() {
   }
 
   const products = data.products.filter((p) => p.listId === list.id)
-  const ids = new Set(products.map((p) => p.id))
-  const summary = summarizeBudget({
-    products,
-    purchases: data.purchases.filter((p) => ids.has(p.productId)),
-    settings: data.settings,
-  })
+  const summary = budgetForList(data, list.id)
   const byStatus = (status: Product['status']) =>
     products.filter((p) => p.status === status)
   const sections: { title: string; items: Product[] }[] = [
@@ -78,6 +77,16 @@ export function ListDetailPage() {
         />
       )}
 
+      <section aria-labelledby="list-spent-heading" className="mb-8">
+        <h2
+          id="list-spent-heading"
+          className="mb-3 font-serif text-lg text-ink"
+        >
+          Spent and saved in this list
+        </h2>
+        <SpentAndSaved summary={summary} compact />
+      </section>
+
       {products.length > 0 ? (
         <p className="mb-8 max-w-prose text-ink">
           <Money cents={summary.toGo.toGoCents} /> to go
@@ -107,6 +116,9 @@ export function ListDetailPage() {
                   <ProductCard
                     key={product.id}
                     product={product}
+                    purchase={data.purchases.find(
+                      (p) => p.productId === product.id,
+                    )}
                     observations={data.observations}
                     settings={data.settings}
                     today={today}

@@ -141,9 +141,7 @@ test('accept a suggested target, and a set target is never overridden', async ({
 
 const dollars = (text: string) => Number(text.replace(/[$,]/g, ''))
 
-test('where you stand: spent, saved and the to-go subtraction', async ({
-  page,
-}) => {
+test('Purchases: spent, saved and the to-go subtraction', async ({ page }) => {
   await page.goto('/purchases')
   await expect(spent(page)).toContainText('$100.00')
   await expect(saved(page)).toContainText('$0.00')
@@ -158,9 +156,26 @@ test('where you stand: spent, saved and the to-go subtraction', async ({
     page.getByRole('heading', { name: 'Your purchase' }),
   ).toBeVisible()
 
-  await page.goto('/')
+  await page.goto('/purchases')
   await expect(spent(page)).toContainText('$173.00') // 100 + 68 + 5
   await expect(saved(page)).toContainText('$20.00') // 88 - 68, tax excluded
+
+  // The list's own page shows the same for that list.
+  await page.goto(LIST)
+  const listSection = page.locator('section', {
+    has: page.getByRole('heading', { name: 'Spent and saved in this list' }),
+  })
+  await expect(
+    listSection
+      .locator('dt', { hasText: /^Spent$/ })
+      .locator('xpath=following-sibling::dd'),
+  ).toContainText('$173.00')
+  await expect(
+    listSection
+      .locator('dt', { hasText: /^Saved$/ })
+      .locator('xpath=following-sibling::dd'),
+  ).toContainText('$20.00')
+  await page.goto('/purchases')
 
   // Five items remain: $603.95 - $88.00 = $515.95 at full price, and the
   // three rows add up on screen.
@@ -172,4 +187,54 @@ test('where you stand: spent, saved and the to-go subtraction', async ({
   const planned = dollars(await cells.nth(1).innerText())
   const toGo = dollars(await cells.nth(2).innerText())
   expect(Math.round((full - planned) * 100)).toBe(Math.round(toGo * 100))
+})
+
+test('automatic budget: labelled, links to the budget field, and replaced by your own', async ({
+  page,
+}) => {
+  await page.goto('/purchases')
+  await expect(
+    page.getByRole('heading', { name: 'Budget (automatic)' }),
+  ).toBeVisible()
+  await page.getByRole('link', { name: 'Set your budget' }).click()
+  await expect(page.getByLabel('Total budget')).toBeFocused()
+  await page.getByLabel('Total budget').fill('2000')
+  await page.getByRole('button', { name: 'Save settings' }).click()
+  await expect(
+    page.getByRole('status').filter({ hasText: 'Saved' }),
+  ).toBeVisible()
+
+  await page.goto('/purchases')
+  await expect(
+    page.getByRole('heading', { name: 'Budget', exact: true }),
+  ).toBeVisible()
+  await expect(page.getByText(/automatic/i)).toHaveCount(0)
+  await expect(page.getByText(/spent\./).first()).toContainText('$2,000.00')
+})
+
+test('Home has shopping actions only; money lives on Purchases', async ({
+  page,
+}) => {
+  await page.goto('/')
+  await expect(
+    page.getByRole('heading', { name: 'Home', level: 1 }),
+  ).toBeVisible()
+  await expect(
+    page.getByRole('heading', { name: 'Needs your attention' }),
+  ).toBeVisible()
+  await expect(page.getByText('Where you stand')).toHaveCount(0)
+  await expect(page.getByText(/Budget/)).toHaveCount(0)
+  await expect(page.getByRole('table')).toHaveCount(0)
+})
+
+test('a purchased card on the list shows what was paid, not a target', async ({
+  page,
+}) => {
+  await page.goto(LIST)
+  const bought = page.locator('section', {
+    has: page.getByRole('heading', { name: 'Bought', level: 2 }),
+  })
+  await expect(bought.getByText('Paid $100.00')).toBeVisible()
+  await expect(bought.getByText('Paid the reference price')).toBeVisible()
+  await expect(bought.getByText(/Target|Buy now/)).toHaveCount(0)
 })

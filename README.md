@@ -43,6 +43,8 @@ npm run lint           # ESLint
 npm run format:check   # Prettier (npm run format to fix)
 ```
 
+`npm run dev` serves the app only. The image finder's function (`/api/link-preview`, see ARCHITECTURE) runs on Vercel; to try it locally run `npx vercel dev` (it needs your own Vercel login, which this repo never stores). Without it the app works and simply keeps the letter tiles.
+
 End-to-end tests start the dev server themselves. Locally they use the installed Microsoft Edge (`channel: msedge`); in CI they use Playwright's Chromium (`npx playwright install --with-deps chromium`). Automated tests run in desktop and mobile-sized Chromium/Edge profiles (no WebKit); real iPhone Safari was verified by the owner by hand (see [docs/PROJECT_STATUS.md](docs/PROJECT_STATUS.md)).
 
 ## Where things are

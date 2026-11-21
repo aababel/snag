@@ -114,4 +114,4 @@ Shopper's side, plain, warm. Empty states invite an action ("Nothing here yet. A
 
 - Suggested target card: bordered surface, serif amount, the reason in muted text, and the words "Suggestion" and "A starting point only. It is not a prediction of any sale." Primary action "Use this"; "Dismiss" only when it was asked for.
 - Focus: when a pressed button is replaced by other controls, focus moves to the replacement (see ARCHITECTURE Testing). Long unbroken text wraps (`overflow-wrap`) and grid or flex children that hold text use `min-w-0` or `grid-cols-1` so a page never scrolls sideways.
-- Known exception: calendar day cells are 40px wide at 320px (7 columns); 44px or more from 390px up.
+- Calendar day cells run edge to edge on a phone, so the seven columns are at least 44px wide from 320px up.

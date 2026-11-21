@@ -4,6 +4,7 @@ import { addProduct, updateProduct } from '../../data/mutations'
 import { BackLink } from '../../shared/ui/BackLink'
 import { EmptyState } from '../../shared/ui/EmptyState'
 import { PageHeader } from '../../shared/ui/PageHeader'
+import { imageFinder } from './linkPreview'
 import { ProductForm } from './ProductForm'
 import { EMPTY_PRODUCT_FORM, formValuesFromProduct } from './formParsing'
 
@@ -51,6 +52,10 @@ export function ProductFormPage() {
               : addProduct(list.id, input),
           )
           if (!result.ok) return result.error
+          // A new or changed link, and no image yet: look for the picture.
+          if (result.value.url && result.value.imageUrl === undefined) {
+            imageFinder.ask(result.value.id, result.value.url)
+          }
           void navigate(`/lists/${list.id}/products/${result.value.id}`)
           return null
         }}
