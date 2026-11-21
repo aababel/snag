@@ -6,6 +6,7 @@ All notable changes to Snag. Dates are absolute. The format follows [Keep a Chan
 
 ### Added
 
+- 2026-11-20: automatic budget (the full reference price of everything on your list) when no budget is set, labelled and replaced by your own; Returns closing soon on Purchases; Spent and Saved on each list's page; purchased cards on a list show what you paid and what it saved; Home shows the calendar and agenda (`?date=YYYY-MM-DD` selects a day).
 - 2026-11-20: Home and Purchases share a "Where you stand" block: Spent (including tax and shipping) and Saved (reference minus price paid, item prices only, or "Over reference"), then a table that adds up (remaining items at full price, minus planned savings, equals to go) with notes for items with no target (counted at full price) and no reference price (left out), and an empty state. The budget "after plan" estimate and the list pages use the same to-go figure.
 - 2026-11-20: the purchase form takes the **price you paid** (after any discount; required; never pre-filled) and shows the saving live against the reference price, announced politely to screen readers. Focus moves into the form when it opens, back to the button on cancel, and to "Your purchase" after saving. A purchase's page shows the saving too.
 - 2026-11-20: Suggested target on the item form and item page (reference price minus a percentage, with the reason; lowest seen price shown as information from 3 observations; "Use this" applies it, never automatically). New setting for the percentage (default 20, 1 to 90) and schema version 3 with a migration that adds it.
@@ -27,6 +28,7 @@ All notable changes to Snag. Dates are absolute. The format follows [Keep a Chan
 
 ### Changed
 
+- 2026-11-20: Home no longer shows spent, saved, to go, the budget or return deadlines (they are on Purchases). The Calendar tab is gone; `/calendar` redirects to Home. Calendar cells are at least 44px wide at 320px.
 - 2026-11-20 (schema 4): the purchase discount field is gone. A purchase stores the price paid; total paid = price paid + tax + shipping. Saved data and backups from schema 1 to 3 are migrated with every total unchanged (a discount larger than the price, possible only in a hand-edited file, becomes $0 paid with a note). Fixes a double-count: the old form subtracted a discount from a price that was already discounted.
 - 2026-11-20: the unit-test zone is pinned to America/Los_Angeles; added tests for backup round trips across schema versions 1 to 3, malformed backups, storage failures, money parsing, daylight-saving dates, recommendation and budget cases, keyboard and axe flows, and layout (`docs/QA_LOG.md`).
 - 2026-11-20: `v0.1.0` tagged on the merge of PR #8.

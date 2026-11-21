@@ -10,11 +10,11 @@ The initial user is the repo owner and the initial list is their Christmas 2026 
 
 ## MVP Features
 
-1. Responsive dashboard: spending, budget, savings, upcoming tasks. "Where you stand" (Home and Purchases share it) leads with **Spent** (total paid including entered tax and shipping) and **Saved** (reference minus price paid across purchased items that have a reference price; item prices only; a net overspend is shown as "Over reference"; items without a reference price are counted in a note). Below it, a table that adds up: remaining items at full price, minus planned savings (reference minus target where the target is below the reference), equals **To go**. Items with no target count at full price and items with no reference price are left out, each with a note giving how many. With no purchases it shows $0 spent, $0 saved and a friendly line.
+1. Responsive Home: today's tasks, shopping decisions (buy now, items missing a price or target), the agenda for the selected day and the shopping calendar, all on one page (the Calendar tab no longer exists). Purchase information is not on Home. "Where you stand" (on the Purchases tab only) leads with **Spent** (total paid including entered tax and shipping) and **Saved** (reference minus price paid across purchased items that have a reference price; item prices only; a net overspend is shown as "Over reference"; items without a reference price are counted in a note). Below it, a table that adds up: remaining items at full price, minus planned savings (reference minus target where the target is below the reference), equals **To go**. Items with no target count at full price and items with no reference price are left out, each with a note giving how many. With no purchases it shows $0 spent, $0 saved and a friendly line.
 2. Shopping lists with products, images, retailer links (shown as "View at <retailer>" on cards and the item page, http/https only; "Add link" when missing), colors, sizes, prices.
 3. Manual price entry with recorded observation dates.
 4. Configurable BUY NOW / CONSIDER / WAIT / UNKNOWN recommendations.
-5. Interactive shopping calendar and daily task checklist.
+5. Interactive shopping calendar and daily task checklist (on Home).
 6. Actual purchase tracking, including taxes and shipping. A purchase records the **price paid** (after any discount, typed by the owner, required, never pre-filled), optional tax and shipping, the date, an optional return deadline, retailer and note. Total paid = price paid + tax + shipping. There is no discount field: the saving is calculated as the product's reference price minus the price paid and shown live on the form ("You saved $20.00 compared to the $88.00 reference price", "$4.00 over the ... reference price", or "No reference price set, so savings can't be calculated").
 7. Reliable browser-based persistence.
 8. Light and dark mode.
@@ -56,3 +56,9 @@ Expected totals (use as test fixtures; integer cents):
 - Total at reference prices, incl. backpack: **$703.95** (70395)
 - Remaining purchase estimate, excl. tax and shipping: **$603.95** (60395)
 - Target-price total, incl. backpack: **$571.00** (57100)
+
+## Budget, Purchases and lists (added 2026-11-20)
+
+- **Budget:** one global budget. With none set, an automatic budget is used: the full reference price of every non-skipped item, derived each time and never stored, labelled "Budget (automatic)" with a link to set a real one. Items with no reference price are left out and counted. A budget you set always replaces it.
+- **Purchases tab:** Returns closing soon (14 days), then Where you stand (budget, room left, Spent, Saved, the to-go table), then the purchase records.
+- **A list's page:** Spent and Saved for that list only (same rules as the app-wide figures), and purchased items shown as cards with what was paid ("Paid $68.00", "Saved $20.00 vs $88.00" or "$4.00 over the reference price", the purchase date), without targets or recommendations.
