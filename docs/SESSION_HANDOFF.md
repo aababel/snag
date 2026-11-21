@@ -35,8 +35,14 @@ Edit the two Revice reference prices in the app; enter the six observed prices (
 
 # Day 2 long session log (replaced by a clean handoff in task 9)
 
-PR stack / merge order: (each PR is based on `main` while merges are permitted; update below)
+PR stack / merge order (merges were denied by settings, so each PR is based on the previous branch):
+1. PR #10 `test/visual-qa-matrix` (base `main`)
+2. `test/a11y-keyboard` (base `test/visual-qa-matrix`)
 
 ## Task 1: visual QA matrix (branch `test/visual-qa-matrix`)
 
 Checked: 14 pages x 5 widths x 2 themes with a DOM audit, plus MCP screenshots (see `docs/QA_LOG.md`). Fixed: purchases link tap target, empty price history on purchased items, clipped retailer link at 320. Added `e2e/layout.spec.ts`. Not verified: calendar day buttons are 40px wide at 320 (accepted); no 768 or 320 screenshots viewed by eye; no real device.
+
+## Task 2: accessibility (branch `test/a11y-keyboard`)
+
+Checked: axe on all routes plus suggestion UI, keyboard flows, error association, reduced motion. Fixed: focus lost to the page on five control swaps (suggestion, two-step confirm, add task, import cancel); added live region for "Target set". Tests: `e2e/keyboard.spec.ts`, additions in `e2e/a11y.spec.ts`. Not verified: any screen reader, real device. 

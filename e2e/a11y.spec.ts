@@ -59,6 +59,35 @@ for (const scheme of ['light', 'dark'] as const) {
       await expectNoViolations(page)
     })
 
+    test('suggested target: shown on a new item and asked for on an existing one', async ({
+      page,
+    }) => {
+      await page.goto(`${LIST}/products/new`)
+      await page.getByLabel('Reference price').fill('200')
+      await expect(page.getByText('Suggested target')).toBeVisible()
+      await expectNoViolations(page)
+
+      await page.goto(UGG)
+      await page.getByRole('button', { name: 'Suggest a target' }).click()
+      await expect(page.getByText('Suggested target')).toBeVisible()
+      await expectNoViolations(page)
+    })
+
+    test('form errors are tied to their fields and not color alone', async ({
+      page,
+    }) => {
+      await page.goto(`${LIST}/products/new`)
+      await page.getByRole('button', { name: 'Add item' }).click()
+      const name = page.getByLabel('Name', { exact: true })
+      await expect(name).toHaveAttribute('aria-invalid', 'true')
+      const describedBy = await name.getAttribute('aria-describedby')
+      expect(describedBy).toBeTruthy()
+      const message = page.locator(`[id="${describedBy}"]`)
+      await expect(message).toBeVisible()
+      await expect(message).not.toBeEmpty() // the error is words, not just a red border
+      await expectNoViolations(page)
+    })
+
     test('calendar with tasks and the task form', async ({ page }) => {
       await page.goto('/calendar')
       await page.getByRole('button', { name: 'Add a task' }).click()

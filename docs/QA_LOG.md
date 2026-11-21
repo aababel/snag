@@ -2,6 +2,19 @@
 
 Dated, honest record of what was checked and the result. Newest first.
 
+## 2026-11-20 — Task 2: accessibility and keyboard
+
+**Checked (automated, Edge, desktop and mobile profiles):** axe (WCAG 2.0/2.1 A and AA) on every route, light and dark, as before, plus the new suggestion UI (shown on a new item; asked for on an existing one) and an invalid form. Keyboard flows with real key presses: add an item, use a suggestion, enter a price (Enter submits), mark purchased and record a purchase, export a backup (Space), import then cancel the confirmation. Reduced motion: the stylesheet's `prefers-reduced-motion` rule was confirmed to zero transitions on the nav. Error association: an invalid field has `aria-invalid`, `aria-describedby` pointing at visible words. Status chips are icon plus label (read in `StatusChip.tsx`), not color alone.
+
+**Bugs found and fixed (all were keyboard focus lost to the page when the focused button was replaced; WCAG 2.4.3):**
+1. "Suggest a target", "Use this" and "Dismiss": focus fell to the page. Now focus moves to "Use this" after Suggest, back to "Suggest a target" after Dismiss or Use this, and a polite live region says "Target set to $X."
+2. Two-step confirmations (delete item, undo purchase, delete list): focus now moves to the safe "Keep it" and back to the trigger.
+3. "Add a task": focus now enters the first field and returns to the button on close.
+4. Import confirmation: Cancel now returns focus to the file picker.
+Regression: `e2e/keyboard.spec.ts` (four tests failed before the fixes, with focus on the page body).
+
+**Not checked:** a real screen reader (VoiceOver/NVDA), real iPhone keyboard or Switch Control, forced-colors mode, text zoom to 200% by eye. axe only finds part of the issues; the focus order was reasoned from the DOM order and the keyboard flows, not audited with a screen reader.
+
 ## 2026-11-20 — Task 1: visual QA matrix
 
 **Method.** An automated audit script drove Edge through Playwright (dev server, fresh seed) at widths 320, 390, 430, 768 and 1280 in light and dark, on 14 pages/states (140 page loads per run). It checked: horizontal overflow, elements past the viewport, tap targets under 44px, broken images, clipped text, and the bottom nav covering content when scrolled to the bottom. The Playwright MCP was available and was used for screenshots of the items the previous session did not view. The audit is a DOM measurement, not a human look; screenshots covered only the cases listed below.

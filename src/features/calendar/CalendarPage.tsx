@@ -5,7 +5,7 @@ import {
   Plus,
   Tag,
 } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useData } from '../../data/DataProvider'
 import { formatDate, monthGrid, monthTitle } from '../../domain/dates'
 import { useToday } from '../../shared/hooks/useToday'
@@ -38,6 +38,14 @@ export function CalendarPage() {
     month: Number(today.slice(5, 7)),
   }))
   const [adding, setAdding] = useState(false)
+  const addRef = useRef<HTMLButtonElement>(null)
+  const wasAdding = useRef(false)
+  // The "Add a task" button is replaced by the form while adding; hand focus
+  // back to it when the form closes so keyboard users keep their place.
+  useEffect(() => {
+    if (wasAdding.current && !adding) addRef.current?.focus()
+    wasAdding.current = adding
+  }, [adding])
 
   const grid = monthGrid(view.year, view.month)
   const shiftMonth = (delta: number) =>
@@ -60,7 +68,7 @@ export function CalendarPage() {
         description="Your own price checks and reminders, plus any promotion a retailer has confirmed."
         action={
           adding ? null : (
-            <Button onClick={() => setAdding(true)}>
+            <Button ref={addRef} onClick={() => setAdding(true)}>
               <Plus aria-hidden="true" size={18} />
               Add a task
             </Button>

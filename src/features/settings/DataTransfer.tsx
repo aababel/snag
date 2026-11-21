@@ -141,7 +141,14 @@ export function DataTransfer() {
             <Button variant="danger" onClick={() => void confirmReplace()}>
               Replace my data
             </Button>
-            <Button variant="secondary" onClick={() => setPreview(null)}>
+            <Button
+              variant="secondary"
+              onClick={() => {
+                setPreview(null)
+                // The confirmation disappears; keep keyboard focus on the picker.
+                document.getElementById(fileId)?.focus()
+              }}
+            >
               Cancel
             </Button>
           </div>

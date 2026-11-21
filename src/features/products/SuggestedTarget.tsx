@@ -1,4 +1,4 @@
-import { useId, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import { suggestTarget, type PriceObservation } from '../../domain'
 import { formatMoney, type Cents } from '../../domain/money'
 import { Button } from '../../shared/ui/Button'
@@ -25,13 +25,44 @@ export function SuggestedTarget({
   onUse: (cents: Cents) => void
 }) {
   const [asked, setAsked] = useState(false)
+  const [announcement, setAnnouncement] = useState('')
   const headingId = useId()
+  const suggestRef = useRef<HTMLButtonElement>(null)
+  const actionRef = useRef<HTMLButtonElement>(null)
+  // Where focus should go once the controls have swapped.
+  const focusNext = useRef<'action' | 'suggest' | null>(null)
+  const collapsed = targetIsSet && !asked
 
-  if (targetIsSet && !asked) {
+  // Pressing a button removes it, which would drop keyboard focus onto the
+  // page. Hand focus to the control that replaces it.
+  useEffect(() => {
+    if (focusNext.current === 'action' && actionRef.current) {
+      actionRef.current.focus()
+      focusNext.current = null
+    } else if (focusNext.current === 'suggest' && suggestRef.current) {
+      suggestRef.current.focus()
+      focusNext.current = null
+    }
+  })
+
+  if (collapsed) {
     return (
-      <Button variant="secondary" onClick={() => setAsked(true)}>
-        Suggest a target
-      </Button>
+      <>
+        <Button
+          ref={suggestRef}
+          variant="secondary"
+          onClick={() => {
+            focusNext.current = 'action'
+            setAnnouncement('')
+            setAsked(true)
+          }}
+        >
+          Suggest a target
+        </Button>
+        <p aria-live="polite" className="sr-only">
+          {announcement}
+        </p>
+      </>
     )
   }
 
@@ -67,7 +98,10 @@ export function SuggestedTarget({
       <div className="mt-3 flex flex-wrap gap-3">
         {suggested !== null ? (
           <Button
+            ref={actionRef}
             onClick={() => {
+              focusNext.current = 'suggest'
+              setAnnouncement(`Target set to ${formatMoney(suggested)}.`)
               onUse(suggested)
               setAsked(false)
             }}
@@ -76,11 +110,21 @@ export function SuggestedTarget({
           </Button>
         ) : null}
         {asked ? (
-          <Button variant="secondary" onClick={() => setAsked(false)}>
+          <Button
+            ref={suggested === null ? actionRef : undefined}
+            variant="secondary"
+            onClick={() => {
+              focusNext.current = 'suggest'
+              setAsked(false)
+            }}
+          >
             Dismiss
           </Button>
         ) : null}
       </div>
+      <p aria-live="polite" className="sr-only">
+        {announcement}
+      </p>
     </section>
   )
 }
