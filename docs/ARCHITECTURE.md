@@ -37,20 +37,21 @@ Schemas are the source of truth; TypeScript types are inferred from them.
 - `PriceObservation { id, productId, observedCents, observedOn, retailer?, note?, recordedAt }` (append-only)
 - `Purchase { id, productId, purchasedOn|null, itemCents, discountCents|null, taxCents|null, shippingCents|null, returnDeadline|null, retailer?, note?, recordedAt }`
 - `Task { id, title, kind (price-check | purchase | promotion | custom), dueOn|null, productId|null, done, completedAt|null, sourceNote|null, createdAt }`; promotions require a source note.
-- `Settings { budgetCents|null, considerMarginPercent }`
+- `Settings { budgetCents|null, considerMarginPercent, suggestionDiscountPercent }` (the last is a whole number 1 to 90, default 20)
 - `SnagData` bundles all of the above. `parseSnagData` also checks unique ids, resolvable references, and that a purchased product has exactly one purchase.
 - IDs are `<kind>_<token>` strings (`newId`); the seed uses fixed, readable ids.
 
 ## Rules in code
 
 - **Recommendation** (`recommendation.ts`): BUY_NOW at or below target (and not out of stock); CONSIDER up to `considerCeilingCents` (override, else target plus margin %, never below target); WAIT above that or when out of stock; UNKNOWN with no observed price or no target; `null` for purchased or skipped. Always returns a reason that cites the latest observation (chosen by date, then recorded time, then insertion order).
+- **Target suggestion** (`pricing.ts`, `suggestTarget`): reference price minus `suggestionDiscountPercent`, rounded half up to a cent like the consider ceiling, at least 1 cent. With 3 or more observations it also reports the lowest price seen and its date, as information only (it never changes the suggestion). No reference price means no suggestion, with a reason. It is only a suggestion: the UI (`SuggestedTarget`) never applies it by itself.
 - **Budget** (`budget.ts`): `summarizeBudget` returns spent, budget remaining, reference/remaining/target totals as `Tally { cents, unpricedCount }`, and savings. Totals exclude tax and shipping unless entered on a purchase.
 - **State transitions** (`productState.ts`): wanted <-> skipped via `transitionProduct`; entering or leaving purchased only via `recordPurchase` / `undoPurchase`.
 
 ## Data flow and persistence
 
 - `src/shared/storage`: `StorageAdapter` (Promise-based string get/set/remove; localStorage and in-memory adapters) and `createVersionedStore` (keys namespaced `snag:<key>`, `{ schemaVersion, data }` envelope, stepwise migrations, caller-supplied validator on every read, `Result` errors: `unavailable`, `quota-exceeded`, `corrupt-json`, `invalid-envelope`, `validation-failed`, `unsupported-version`, `migration-failed`, `serialization-failed`).
-- `app/appStore.ts`: schema version 1 for everything.
+- `app/appStore.ts`: schema version 3 for everything. Migrations: 1 to 2 backfills seed product links; 2 to 3 adds `settings.suggestionDiscountPercent` (default 20). Backup import runs the same steps.
 - Keys: `data` (the whole `SnagData` document) and `theme` (device preference, mirrored by the inline script in `index.html` to avoid a flash).
 - `data/mutations.ts`: every change is a pure `Mutation` (data in, data and value out, or an error string). Each result is re-validated as a whole.
 - `data/DataProvider.tsx`: loads and validates on start; first run writes the Christmas 2026 seed; applies mutations one at a time, saves, and only then updates the screen; shows loading, error (retry, guarded reset), and save-failure states. Unreadable data is never overwritten automatically.

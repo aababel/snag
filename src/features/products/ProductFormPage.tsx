@@ -41,6 +41,9 @@ export function ProductFormPage() {
         initial={product ? formValuesFromProduct(product) : EMPTY_PRODUCT_FORM}
         submitLabel={product ? 'Save changes' : 'Add item'}
         onCancel={() => void navigate(back)}
+        productId={product?.id}
+        observations={data.observations}
+        suggestionDiscountPercent={data.settings.suggestionDiscountPercent}
         onSubmit={async (input) => {
           const result = await commit(
             product

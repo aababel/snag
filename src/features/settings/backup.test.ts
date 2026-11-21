@@ -30,7 +30,7 @@ describe('export and import round trip', () => {
     >
     expect(file).toMatchObject({
       app: 'snag',
-      schemaVersion: 2,
+      schemaVersion: 3,
       exportedAt: NOW,
     })
     expect(exportFilename('2026-11-19')).toBe('snag-backup-2026-11-19.json')
@@ -55,6 +55,28 @@ describe('export and import round trip', () => {
     }
     const result = parseImport(JSON.stringify(old), TODAY)
     expect(result).toEqual({ ok: true, value: { data, exportedAt: NOW } })
+  })
+
+  it('imports a schema 2 backup and adds the default suggestion discount', () => {
+    const data = seed()
+    const file = JSON.parse(createExport(data, NOW)) as {
+      data: { settings: Record<string, unknown> }
+    }
+    delete file.data.settings.suggestionDiscountPercent // schema 2 had none
+    const result = parseImport(
+      JSON.stringify({ ...file, schemaVersion: 2 }),
+      TODAY,
+    )
+    expect(result).toEqual({ ok: true, value: { data, exportedAt: NOW } })
+  })
+
+  it('rejects a backup whose suggestion discount is out of range', () => {
+    const file = JSON.parse(createExport(seed(), NOW)) as {
+      data: { settings: Record<string, unknown> }
+    }
+    file.data.settings.suggestionDiscountPercent = 95
+    const result = parseImport(JSON.stringify(file), TODAY)
+    expect(result.ok).toBe(false)
   })
 
   it('round-trips an empty dataset', () => {
@@ -86,7 +108,7 @@ describe('parseImport rejects bad files with a reason and without throwing', () 
       string,
       unknown
     >
-    expect(reason(JSON.stringify({ ...file, schemaVersion: 3 }))).toMatch(
+    expect(reason(JSON.stringify({ ...file, schemaVersion: 4 }))).toMatch(
       /newer version/,
     )
     expect(reason(JSON.stringify({ ...file, schemaVersion: 0 }))).toMatch(

@@ -50,9 +50,13 @@ _Last updated: 2026-11-20. Milestone-based; check items only when verified compl
 
 ## M6 — MVP Release
 
-- [ ] All checks green (typecheck, lint, format, unit, build, e2e)
-- [ ] Docs complete; `CHANGELOG.md` started
-- [ ] MVP release tag (needs user approval)
+- [x] All checks green (typecheck, lint, format, unit, build, e2e; run locally and green in CI on `main`, 2026-11-20)
+- [ ] Docs complete (`CHANGELOG.md` is started; owner review of provisional decisions pending)
+- [x] MVP release tag `v0.1.0` (pushed 2026-11-20 on merge commit 37c677a)
+
+## Post-MVP
+
+- [x] Suggested targets: pure `suggestTarget`, setting, schema 3 migration, item form and item page UI (2026-11-20; unit, component, migration and e2e tests; visual check noted in SESSION_HANDOFF)
 
 ## Backlog / Future
 

@@ -21,6 +21,8 @@ The initial user is the repo owner and the initial list is their Christmas 2026 
 9. JSON import and export.
 10. Responsive mobile and desktop interfaces.
 
+- **Suggested target** (added 2026-11-20): on the item form and item page, a labelled "Suggestion" for the buy target: reference price minus a percentage (setting, default 20, whole number 1 to 90), with the reason. With 3 or more price observations it also shows the lowest price seen, as information only. Shown when the target is empty, or when the owner presses "Suggest a target"; "Use this" is the only way it applies, and it never overrides a target the owner set. It is not a prediction of any sale.
+
 ## Not in MVP (future)
 
 Automated price scraping, AI price prediction, push notifications, accounts, external shopping integrations, cross-device sync (planned Supabase migration).

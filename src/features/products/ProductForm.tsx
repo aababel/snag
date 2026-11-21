@@ -1,8 +1,14 @@
 import { useState, type FormEvent } from 'react'
-import { AVAILABILITY, type Availability } from '../../domain'
+import {
+  AVAILABILITY,
+  type Availability,
+  type PriceObservation,
+} from '../../domain'
+import { formatMoneyInput, parseMoney } from '../../domain/money'
 import type { ProductInput } from '../../data/mutations'
 import { Button } from '../../shared/ui/Button'
 import { SelectField, TextField } from '../../shared/ui/Field'
+import { SuggestedTarget } from './SuggestedTarget'
 import {
   parseProductForm,
   type FieldErrors,
@@ -20,12 +26,19 @@ export function ProductForm({
   submitLabel,
   onSubmit,
   onCancel,
+  productId = '',
+  observations = [],
+  suggestionDiscountPercent,
 }: {
   initial: ProductFormValues
   submitLabel: string
   /** Resolves to an error message to show, or `null` on success. */
   onSubmit: (input: ProductInput) => Promise<string | null>
   onCancel: () => void
+  /** Empty for a new item, which has no price history. */
+  productId?: string
+  observations?: readonly PriceObservation[]
+  suggestionDiscountPercent: number
 }) {
   const [values, setValues] = useState(initial)
   const [errors, setErrors] = useState<FieldErrors<keyof ProductFormValues>>({})
@@ -36,6 +49,9 @@ export function ProductForm({
     (field: keyof ProductFormValues) =>
     (e: React.ChangeEvent<HTMLInputElement>) =>
       setValues((v) => ({ ...v, [field]: e.target.value }))
+
+  const parsedReference = parseMoney(values.reference)
+  const referenceCents = parsedReference.ok ? parsedReference.value : null
 
   async function handleSubmit(event: FormEvent) {
     event.preventDefault()
@@ -101,6 +117,16 @@ export function ProductForm({
           error={errors.consider}
         />
       </div>
+      <SuggestedTarget
+        productId={productId}
+        referenceCents={referenceCents}
+        observations={observations}
+        discountPercent={suggestionDiscountPercent}
+        targetIsSet={values.target.trim() !== ''}
+        onUse={(cents) =>
+          setValues((v) => ({ ...v, target: formatMoneyInput(cents) }))
+        }
+      />
       <SelectField
         label="Availability"
         value={values.availability}
