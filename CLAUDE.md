@@ -8,7 +8,7 @@ The repository is the canonical source of truth. Never rely on chat or conversat
 - First user is the repo owner; first dataset is the Christmas 2026 gift list. Must also support general year-round shopping (birthdays, anniversaries, holidays, wishlists).
 - Full scope, MVP features, non-goals, and seed dataset: `docs/PRODUCT_REQUIREMENTS.md`.
 - Never fabricate live retailer prices or guaranteed sale dates.
-- **Phase:** MVP built on `feat/mvp-build` (draft PR #4 into `main`; not merged, deployed, or tagged). Current state and next steps: `docs/PROJECT_STATUS.md`, `docs/SESSION_HANDOFF.md`, `docs/ROADMAP.md`.
+- **Phase:** MVP merged to `main`, deployed on Vercel and tagged `v0.1.0`; post-MVP target suggestions and QA hardening follow. Current state and next steps: `docs/PROJECT_STATUS.md`, `docs/SESSION_HANDOFF.md`, `docs/ROADMAP.md`.
 
 ## Stack
 
@@ -79,7 +79,7 @@ package.json, vite.config.ts, playwright.config.ts, eslint/prettier/tsconfig con
 .claude/skills/           vendored project skills (see docs/SKILLS.md)
 .mcp.json                 project MCP servers (Playwright; see docs/SKILLS.md)
 .github/workflows/ci.yml  CI: typecheck, lint, format, unit tests, build, e2e
-e2e/                      Playwright specs (smoke, a11y, critical flow)
+e2e/                      Playwright specs (smoke, a11y, critical flow, keyboard, layout, calendar)
 docs/
   SKILLS.md               approved skills, sources, update steps
   PROJECT_STATUS.md       current state
@@ -89,6 +89,8 @@ docs/
   ARCHITECTURE.md         architecture principles and structure
   DECISIONS.md            ADR log
   DESIGN.md               design tokens and visual direction
+  QA_LOG.md               dated record of QA checks and results
+  PRICE_NOTES.md          owner-entered prices and placeholder-target verdicts
 src/
   app/                    shell, routing, storage context, theme tokens (index.css)
   domain/                 money, schema (zod), pricing, recommendation, budget, purchases, dates, seed

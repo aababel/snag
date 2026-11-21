@@ -1,10 +1,10 @@
 # Architecture — Snag
 
-_Last updated: 2026-11-19. Describes the code on `feat/mvp-build`._
+_Last updated: 2026-11-20. Describes the code on `main`._
 
 ## Stack
 
-React 19 + strict TypeScript + Vite + Tailwind CSS 4; React Router (`react-router`); zod for runtime validation; lucide-react icons; self-hosted variable fonts (Newsreader, Instrument Sans via `@fontsource-variable`). Tests: Vitest + React Testing Library (unit and component), Playwright with `@axe-core/playwright` (e2e and accessibility). Tooling: ESLint, Prettier, npm. CI: GitHub Actions (`check` job and `e2e` job). Hosting: Vercel is planned but not set up. No backend or database.
+React 19 + strict TypeScript + Vite + Tailwind CSS 4; React Router (`react-router`); zod for runtime validation; lucide-react icons; self-hosted variable fonts (Newsreader, Instrument Sans via `@fontsource-variable`). Tests: Vitest + React Testing Library (unit and component), Playwright with `@axe-core/playwright` (e2e and accessibility). Tooling: ESLint, Prettier, npm. CI: GitHub Actions (`check` job and `e2e` job). Hosting: Vercel (`vercel.json`: SPA rewrite). No backend or database.
 
 ## Principles
 
@@ -25,7 +25,7 @@ src/
   data/       mutations (pure), DataProvider (load, seed, commit, errors)
   features/   dashboard, lists, products, calendar, purchases, settings
   shared/     storage (adapter + versioned store), ui (Button, Field, Money, ...), test (factories, renderApp)
-e2e/          smoke, a11y (axe), critical-flow
+e2e/          smoke, a11y (axe), critical-flow, keyboard (focus and keyboard-only flows), layout (overflow and tap targets), calendar
 ```
 
 ## Domain model (`src/domain/schema.ts`)
@@ -55,7 +55,7 @@ Schemas are the source of truth; TypeScript types are inferred from them.
 - Keys: `data` (the whole `SnagData` document) and `theme` (device preference, mirrored by the inline script in `index.html` to avoid a flash).
 - `data/mutations.ts`: every change is a pure `Mutation` (data in, data and value out, or an error string). Each result is re-validated as a whole.
 - `data/DataProvider.tsx`: loads and validates on start; first run writes the Christmas 2026 seed; applies mutations one at a time, saves, and only then updates the screen; shows loading, error (retry, guarded reset), and save-failure states. Unreadable data is never overwritten automatically.
-- Not handled: edits from two browser tabs at once (no `storage` event handling), and cross-device sync (Supabase is the planned future adapter).
+- Two tabs: the provider listens for `storage`, focus and visibility changes and reloads, and each commit is applied to freshly read data, so changes do not overwrite each other. A write from another tab can still land between a commit's read and write (localStorage has no compare-and-swap). Not handled: cross-device sync (Supabase is the planned future adapter).
 
 ## UI
 
@@ -70,4 +70,4 @@ Schemas are the source of truth; TypeScript types are inferred from them.
 
 ## Testing
 
-Unit and component tests are colocated (`*.test.ts(x)`); `shared/test/renderApp` renders the whole app over an in-memory store. Domain coverage is enforced at 80% (`npm run test:coverage`). Playwright specs in `e2e/` run on desktop and mobile (Pixel 7) profiles.
+Unit and component tests are colocated (`*.test.ts(x)`); `shared/test/renderApp` renders the whole app over an in-memory store. Domain coverage is enforced at 80% (`npm run test:coverage`). Playwright specs in `e2e/` run on desktop and mobile (Pixel 7) profiles. Tests run with `TZ=America/Los_Angeles` (`vite.config.ts`) so date logic is exercised across daylight-saving changes. Focus rule: when a control is replaced by another (suggestion, two-step confirm, add task), focus moves to the replacement; `e2e/keyboard.spec.ts` guards it.

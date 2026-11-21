@@ -51,7 +51,7 @@ _Last updated: 2026-11-20. Milestone-based; check items only when verified compl
 ## M6 — MVP Release
 
 - [x] All checks green (typecheck, lint, format, unit, build, e2e; run locally and green in CI on `main`, 2026-11-20)
-- [ ] Docs complete (`CHANGELOG.md` is started; owner review of provisional decisions pending)
+- [x] Docs complete (2026-11-20: README setup run from a clean clone; ARCHITECTURE, DESIGN, PRODUCT_REQUIREMENTS, ROADMAP, CHANGELOG and PROJECT_STATUS checked against the code; owner review of provisional decisions is separate and still pending)
 - [x] MVP release tag `v0.1.0` (pushed 2026-11-20 on merge commit 37c677a)
 
 ## Post-MVP

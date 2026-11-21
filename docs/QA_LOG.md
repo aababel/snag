@@ -2,6 +2,20 @@
 
 Dated, honest record of what was checked and the result. Newest first.
 
+## 2026-11-20 — Task 8: clean clone and docs verification
+
+**Clean clone.** A fresh `git clone` of the repository (checked out at the tip of the QA stack, `test/robustness-perf`) in a temporary folder, Node v26.13.1: `npm ci` (263 packages, 0 vulnerabilities reported), `npm run typecheck`, `npm run lint`, `npm run format:check`, `npm test` (479 passed), `npm run test:coverage` (all files 99.32% / 98.29%, thresholds met), `npm run build`, and `npm run dev` (served HTTP 200). All worked as the README says. Two deviations, both stated: the dev server ran on port 5180 because 5173 was already in use on this machine, and Playwright e2e was **not** run in the clone (its config reuses an already-running server on 5173, which would have tested the main working tree, not the clone); a clean-checkout e2e run is what CI does and it is green on `main`.
+
+**README fixes:** status said "not yet tagged" (now `v0.1.0`); setup now uses `npm ci`; added the suggested-target bullet; the "desktop only" note now says desktop and mobile-sized Chromium/Edge profiles.
+
+**Secrets.** Scanned the tracked files and every commit on every ref for common token and key shapes (GitHub, OpenAI/Anthropic-style, AWS, Slack, Google, private-key headers, JWTs, and `password/secret/token/api_key = "..."` assignments). No matches in any file or commit. Tracked env-like files: `.env.example` only (comments, no values). `.gitignore` covers `.env`, `.env.*` (except the example), `.claude/settings.local.json`, `node_modules`, `dist`, `coverage`, `test-results`, `playwright-report`, `.playwright-mcp`, logs, OS files and `scratch-*.png`. **Found, not changed:** 32 older commits were authored with a school email address (`1036264@lwsd.org`) instead of the GitHub no-reply address; history is not rewritten (rule), so they remain visible in the log.
+
+**`npm audit`:** 0 vulnerabilities, nothing to fix. `npm outdated` lists only newer majors or a minor: `typescript` 6.0.3 to 7.0.2, `jsdom` 29.1.1 to 31.0.1, `@types/node` 22 to 26, `lucide-react` 1.76.0 to 1.77.0. Not upgraded (majors are out of scope; the pins are explained in DECISIONS.md; the lucide minor was left alone as it is not a vulnerability fix).
+
+**Docs checked against the code and corrected:** ARCHITECTURE (was labelled for `feat/mvp-build`, said Vercel was not set up and that two tabs were unhandled; now describes the storage-event reload and its remaining race, the pinned test zone and the focus rule), CLAUDE.md (phase line and layout), DESIGN (interaction notes added; token tables match `index.css`), PRODUCT_REQUIREMENTS (matches; suggestion paragraph present), ROADMAP, CHANGELOG, PROJECT_STATUS (test counts). "Docs complete" ticked on that basis.
+
+**Not checked:** the dev server on port 5173 in the clone; a clone on another OS; docs wording beyond factual claims.
+
 ## 2026-11-20 — Task 7: performance and robustness
 
 **Bundle (production build, `npm run build`):** one JS file of 439.7 kB (133.5 kB gzip), CSS 22.6 kB (5.8 kB gzip), self-hosted font files 11 to 58 kB each (five woff2 files, about 148 kB together, loaded as needed). By source size inside the JS bundle: react-dom about 620 kB, zod about 362 kB, react-router about 360 kB, app code about 194 kB, lucide-react 23 kB (icons are imported one by one). **Decision: no lazy loading.** The price chart is a small piece of the app code, and the three big pieces (React, zod validation of saved data on every start, the router) are needed on the first screen, so splitting would add requests without a clear win.

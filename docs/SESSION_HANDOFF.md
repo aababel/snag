@@ -42,7 +42,8 @@ PR stack / merge order (merges were denied by settings, so each PR is based on t
 4. PR #13 `test/money-dates` (base `test/data-safety`)
 5. PR #14 `test/quality-pass` (base `test/money-dates`)
 6. PR #15 `fix/calendar-requirements` (base `test/quality-pass`)
-7. `test/robustness-perf` (base `fix/calendar-requirements`)
+7. PR #16 `test/robustness-perf` (base `fix/calendar-requirements`)
+8. `docs/clean-clone-verification` (base `test/robustness-perf`)
 
 ## Task 1: visual QA matrix (branch `test/visual-qa-matrix`)
 
@@ -71,3 +72,7 @@ Compared the feature to the requirements (table in `docs/QA_LOG.md`). Fixed: tas
 ## Task 7: performance and robustness (branch `test/robustness-perf`)
 
 Reported bundle sizes and what dominates them (no lazy loading, with reasons). Stress-tested 207 items, long names, failing images, 100 observations: fast, but long unbroken text overflowed several pages; fixed with a regression e2e. Not verified: low-end devices, memory.
+
+## Task 8: clean clone and docs (branch `docs/clean-clone-verification`)
+
+Clean clone ran every README step (e2e not run in the clone; CI covers it). No secrets found in files or history; 32 old commits carry a school email (history not rewritten). `npm audit` clean. Docs corrected to match the code (README, ARCHITECTURE, CLAUDE.md, DESIGN, ROADMAP, CHANGELOG, PROJECT_STATUS). "Docs complete" ticked. Not verified: other OSes.
