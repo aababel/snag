@@ -124,7 +124,9 @@ export function ProductDetailPage() {
           </div>
         ) : null}
 
-        <PriceChart history={history} targetCents={product.targetCents} />
+        {history.length > 0 ? (
+          <PriceChart history={history} targetCents={product.targetCents} />
+        ) : null}
 
         {history.length > 0 ? (
           <table className="mt-4 w-full max-w-prose text-sm">
@@ -160,8 +162,9 @@ export function ProductDetailPage() {
           </table>
         ) : (
           <p className="mt-3 max-w-prose text-muted">
-            Nothing recorded yet. When you see a price, add it below and Snag
-            will tell you what to do.
+            {canObserve
+              ? 'Nothing recorded yet. When you see a price, add it below and Snag will tell you what to do.'
+              : 'No prices were recorded for this item.'}
           </p>
         )}
       </section>

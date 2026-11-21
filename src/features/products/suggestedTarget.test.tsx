@@ -121,3 +121,21 @@ describe('suggestion discount setting', () => {
     expect(await screen.findByText('Saved.')).toBeInTheDocument()
   })
 })
+
+describe('item page empty price history', () => {
+  it('does not tell you to add a price below on an item that cannot take one', async () => {
+    renderApp(`${listPath}/products/${SEED_PRODUCT_IDS.backpack}`)
+    await screen.findByRole('heading', {
+      name: 'Supreme Fleece Backpack',
+      level: 1,
+    })
+    expect(screen.queryByText(/add it below/i)).not.toBeInTheDocument()
+    expect(screen.getByText(/No prices were recorded/i)).toBeInTheDocument()
+  })
+
+  it('still invites a price on an item you are shopping for', async () => {
+    renderApp(jeans)
+    await screen.findByRole('heading', { name: 'Revice TLC Jeans', level: 1 })
+    expect(screen.getByText(/add it below/i)).toBeInTheDocument()
+  })
+})

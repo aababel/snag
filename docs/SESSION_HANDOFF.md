@@ -30,3 +30,13 @@ Visual check with the Playwright MCP (dev server on 5173): 390 light add-item fo
 ## Owner to do
 
 Edit the two Revice reference prices in the app; enter the six observed prices (`docs/PRICE_NOTES.md`); set your own targets and the budget; confirm CONSIDER at target + 15%, the 7-day note and the 20% suggestion default; open the live site on your iPhone.
+
+---
+
+# Day 2 long session log (replaced by a clean handoff in task 9)
+
+PR stack / merge order: (each PR is based on `main` while merges are permitted; update below)
+
+## Task 1: visual QA matrix (branch `test/visual-qa-matrix`)
+
+Checked: 14 pages x 5 widths x 2 themes with a DOM audit, plus MCP screenshots (see `docs/QA_LOG.md`). Fixed: purchases link tap target, empty price history on purchased items, clipped retailer link at 320. Added `e2e/layout.spec.ts`. Not verified: calendar day buttons are 40px wide at 320 (accepted); no 768 or 320 screenshots viewed by eye; no real device.

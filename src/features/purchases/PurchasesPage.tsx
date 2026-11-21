@@ -48,12 +48,12 @@ export function PurchasesPage() {
                   key={purchase.id}
                   className="rounded-card border border-line bg-surface p-5"
                 >
-                  <div className="mb-2 flex items-baseline justify-between gap-4">
+                  <div className="mb-2 flex items-center justify-between gap-4">
                     <h3 className="font-serif text-lg text-ink">
                       {product ? (
                         <Link
                           to={`/lists/${product.listId}/products/${product.id}`}
-                          className="underline-offset-4 hover:underline"
+                          className="inline-flex min-h-touch items-center underline-offset-4 hover:underline"
                         >
                           {product.name}
                         </Link>
