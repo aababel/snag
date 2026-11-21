@@ -41,13 +41,13 @@ describe('summarizeBudget with the Christmas 2026 seed', () => {
     settings: seed.settings,
   })
 
-  it('totals reference prices including the backpack: $679.95', () => {
-    expect(summary.referenceTotal).toEqual({ cents: 67995, unpricedCount: 0 })
+  it('totals reference prices including the backpack: $703.95', () => {
+    expect(summary.referenceTotal).toEqual({ cents: 70395, unpricedCount: 0 })
   })
 
-  it('estimates the remaining purchases at reference: $579.95', () => {
+  it('estimates the remaining purchases at reference: $603.95', () => {
     expect(summary.remainingEstimate).toEqual({
-      cents: 57995,
+      cents: 60395,
       unpricedCount: 0,
     })
   })
@@ -63,7 +63,7 @@ describe('summarizeBudget with the Christmas 2026 seed', () => {
 
   it('reports potential savings of reference minus target on unbought items', () => {
     expect(summary.remainingAtTarget.cents).toBe(47100)
-    expect(summary.potentialSavingsCents).toBe(10895)
+    expect(summary.potentialSavingsCents).toBe(13295)
     expect(summary.realizedSavingsCents).toBe(0)
   })
 

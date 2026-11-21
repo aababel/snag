@@ -29,7 +29,7 @@ Automated price scraping, AI price prediction, push notifications, accounts, ext
 
 - Never fabricate live retailer prices or guaranteed sale dates.
 - Distinguish: **reference price**, **observed price** (dated, historical, never overwritten), **projected sale target**, **actual purchase total**.
-- Seed prices below are historical planning prices, not verified live prices.
+- Seed prices below are historical planning prices, not verified live prices. The two Revice reference prices were corrected on 2026-11-20 (owner-entered) from the sale prices ($68.00, $34.00) to the regular prices.
 
 ## Design Standards
 
@@ -46,11 +46,11 @@ Use exact variants. Nordstrom is the preferred UGG retailer. The app must eventu
 | 2 | Aritzia Cozy Sweatfleece Perfect Hoodie | Heather Chrome, Small | — | $85.00 | $68 | Unpurchased |
 | 3 | SKIMS Cotton Fleece Long Short | Light Heather Grey, Small | — | $68.00 | $54 | Unpurchased |
 | 4 | KAYALI Yum Boujee Marshmallow \| 81 | 3.4 oz / 100 mL | — | $150.00 | $120 | Unpurchased |
-| 5 | Revice TLC Jeans | Optical White, size 26 | — | $68.00 | $55 | Unpurchased |
-| 6 | Revice Westside Tank | Oakland, size unknown | — | $34.00 | $29 | Unpurchased |
+| 5 | Revice TLC Jeans | Optical White, size 26 | — | $88.00 | $55 | Unpurchased |
+| 6 | Revice Westside Tank | Oakland, size unknown | — | $38.00 | $29 | Unpurchased |
 
 Expected totals (use as test fixtures; integer cents):
 
-- Total at reference prices, incl. backpack: **$679.95** (67995)
-- Remaining purchase estimate, excl. tax and shipping: **$579.95** (57995)
+- Total at reference prices, incl. backpack: **$703.95** (70395)
+- Remaining purchase estimate, excl. tax and shipping: **$603.95** (60395)
 - Target-price total, incl. backpack: **$571.00** (57100)
