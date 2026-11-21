@@ -1,6 +1,6 @@
 import { sumCents, type Cents } from './money'
 import { savingsCents, signedSavingsCents } from './pricing'
-import type { Product, Purchase, Settings } from './schema'
+import type { Product, Purchase, Settings, SnagData } from './schema'
 
 /**
  * The single place totals and budget math happen. Every total is a `Tally`:
@@ -179,4 +179,19 @@ export function summarizeBudget(input: BudgetInput): BudgetSummary {
     savedCents: sumCents(saved.filter((v): v is number => v !== null)),
     savedNotCountedCount: saved.filter((v) => v === null).length,
   }
+}
+
+/**
+ * The same figures as `summarizeBudget`, for one list: its products and the
+ * purchases of those products only. There is no second implementation of the
+ * math; this only filters.
+ */
+export function budgetForList(data: SnagData, listId: string): BudgetSummary {
+  const products = data.products.filter((p) => p.listId === listId)
+  const ids = new Set(products.map((p) => p.id))
+  return summarizeBudget({
+    products,
+    purchases: data.purchases.filter((p) => ids.has(p.productId)),
+    settings: data.settings,
+  })
 }
