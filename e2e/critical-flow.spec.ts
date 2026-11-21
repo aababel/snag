@@ -25,9 +25,15 @@ test('add an item, record a price, buy it, then export and restore', async ({
     page.getByText(/at or below your \$150\.00 target/),
   ).toBeVisible()
 
-  // 3. Mark it purchased; the price you saw is pre-filled.
+  // 3. Mark it purchased. The price paid is never pre-filled (even though a
+  // price was seen), and the saving against the $200 reference shows live.
   await page.getByRole('button', { name: 'Mark as purchased' }).click()
-  await expect(page.getByLabel('Item price you paid')).toHaveValue('140.00')
+  await expect(page.getByLabel('Price you paid')).toHaveValue('')
+  await expect(page.getByLabel(/discount/i)).toHaveCount(0)
+  await page.getByLabel('Price you paid').fill('140')
+  await expect(
+    page.getByText('You saved $60.00 compared to the $200.00 reference price'),
+  ).toBeVisible()
   await page.getByLabel('Tax').fill('11.20')
   await page.getByRole('button', { name: 'Record purchase' }).click()
   await expect(

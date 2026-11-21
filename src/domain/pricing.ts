@@ -123,6 +123,20 @@ export function savingsCents(
   return Math.max(0, referenceCents - priceCents)
 }
 
+/**
+ * How much less (positive) or more (negative) you paid than the reference
+ * price. `null` when there is no usable reference: a missing one, or $0, which
+ * cannot stand in for what an item usually costs. The one place a purchase's
+ * saving is calculated.
+ */
+export function signedSavingsCents(
+  referenceCents: Cents | null,
+  paidCents: Cents,
+): number | null {
+  if (referenceCents === null || referenceCents === 0) return null
+  return referenceCents - paidCents
+}
+
 export const MIN_SUGGESTION_DISCOUNT_PERCENT = 1
 export const MAX_SUGGESTION_DISCOUNT_PERCENT = 90
 /** Observations needed before the lowest seen price is mentioned. */

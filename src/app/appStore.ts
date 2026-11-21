@@ -1,6 +1,7 @@
 import {
   addSuggestionDiscountDefault,
   backfillSeedLinks,
+  pricePaidFromItemAndDiscount,
 } from '../domain/migrations'
 import {
   createVersionedStore,
@@ -12,15 +13,17 @@ import {
  * Current schema version for everything Snag persists. Bump it, and add a
  * migration, whenever the stored shape changes.
  */
-export const SCHEMA_VERSION = 3
+export const SCHEMA_VERSION = 4
 
 /**
  * Keyed by the version being upgraded FROM. 1 to 2: seed product links.
  * 2 to 3: suggested-target discount setting.
+ * 3 to 4: a purchase holds the price paid instead of item price and discount.
  */
 export const MIGRATIONS: Readonly<Record<number, Migration>> = {
   1: backfillSeedLinks,
   2: addSuggestionDiscountDefault,
+  3: pricePaidFromItemAndDiscount,
 }
 
 export function createAppStore(adapter: StorageAdapter) {

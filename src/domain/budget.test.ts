@@ -1,36 +1,26 @@
 import { makeProduct, makePurchase, fixedClock } from '../shared/test/factories'
-import {
-  purchaseNetItemCents,
-  purchaseTotalCents,
-  summarizeBudget,
-} from './budget'
+import { purchaseTotalCents, summarizeBudget } from './budget'
 import { undoPurchase } from './productState'
 import { createSeedData } from './seed'
 
 describe('purchaseTotalCents', () => {
-  it('is item minus discount plus tax plus shipping', () => {
+  it('is price paid plus tax plus shipping, with nothing subtracted', () => {
     expect(
       purchaseTotalCents(
-        makePurchase({
-          itemCents: 14500,
-          discountCents: 500,
-          taxCents: 1120,
-          shippingCents: 800,
-        }),
+        makePurchase({ paidCents: 14000, taxCents: 1120, shippingCents: 800 }),
       ),
     ).toBe(15920)
   })
 
   it('treats unset parts as zero', () => {
-    expect(purchaseTotalCents(makePurchase({ itemCents: 10000 }))).toBe(10000)
+    expect(purchaseTotalCents(makePurchase({ paidCents: 10000 }))).toBe(10000)
   })
 
-  it('net item price excludes tax and shipping', () => {
+  it('applies a discount only once: the price paid is already discounted', () => {
+    // A $100 item bought for $90: the $90 is typed, and $10 is never subtracted again.
     expect(
-      purchaseNetItemCents(
-        makePurchase({ itemCents: 10000, discountCents: 1000, taxCents: 700 }),
-      ),
-    ).toBe(9000)
+      purchaseTotalCents(makePurchase({ paidCents: 9000, taxCents: 700 })),
+    ).toBe(9700)
   })
 })
 
@@ -88,7 +78,7 @@ describe('summarizeBudget budget math', () => {
   const purchases = [
     makePurchase({
       productId: 'a',
-      itemCents: 9000,
+      paidCents: 9000,
       taxCents: 720,
       shippingCents: 500,
     }),
@@ -148,9 +138,7 @@ describe('summarizeBudget budget math', () => {
   it('realized savings compare reference with the net price paid', () => {
     const s = summarizeBudget({
       products,
-      purchases: [
-        makePurchase({ productId: 'a', itemCents: 9000, discountCents: 500 }),
-      ],
+      purchases: [makePurchase({ productId: 'a', paidCents: 8500 })],
       settings: { budgetCents: null },
     })
     expect(s.realizedSavingsCents).toBe(1500)
@@ -159,7 +147,7 @@ describe('summarizeBudget budget math', () => {
   it('never reports negative savings when the price paid beats nothing', () => {
     const s = summarizeBudget({
       products,
-      purchases: [makePurchase({ productId: 'a', itemCents: 12000 })],
+      purchases: [makePurchase({ productId: 'a', paidCents: 12000 })],
       settings: { budgetCents: null },
     })
     expect(s.realizedSavingsCents).toBe(0)
@@ -218,8 +206,7 @@ describe('summarizeBudget: purchased items are never double counted', () => {
   })
   const purchase = makePurchase({
     productId: 'a',
-    itemCents: 9000,
-    discountCents: 1000,
+    paidCents: 8000,
     taxCents: 720,
     shippingCents: 500,
   })
@@ -281,7 +268,7 @@ describe('summarizeBudget: purchased items are never double counted', () => {
     })
     const s = summarizeBudget({
       products: [noRef],
-      purchases: [makePurchase({ productId: 'c', itemCents: 2500 })],
+      purchases: [makePurchase({ productId: 'c', paidCents: 2500 })],
       settings: { budgetCents: null },
     })
     expect(s.referenceTotal).toEqual({ cents: 0, unpricedCount: 1 })

@@ -13,19 +13,13 @@ export interface Tally {
   unpricedCount: number
 }
 
-/** What was actually paid: item minus discount, plus tax and shipping. */
+/** What was actually paid: the price paid plus tax and shipping. */
 export function purchaseTotalCents(purchase: Purchase): Cents {
   return (
-    purchase.itemCents -
-    (purchase.discountCents ?? 0) +
+    purchase.paidCents +
     (purchase.taxCents ?? 0) +
     (purchase.shippingCents ?? 0)
   )
-}
-
-/** Item price after discount, before tax and shipping. */
-export function purchaseNetItemCents(purchase: Purchase): Cents {
-  return purchase.itemCents - (purchase.discountCents ?? 0)
 }
 
 function tally(values: readonly (Cents | null)[]): Tally {
@@ -81,7 +75,7 @@ export function summarizeBudget(input: BudgetInput): BudgetSummary {
 
   const spentCents = sumCents(purchases.map(purchaseTotalCents))
   const remainingAtTarget = tally(wanted.map((p) => p.targetCents))
-  const bought = purchases.map((p) => purchaseNetItemCents(p))
+  const bought = purchases.map((p) => p.paidCents)
 
   const targetTotalParts = tally(wanted.map((p) => p.targetCents))
   const targetTotal: Tally = {
@@ -115,10 +109,7 @@ export function summarizeBudget(input: BudgetInput): BudgetSummary {
       purchases.map((purchase) => {
         const product = productById.get(purchase.productId)
         return (
-          savingsCents(
-            product?.referenceCents ?? null,
-            purchaseNetItemCents(purchase),
-          ) ?? 0
+          savingsCents(product?.referenceCents ?? null, purchase.paidCents) ?? 0
         )
       }),
     ),

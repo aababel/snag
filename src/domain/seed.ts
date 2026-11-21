@@ -141,8 +141,7 @@ export function createSeedData(clock: Clock): SnagData {
     productId: SEED_PRODUCT_IDS.backpack,
     // The purchase date was not provided; unknown rather than invented.
     purchasedOn: null,
-    itemCents: 10000,
-    discountCents: null,
+    paidCents: 10000,
     taxCents: null,
     shippingCents: null,
     returnDeadline: null,

@@ -86,26 +86,25 @@ export const priceObservationSchema = z.object({
   recordedAt: isoDateTime,
 })
 
-/** What was actually paid. Tax, shipping, and discount are entered, never guessed. */
-export const purchaseSchema = z
-  .object({
-    id,
-    productId: id,
-    /** `null` when the date is not known (for example, a pre-existing purchase). */
-    purchasedOn: isoDate.nullable(),
-    itemCents: cents,
-    discountCents: cents.nullable(),
-    taxCents: cents.nullable(),
-    shippingCents: cents.nullable(),
-    returnDeadline: isoDate.nullable(),
-    retailer: text.optional(),
-    note: note.optional(),
-    recordedAt: isoDateTime,
-  })
-  .refine((p) => p.discountCents === null || p.discountCents <= p.itemCents, {
-    message: 'The discount cannot be larger than the item price',
-    path: ['discountCents'],
-  })
+/**
+ * What was actually paid. Tax and shipping are entered, never guessed. The
+ * discount is not stored: `paidCents` is already the price after any discount,
+ * and the saving is calculated from the product's reference price.
+ */
+export const purchaseSchema = z.object({
+  id,
+  productId: id,
+  /** `null` when the date is not known (for example, a pre-existing purchase). */
+  purchasedOn: isoDate.nullable(),
+  /** Item price paid, after any discount, before tax and shipping. */
+  paidCents: cents,
+  taxCents: cents.nullable(),
+  shippingCents: cents.nullable(),
+  returnDeadline: isoDate.nullable(),
+  retailer: text.optional(),
+  note: note.optional(),
+  recordedAt: isoDateTime,
+})
 
 export const taskSchema = z
   .object({

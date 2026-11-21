@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react'
+import { formatMoney, parseMoney, type Cents } from '../../domain/money'
 import { useData } from '../../data/DataProvider'
 import { recordPurchase } from '../../data/mutations'
 import { useToday } from '../../shared/hooks/useToday'
@@ -10,24 +11,26 @@ import {
   type PurchaseFormValues,
 } from '../products/formParsing'
 
+import { describeSavings } from './savingsText'
+
 export function PurchaseForm({
   productId,
-  initialItem,
+  referenceCents,
   initialRetailer,
   onDone,
 }: {
   productId: string
-  /** Pre-filled price text, for example the last price you saw. */
-  initialItem: string
+  /** Shown as helper text and used for the live saving; never pre-fills the price. */
+  referenceCents: Cents | null
   initialRetailer: string
-  onDone: () => void
+  /** `saved` is true when a purchase was recorded, false when cancelled. */
+  onDone: (saved: boolean) => void
 }) {
   const { commit } = useData()
   const today = useToday()
   const [values, setValues] = useState<PurchaseFormValues>({
-    item: initialItem,
+    paid: '',
     purchasedOn: today,
-    discount: '',
     tax: '',
     shipping: '',
     returnDeadline: '',
@@ -44,6 +47,8 @@ export function PurchaseForm({
     (e: React.ChangeEvent<HTMLInputElement>) =>
       setValues((v) => ({ ...v, [field]: e.target.value }))
 
+  const paid = parseMoney(values.paid)
+
   async function handleSubmit(event: FormEvent) {
     event.preventDefault()
     const parsed = parsePurchaseForm(values, today)
@@ -58,7 +63,7 @@ export function PurchaseForm({
       setFormError(result.error)
       return
     }
-    onDone()
+    onDone(true)
   }
 
   return (
@@ -68,13 +73,27 @@ export function PurchaseForm({
       className="grid max-w-prose gap-4 rounded-card border border-line bg-surface p-5"
     >
       <div className="grid gap-4 sm:grid-cols-2">
-        <TextField
-          label="Item price you paid"
-          inputMode="decimal"
-          value={values.item}
-          onChange={set('item')}
-          error={errors.item}
-        />
+        <div>
+          <TextField
+            label="Price you paid"
+            hint={
+              referenceCents === null
+                ? 'After any discount, before tax and shipping. No reference price set.'
+                : `After any discount, before tax and shipping. Reference price: ${formatMoney(referenceCents)}.`
+            }
+            inputMode="decimal"
+            value={values.paid}
+            onChange={set('paid')}
+            error={errors.paid}
+            autoComplete="off"
+            // Opened by a button the user just pressed; put them in the form.
+            autoFocus
+          />
+          {/* Always rendered so screen readers pick up each change politely. */}
+          <p aria-live="polite" className="mt-1.5 text-sm text-muted">
+            {paid.ok ? describeSavings(referenceCents, paid.value) : ''}
+          </p>
+        </div>
         <TextField
           label="Date you bought it"
           type="date"
@@ -83,15 +102,7 @@ export function PurchaseForm({
           error={errors.purchasedOn}
         />
       </div>
-      <div className="grid gap-4 sm:grid-cols-3">
-        <TextField
-          label="Discount"
-          hint="Optional"
-          inputMode="decimal"
-          value={values.discount}
-          onChange={set('discount')}
-          error={errors.discount}
-        />
+      <div className="grid gap-4 sm:grid-cols-2">
         <TextField
           label="Tax"
           hint="Blank if unknown"
@@ -140,7 +151,7 @@ export function PurchaseForm({
       ) : null}
       <div className="flex flex-wrap gap-3">
         <Button type="submit">Record purchase</Button>
-        <Button variant="secondary" onClick={onDone}>
+        <Button variant="secondary" onClick={() => onDone(false)}>
           Cancel
         </Button>
       </div>

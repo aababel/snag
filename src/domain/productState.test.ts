@@ -64,13 +64,12 @@ describe('transitionProduct', () => {
 describe('recordPurchase', () => {
   const deps = { clock: fixedClock, token: counterTokens() }
 
-  it('records tax, shipping, discount, and a return deadline', () => {
+  it('records the price paid, tax, shipping, and a return deadline', () => {
     const r = recordPurchase(
       makeProduct(),
       {
         purchasedOn: '2026-11-18',
-        itemCents: 14500,
-        discountCents: 500,
+        paidCents: 14000,
         taxCents: 1120,
         shippingCents: 0,
         returnDeadline: '2026-12-18',
@@ -83,8 +82,7 @@ describe('recordPurchase', () => {
       expect(r.value.product.status).toBe('purchased')
       expect(r.value.purchase).toMatchObject({
         productId: 'product_1',
-        itemCents: 14500,
-        discountCents: 500,
+        paidCents: 14000,
         taxCents: 1120,
         shippingCents: 0,
         returnDeadline: '2026-12-18',
@@ -92,10 +90,21 @@ describe('recordPurchase', () => {
     }
   })
 
+  it('stores no discount: only the price paid', () => {
+    const r = recordPurchase(
+      makeProduct(),
+      { purchasedOn: null, paidCents: 6800 },
+      deps,
+    )
+    expect(r.ok && r.value.purchase.paidCents).toBe(6800)
+    expect(r.ok && r.value.purchase).not.toHaveProperty('discountCents')
+    expect(r.ok && r.value.purchase).not.toHaveProperty('itemCents')
+  })
+
   it('leaves tax and shipping unset (null) rather than estimating them', () => {
     const r = recordPurchase(
       makeProduct(),
-      { purchasedOn: null, itemCents: 10000 },
+      { purchasedOn: null, paidCents: 10000 },
       deps,
     )
     expect(r.ok && r.value.purchase.taxCents).toBeNull()
@@ -103,7 +112,7 @@ describe('recordPurchase', () => {
   })
 
   it('rejects an already purchased or skipped product', () => {
-    const input = { purchasedOn: null, itemCents: 100 }
+    const input = { purchasedOn: null, paidCents: 100 }
     expect(
       recordPurchase(makeProduct({ status: 'purchased' }), input, deps).ok,
     ).toBe(false)
@@ -112,13 +121,12 @@ describe('recordPurchase', () => {
     ).toBe(false)
   })
 
-  it('rejects invalid amounts, dates, and an oversized discount', () => {
+  it('rejects invalid amounts and dates', () => {
     const bad = [
-      { purchasedOn: null, itemCents: -5 },
-      { purchasedOn: null, itemCents: 10.5 },
-      { purchasedOn: 'yesterday', itemCents: 100 },
-      { purchasedOn: null, itemCents: 100, discountCents: 200 },
-      { purchasedOn: null, itemCents: 100, taxCents: -1 },
+      { purchasedOn: null, paidCents: -5 },
+      { purchasedOn: null, paidCents: 10.5 },
+      { purchasedOn: 'yesterday', paidCents: 100 },
+      { purchasedOn: null, paidCents: 100, taxCents: -1 },
     ]
     for (const input of bad) {
       expect(recordPurchase(makeProduct(), input, deps).ok).toBe(false)

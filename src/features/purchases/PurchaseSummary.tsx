@@ -1,14 +1,22 @@
 import { purchaseTotalCents, type Purchase } from '../../domain'
+import type { Cents } from '../../domain/money'
 import { formatDate } from '../../domain/dates'
 import { Money } from '../../shared/ui/Money'
+import { describeSavings } from './savingsText'
 
 /** What was paid, line by line. Unset tax and shipping are shown as not entered. */
-export function PurchaseSummary({ purchase }: { purchase: Purchase }) {
-  const rows: [string, number | null, boolean][] = [
-    ['Item', purchase.itemCents, false],
-    ['Discount', purchase.discountCents, true],
-    ['Tax', purchase.taxCents, false],
-    ['Shipping', purchase.shippingCents, false],
+export function PurchaseSummary({
+  purchase,
+  referenceCents,
+}: {
+  purchase: Purchase
+  /** The product's current reference price, for the saving line. */
+  referenceCents: Cents | null
+}) {
+  const rows: [string, number | null][] = [
+    ['Price paid', purchase.paidCents],
+    ['Tax', purchase.taxCents],
+    ['Shipping', purchase.shippingCents],
   ]
   return (
     <div className="max-w-prose text-sm">
@@ -19,17 +27,14 @@ export function PurchaseSummary({ purchase }: { purchase: Purchase }) {
         {purchase.retailer ? ` at ${purchase.retailer}` : ''}
       </p>
       <dl className="mt-2 grid grid-cols-[1fr_auto] gap-x-6 gap-y-1">
-        {rows.map(([label, cents, negative]) => (
+        {rows.map(([label, cents]) => (
           <div key={label} className="contents">
             <dt className="text-muted">{label}</dt>
             <dd className="text-right text-ink">
               {cents === null ? (
                 <span className="text-muted">Not entered</span>
               ) : (
-                <>
-                  {negative ? '−' : ''}
-                  <Money cents={cents} />
-                </>
+                <Money cents={cents} />
               )}
             </dd>
           </div>
@@ -43,6 +48,9 @@ export function PurchaseSummary({ purchase }: { purchase: Purchase }) {
           </dd>
         </div>
       </dl>
+      <p className="mt-2 text-muted">
+        {describeSavings(referenceCents, purchase.paidCents)}
+      </p>
       {purchase.returnDeadline ? (
         <p className="mt-2 text-muted">
           Return by {formatDate(purchase.returnDeadline)}

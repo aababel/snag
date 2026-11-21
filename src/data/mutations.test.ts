@@ -230,7 +230,7 @@ describe('purchases', () => {
       seed(),
       recordPurchase(SEED_PRODUCT_IDS.ugg, {
         purchasedOn: '2026-11-18',
-        itemCents: 14500,
+        paidCents: 14500,
         taxCents: 1160,
       }),
     )
@@ -251,14 +251,14 @@ describe('purchases', () => {
         seed(),
         recordPurchase(SEED_PRODUCT_IDS.backpack, {
           purchasedOn: null,
-          itemCents: 1,
+          paidCents: 1,
         }),
       ),
     ).toMatch(/already/)
     expect(
       fails(
         seed(),
-        recordPurchase('product_nope', { purchasedOn: null, itemCents: 1 }),
+        recordPurchase('product_nope', { purchasedOn: null, paidCents: 1 }),
       ),
     ).toMatch(/no longer/)
     expect(fails(seed(), undoPurchase(SEED_PRODUCT_IDS.ugg))).toMatch(

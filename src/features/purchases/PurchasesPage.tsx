@@ -65,7 +65,10 @@ export function PurchasesPage() {
                       <Money cents={purchaseTotalCents(purchase)} />
                     </span>
                   </div>
-                  <PurchaseSummary purchase={purchase} />
+                  <PurchaseSummary
+                    purchase={purchase}
+                    referenceCents={product?.referenceCents ?? null}
+                  />
                 </li>
               )
             })}
