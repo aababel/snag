@@ -19,9 +19,9 @@ MVP released as `v0.1.0`. Open: owner review of the provisional rules, targets a
 | Data (`src/data`) | Done | Pure mutations; provider with seed on first run, validation, serialized saves applied to freshly read data, cross-tab reload, error states, backup before any reset |
 | Features | Done (MVP) | Dashboard, lists, items, price history chart, calendar and tasks, purchases and budget, settings, backup |
 | Design | Done | `docs/DESIGN.md`; tokens in `src/app/index.css`; contrast measured |
-| Tests | 536 unit and component tests (domain coverage 99.39% statements, 98.44% branches); 90 e2e runs (45 specs per desktop and mobile profile, including axe, keyboard and layout) | Local e2e uses Edge; CI uses Chromium; unit tests run with `TZ=America/Los_Angeles` |
+| Tests | 723 unit and component tests (domain coverage 99.41% statements, 98.44% branches), including the image finder's endpoint logic with injected network; 112 e2e runs (56 specs per desktop and mobile profile, including axe, keyboard, layout and mocked image finder) | Local e2e uses Edge; CI uses Chromium; unit tests run with `TZ=America/Los_Angeles`; no test reaches the network |
 | CI | `check` and `e2e` jobs | Green on `main` after the QA stack merged; see the PR for this branch |
-| Deployment | Deployed | https://snag-ten-fawn.vercel.app/ on Vercel (`vercel.json`: SPA rewrite, `npm run build`, `dist`). Owner verified by hand on 2026-11-19: pages load, refresh on a non-home page works |
+| Deployment | Deployed (static app plus one Vercel function, `/api/link-preview`) | https://snag-ten-fawn.vercel.app/ on Vercel (`vercel.json`: SPA rewrite, `npm run build`, `dist`). Owner verified by hand on 2026-11-19: pages load, refresh on a non-home page works |
 
 ## Tech Stack
 
@@ -29,11 +29,12 @@ React 19, strict TypeScript, Vite, Tailwind 4, react-router, zod, lucide-react, 
 
 ## Recent Changes
 
-2026-11-20 (branch `feat/purchase-price-paid-and-summary`, one PR into `main`): the purchase form takes the price you paid (no discount field, never pre-filled) and shows the saving live; schema 4 migrates every existing purchase with its total paid unchanged; Home and Purchases share a "Where you stand" block with Spent, Saved and a to-go table that adds up. See `CHANGELOG.md` and `docs/DECISIONS.md`.
+2026-11-20 (branch `feat/day2-polish`, one PR): automatic budget; purchase information only on Purchases (with Returns closing soon); Calendar merged into Home; Spent and Saved per list; purchased cards show what was paid; automatic product images through `/api/link-preview`, Snag's first server-side piece. See `CHANGELOG.md`, `docs/DECISIONS.md` and `docs/SESSION_HANDOFF.md`.
 
 ## Known Issues / Blockers
 
 - Automated tests run in desktop and mobile-sized Edge/Chromium profiles only (no WebKit). Real iPhone Safari, including safe-area spacing and the export download, was verified by the owner by hand on 2026-11-19; there is no automated WebKit coverage.
+- `/api/link-preview` is public and not rate limited; retailers may block it (see DECISIONS). It was not exercised against any real store.
 - Provisional decisions awaiting owner review: recommendation rules, budget/tax/shipping handling, data model, backup format, calendar rules.
 - Branch protection is not set up. TypeScript is pinned to 6.0.3 and jsdom to 29.1.1 (see DECISIONS.md).
 - Two tabs: changes no longer overwrite each other, but a write from another tab can still land between a commit's read and write (no compare-and-swap in localStorage). No cross-device sync.

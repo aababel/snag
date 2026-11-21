@@ -2,6 +2,14 @@
 
 Dated, honest record of what was checked and the result. Newest first.
 
+## 2026-11-20 — Polish round (automatic budget, Home merge, per-list figures, purchased cards, image finder)
+
+- **Layout (automated, Edge):** `e2e/layout.spec.ts` now checks Home at 320, 390, 768 and 1280: no horizontal overflow, every button, link and field at least 44px (links inside a sentence exempt), and nothing under the tab bar when scrolled to the bottom. It caught nothing at the end because calendar cells were made edge to edge on a phone to reach 44px at 320.
+- **By eye (Playwright screenshots):** Home at 320 light and 1280 dark, with tasks, a buy-now item and a calendar; Purchases at 390 light with the automatic budget, Returns closing soon, an over-reference item, an item with no reference and long names; the list page at 390 light with Spent and Saved and purchased cards. **Not viewed by eye:** 768; the list page dark; Purchases dark and at 1280; the item form's Find image message beyond a DOM check.
+- **Accessibility:** axe on every route including the item form (Find image) and Home with tasks; keyboard e2e unchanged and passing. Find image keeps focus on its button and reports through a polite status region.
+- **Image finder safety tests:** 106 tests with injected DNS and fetch: URL validation (schemes, credentials, ports, IP literals in every spelling, local names, allowed hosts), 33 address cases (loopback, private, link-local, metadata, CGNAT, multicast, IPv4-mapped, NAT64, 6to4, Teredo, documentation), redirects to private hosts and non-https, the 3-redirect limit, blocks (401, 403, 429, 503) not retried, captcha, non-HTML, timeouts, and the pinned lookup. **No request to any real site was made.**
+- **Not checked:** the function on a real deployment against a real store; DNS behaviour on Vercel's network; behaviour under load or abuse.
+
 ## 2026-11-20 — Task 8: clean clone and docs verification
 
 **Clean clone.** A fresh `git clone` of the repository (checked out at the tip of the QA stack, `test/robustness-perf`) in a temporary folder, Node v26.13.1: `npm ci` (263 packages, 0 vulnerabilities reported), `npm run typecheck`, `npm run lint`, `npm run format:check`, `npm test` (479 passed), `npm run test:coverage` (all files 99.32% / 98.29%, thresholds met), `npm run build`, and `npm run dev` (served HTTP 200). All worked as the README says. Two deviations, both stated: the dev server ran on port 5180 because 5173 was already in use on this machine, and Playwright e2e was **not** run in the clone (its config reuses an already-running server on 5173, which would have tested the main working tree, not the clone); a clean-checkout e2e run is what CI does and it is green on `main`.
