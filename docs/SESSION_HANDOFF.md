@@ -39,7 +39,8 @@ PR stack / merge order (merges were denied by settings, so each PR is based on t
 1. PR #10 `test/visual-qa-matrix` (base `main`)
 2. PR #11 `test/a11y-keyboard` (base `test/visual-qa-matrix`)
 3. PR #12 `test/data-safety` (base `test/a11y-keyboard`)
-4. `test/money-dates` (base `test/data-safety`)
+4. PR #13 `test/money-dates` (base `test/data-safety`)
+5. `test/quality-pass` (base `test/money-dates`)
 
 ## Task 1: visual QA matrix (branch `test/visual-qa-matrix`)
 
@@ -56,3 +57,7 @@ Checked and logged in `docs/QA_LOG.md`. No defect found; added 42 tests (round t
 ## Task 4: money and dates (branch `test/money-dates`)
 
 Read the domain code; no defect found. Added money edge-case tests, Los Angeles DST date tests, `useToday` midnight tests; tests now run with `TZ=America/Los_Angeles` (`vite.config.ts`). Not verified: other zones; CI in the pinned zone (see the PR).
+
+## Task 5: test quality (branch `test/quality-pass`)
+
+Audited tests, mutation-checked five core rules (all caught), added 14 recommendation and budget tests. No test weakened or removed. Coverage per file is in `docs/QA_LOG.md`. Not verified: full mutation testing.

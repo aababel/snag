@@ -209,3 +209,75 @@ describe('recommend: stale prices and stock', () => {
     expect(r?.reason).toMatch(/out of stock/i)
   })
 })
+
+describe('recommend: thresholds and rounding at the verdict level', () => {
+  // target $10.01 + 15% = $1.5015 -> rounds to $1.50 -> ceiling $11.51
+  const cheap = makeProduct({ id: 'product_1', targetCents: 1001 })
+
+  it('rounds the CONSIDER ceiling to a whole cent before comparing', () => {
+    expect(recommend(cheap, [seen(1151)], settings, TODAY)?.status).toBe(
+      'CONSIDER',
+    )
+    expect(recommend(cheap, [seen(1152)], settings, TODAY)?.status).toBe('WAIT')
+    expect(recommend(cheap, [seen(1151)], settings, TODAY)?.considerCents).toBe(
+      1151,
+    )
+  })
+
+  it('rounds a half cent up (target 10 cents + 15% = 11.5 -> 12)', () => {
+    const tiny = makeProduct({ id: 'product_1', targetCents: 10 })
+    expect(recommend(tiny, [seen(12)], settings, TODAY)?.status).toBe(
+      'CONSIDER',
+    )
+    expect(recommend(tiny, [seen(13)], settings, TODAY)?.status).toBe('WAIT')
+  })
+
+  it('with a 0% margin there is no CONSIDER band at all', () => {
+    const none = { considerMarginPercent: 0 }
+    expect(recommend(ugg, [seen(14500)], none, TODAY)?.status).toBe('BUY_NOW')
+    expect(recommend(ugg, [seen(14501)], none, TODAY)?.status).toBe('WAIT')
+  })
+
+  it('follows the target even when it is above the reference price', () => {
+    // A stale reference is not a reason to hide a buy signal the owner asked for.
+    const odd = makeProduct({
+      id: 'product_1',
+      referenceCents: 10000,
+      targetCents: 12000,
+    })
+    expect(recommend(odd, [seen(11500)], settings, TODAY)?.status).toBe(
+      'BUY_NOW',
+    )
+  })
+
+  it('is UNKNOWN, not WAIT, for an out-of-stock item with no price yet', () => {
+    const gone = makeProduct({
+      id: 'product_1',
+      targetCents: 14500,
+      availability: 'out-of-stock',
+    })
+    expect(recommend(gone, [], settings, TODAY)?.status).toBe('UNKNOWN')
+  })
+
+  it('is UNKNOWN for an out-of-stock item with a price but no target', () => {
+    const gone = makeProduct({
+      id: 'product_1',
+      targetCents: null,
+      availability: 'out-of-stock',
+    })
+    expect(recommend(gone, [seen(10000)], settings, TODAY)?.status).toBe(
+      'UNKNOWN',
+    )
+  })
+
+  it('ignores observations of other products', () => {
+    const other = makeObservation({ productId: 'product_2', observedCents: 1 })
+    expect(recommend(ugg, [other], settings, TODAY)?.status).toBe('UNKNOWN')
+  })
+
+  it('is WAIT for a price far above the ceiling, citing the ceiling in dollars', () => {
+    const r = recommend(ugg, [seen(99999)], settings, TODAY)
+    expect(r?.status).toBe('WAIT')
+    expect(r?.reason).toContain('$166.75')
+  })
+})

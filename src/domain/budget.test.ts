@@ -4,6 +4,7 @@ import {
   purchaseTotalCents,
   summarizeBudget,
 } from './budget'
+import { undoPurchase } from './productState'
 import { createSeedData } from './seed'
 
 describe('purchaseTotalCents', () => {
@@ -200,5 +201,102 @@ describe('summarizeBudget budget math', () => {
     })
     expect(s.spentCents).toBe(0)
     expect(s.budgetRemainingCents).toBe(100)
+  })
+})
+
+describe('summarizeBudget: purchased items are never double counted', () => {
+  const bought = makeProduct({
+    id: 'a',
+    status: 'purchased',
+    referenceCents: 10000,
+    targetCents: 8000,
+  })
+  const toBuy = makeProduct({
+    id: 'b',
+    referenceCents: 5000,
+    targetCents: 4000,
+  })
+  const purchase = makePurchase({
+    productId: 'a',
+    itemCents: 9000,
+    discountCents: 1000,
+    taxCents: 720,
+    shippingCents: 500,
+  })
+  const settings = { budgetCents: 50000 }
+
+  it('counts the purchase once, as spent, and not again as remaining', () => {
+    const s = summarizeBudget({
+      products: [bought, toBuy],
+      purchases: [purchase],
+      settings,
+    })
+    expect(s.spentCents).toBe(8000 + 720 + 500)
+    expect(s.remainingEstimate).toEqual({ cents: 5000, unpricedCount: 0 })
+    expect(s.remainingAtTarget).toEqual({ cents: 4000, unpricedCount: 0 })
+    expect(s.budgetAfterPlanCents).toBe(50000 - 9220 - 4000)
+  })
+
+  it('values a purchased item at the net price paid in the target total', () => {
+    const s = summarizeBudget({
+      products: [bought, toBuy],
+      purchases: [purchase],
+      settings,
+    })
+    expect(s.targetTotal.cents).toBe(8000 + 4000) // not the $80.00 target twice
+  })
+
+  it('moves an item back to remaining when its purchase is undone', () => {
+    const undone = undoPurchase(bought, [purchase], fixedClock)
+    if (!undone.ok) throw new Error(undone.error)
+    const s = summarizeBudget({
+      products: [undone.value.product, toBuy],
+      purchases: undone.value.purchases,
+      settings,
+    })
+    expect(s.spentCents).toBe(0)
+    expect(s.purchaseCount).toBe(0)
+    expect(s.remainingAtTarget.cents).toBe(8000 + 4000)
+    expect(s.realizedSavingsCents).toBe(0)
+  })
+
+  it('leaves the budget figures null, and spending intact, when no budget is set', () => {
+    const s = summarizeBudget({
+      products: [bought, toBuy],
+      purchases: [purchase],
+      settings: { budgetCents: null },
+    })
+    expect(s.budgetCents).toBeNull()
+    expect(s.budgetRemainingCents).toBeNull()
+    expect(s.budgetAfterPlanCents).toBeNull()
+    expect(s.spentCents).toBe(9220)
+  })
+
+  it('counts a purchased item with no reference price as unpriced in the reference total only', () => {
+    const noRef = makeProduct({
+      id: 'c',
+      status: 'purchased',
+      referenceCents: null,
+      targetCents: null,
+    })
+    const s = summarizeBudget({
+      products: [noRef],
+      purchases: [makePurchase({ productId: 'c', itemCents: 2500 })],
+      settings: { budgetCents: null },
+    })
+    expect(s.referenceTotal).toEqual({ cents: 0, unpricedCount: 1 })
+    expect(s.remainingEstimate).toEqual({ cents: 0, unpricedCount: 0 })
+    expect(s.realizedSavingsCents).toBe(0)
+    expect(s.spentCents).toBe(2500)
+  })
+
+  it('zero-priced and empty plans stay at zero without error', () => {
+    const s = summarizeBudget({
+      products: [],
+      purchases: [],
+      settings: { budgetCents: 0 },
+    })
+    expect(s.budgetRemainingCents).toBe(0)
+    expect(s.budgetAfterPlanCents).toBe(0)
   })
 })

@@ -2,6 +2,18 @@
 
 Dated, honest record of what was checked and the result. Newest first.
 
+## 2026-11-20 — Task 5: test quality pass
+
+**Result: no vacuous or implementation-coupled tests found; behavior gaps filled.**
+- Searched all tests for skipped/focused tests, `expect(true)`, and conditional assertions that could pass without asserting. None are skipped. Every `if (r.ok)` / `if (!r.ok)` is preceded by an explicit `expect(r.ok)` assertion, so none can pass vacuously. The one `if (result.ok)` in the `__proto__` import test accepts either outcome on purpose (the assertion is on pollution).
+- Mutation spot-check (each change made by hand, suite run, change reverted): `<=` to `<` at the BUY_NOW threshold (4 tests failed), `<=` to `<` at the CONSIDER ceiling (4 failed), `Math.round` to `Math.floor` in `percentOfCents` (4 failed), dropping purchased items from the target total (2 failed), flooring the suggestion discount (1 failed). All five were caught.
+- Added recommendation cases: CONSIDER ceiling rounding to a whole cent ($10.01, 10 cents), 0% margin has no CONSIDER band, target above reference follows the target (documented), out-of-stock with no price or no target is UNKNOWN, other products' observations ignored, WAIT reason cites the ceiling. Added budget cases: a purchase is counted once (spent, not remaining), the net price paid replaces the target in the target total, undoing a purchase puts the item back, no budget leaves budget figures null while spending stays, purchased item with no reference, empty plan with a $0 budget.
+- Strengthened one weak assertion (`toBeTruthy` on a found element, now `toBeInTheDocument`).
+
+**Coverage per domain file (statements / branches, from `vitest --coverage`):** budget 100 / 100, dates 97.36 / 88.88, ids 100 / 100, migrations 100 / 100, money 100 / 96.87, pricing 100 / 100, productState 100 / 100, recommendation 100 / 100, schema 98.64 / 100, seed 100 / 100; all domain files 99.32 / 98.29. Everything is above the 80% target.
+
+**Not checked:** UI component tests were skimmed, not audited line by line; no full mutation-testing tool was run.
+
 ## 2026-11-20 — Task 4: money and date correctness
 
 **Result: no defects found; tests added.** The domain code was read in full (`money.ts`, `dates.ts`, the stale-note and return-deadline logic, `useToday`). Money is parsed from digit strings and bounded by `isCents`; dates are whole `YYYY-MM-DD` strings compared by UTC day numbers, so daylight saving cannot add or drop a day.
