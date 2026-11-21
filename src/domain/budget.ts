@@ -57,15 +57,23 @@ export interface BudgetInput {
 }
 
 export interface BudgetSummary {
-  /** `null` until the user sets one; never invented. */
-  budgetCents: Cents | null
+  /**
+   * The budget in force: the one the owner set, otherwise the automatic budget
+   * (the full reference price of every non-skipped item), derived on every
+   * call and never stored.
+   */
+  budgetCents: Cents
+  /** True when `budgetCents` is the automatic one, not a limit the owner chose. */
+  budgetIsAutomatic: boolean
+  /** Items left out of the automatic budget for want of a reference price. */
+  automaticBudgetUnpricedCount: number
   /** Actual money out the door, including tax and shipping where entered. */
   spentCents: Cents
   purchaseCount: number
-  /** Budget minus spent; negative when over. `null` without a budget. */
-  budgetRemainingCents: Cents | null
+  /** Budget minus spent; negative when over. Confirmed money only. */
+  budgetRemainingCents: Cents
   /** Budget minus spent minus `toGo.toGoCents`. An estimate; `spent` is not. */
-  budgetAfterPlanCents: Cents | null
+  budgetAfterPlanCents: Cents
   /**
    * Wanted items with no reference price. They add nothing to `toGo`, so
    * `budgetAfterPlanCents` is understated by whatever they will cost.
@@ -143,18 +151,22 @@ export function summarizeBudget(input: BudgetInput): BudgetSummary {
     ),
   )
 
-  const budgetCents = settings.budgetCents
+  const referenceTotal = tally(inPlan.map((p) => p.referenceCents))
+  const budgetIsAutomatic = settings.budgetCents === null
+  const budgetCents = settings.budgetCents ?? referenceTotal.cents
   return {
     budgetCents,
+    budgetIsAutomatic,
+    automaticBudgetUnpricedCount: budgetIsAutomatic
+      ? referenceTotal.unpricedCount
+      : 0,
     spentCents,
     purchaseCount: purchases.length,
-    budgetRemainingCents:
-      budgetCents === null ? null : budgetCents - spentCents,
-    budgetAfterPlanCents:
-      budgetCents === null ? null : budgetCents - spentCents - toGo.toGoCents,
+    budgetRemainingCents: budgetCents - spentCents,
+    budgetAfterPlanCents: budgetCents - spentCents - toGo.toGoCents,
     excludedFromPlanCount: toGo.noReferenceCount,
     toGo,
-    referenceTotal: tally(inPlan.map((p) => p.referenceCents)),
+    referenceTotal,
     remainingEstimate: tally(wanted.map((p) => p.referenceCents)),
     targetTotal,
     remainingAtTarget,

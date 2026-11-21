@@ -1,3 +1,4 @@
+import { useLocation } from 'react-router'
 import { PageHeader } from '../../shared/ui/PageHeader'
 import { BudgetSettings } from './BudgetSettings'
 import { DataTransfer } from './DataTransfer'
@@ -12,11 +13,13 @@ const LABELS: Record<ThemePreference, string> = {
 
 export function SettingsPage() {
   const { preference, setPreference, storageProblem } = useTheme()
+  // "Set your budget" links here with #budget; put the cursor in that field.
+  const focusBudget = useLocation().hash === '#budget'
 
   return (
     <>
       <PageHeader title="Settings" />
-      <BudgetSettings />
+      <BudgetSettings focusBudget={focusBudget} />
       <DataTransfer />
       <section aria-labelledby="appearance-heading" className="max-w-prose">
         <h2 id="appearance-heading" className="font-serif text-lg text-ink">

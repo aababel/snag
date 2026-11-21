@@ -25,9 +25,11 @@ describe('dashboard', () => {
     expect(
       screen.getByRole('table', { name: 'Still to buy' }),
     ).toBeInTheDocument()
-    expect(screen.getByText(/No budget set/)).toBeInTheDocument()
     expect(
-      screen.getByRole('link', { name: 'Set a budget' }),
+      screen.getByRole('heading', { name: 'Budget (automatic)' }),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByRole('link', { name: 'Set your budget' }),
     ).toBeInTheDocument()
     // Six unpurchased items have no price yet.
     expect(

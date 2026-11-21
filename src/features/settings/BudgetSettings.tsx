@@ -5,7 +5,11 @@ import { formatMoneyInput, parseMoney } from '../../domain/money'
 import { Button } from '../../shared/ui/Button'
 import { TextField } from '../../shared/ui/Field'
 
-export function BudgetSettings() {
+export function BudgetSettings({
+  focusBudget = false,
+}: {
+  focusBudget?: boolean
+}) {
   const { data, commit } = useData()
   const { budgetCents, considerMarginPercent, suggestionDiscountPercent } =
     data.settings
@@ -70,11 +74,12 @@ export function BudgetSettings() {
       <form onSubmit={handleSubmit} noValidate className="mt-3 grid gap-4">
         <TextField
           label="Total budget"
-          hint="Optional. Leave blank if you do not have one; Snag will not make one up."
+          hint="Optional. Leave blank and Snag uses the full price of everything on your list as an automatic budget."
           inputMode="decimal"
           value={budget}
           onChange={(e) => setBudgetText(e.target.value)}
           error={errors.budget}
+          autoFocus={focusBudget}
         />
         <TextField
           label="How far above target is still worth considering (%)"

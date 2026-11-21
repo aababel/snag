@@ -173,3 +173,26 @@ test('where you stand: spent, saved and the to-go subtraction', async ({
   const toGo = dollars(await cells.nth(2).innerText())
   expect(Math.round((full - planned) * 100)).toBe(Math.round(toGo * 100))
 })
+
+test('automatic budget: labelled, links to the budget field, and replaced by your own', async ({
+  page,
+}) => {
+  await page.goto('/purchases')
+  await expect(
+    page.getByRole('heading', { name: 'Budget (automatic)' }),
+  ).toBeVisible()
+  await page.getByRole('link', { name: 'Set your budget' }).click()
+  await expect(page.getByLabel('Total budget')).toBeFocused()
+  await page.getByLabel('Total budget').fill('2000')
+  await page.getByRole('button', { name: 'Save settings' }).click()
+  await expect(
+    page.getByRole('status').filter({ hasText: 'Saved' }),
+  ).toBeVisible()
+
+  await page.goto('/purchases')
+  await expect(
+    page.getByRole('heading', { name: 'Budget', exact: true }),
+  ).toBeVisible()
+  await expect(page.getByText(/automatic/i)).toHaveCount(0)
+  await expect(page.getByText(/spent\./).first()).toContainText('$2,000.00')
+})

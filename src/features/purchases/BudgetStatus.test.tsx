@@ -107,3 +107,81 @@ describe('Home to-go notes', () => {
     ).toBeInTheDocument()
   })
 })
+
+describe('BudgetStatus: automatic budget', () => {
+  const show = (budgetCents: number | null, referenceless: string[] = []) =>
+    render(
+      <MemoryRouter>
+        <BudgetStatus
+          summary={summarizeBudget(seedWith(referenceless, budgetCents))}
+        />
+      </MemoryRouter>,
+    )
+
+  it('is labelled automatic, says why, and links to the budget field', () => {
+    show(null)
+    expect(
+      screen.getByRole('heading', { name: 'Budget (automatic)' }),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByText(
+        /No budget set, so this uses the full price of everything on your list\. Want a different limit\?/,
+      ),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByRole('link', { name: 'Set your budget' }),
+    ).toHaveAttribute('href', '/settings#budget')
+    // $703.95 of reference prices; $100.00 spent.
+    expect(screen.getByText(/ spent\./).textContent).toContain('$703.95')
+    expect(screen.getByText(/ spent\./).textContent).toContain('$603.95 left')
+  })
+
+  it('goes away once the owner sets a budget', () => {
+    show(100000)
+    expect(screen.getByRole('heading', { name: 'Budget' })).toBeInTheDocument()
+    expect(screen.queryByText(/automatic/i)).not.toBeInTheDocument()
+    expect(screen.queryByText(/No budget set/)).not.toBeInTheDocument()
+    expect(
+      screen.queryByRole('link', { name: 'Set your budget' }),
+    ).not.toBeInTheDocument()
+  })
+
+  it('counts the items it had to leave out', () => {
+    show(null, [SEED_PRODUCT_IDS.ugg, SEED_PRODUCT_IDS.tank])
+    expect(
+      screen.getByText(
+        '2 items have no reference price, so they are not part of that total.',
+      ),
+    ).toBeInTheDocument()
+  })
+
+  it('never calls an overspend "over budget" when the budget is automatic', () => {
+    const data = seedWith([], null)
+    const summary = summarizeBudget({
+      ...data,
+      // Spent far more than everything on the list is worth.
+      purchases: [{ ...data.purchases[0]!, paidCents: 900000 }],
+    })
+    render(
+      <MemoryRouter>
+        <BudgetStatus summary={summary} />
+      </MemoryRouter>,
+    )
+    expect(screen.getByText(/Over the automatic budget by/)).toBeInTheDocument()
+    expect(screen.queryByText(/Over budget by/)).not.toBeInTheDocument()
+  })
+})
+
+describe('Set your budget link', () => {
+  it('lands on Settings with the budget field focused', async () => {
+    renderApp('/settings#budget')
+    const field = await screen.findByLabelText('Total budget')
+    expect(field).toHaveFocus()
+  })
+
+  it('does not steal focus when you open Settings normally', async () => {
+    renderApp('/settings')
+    const field = await screen.findByLabelText('Total budget')
+    expect(field).not.toHaveFocus()
+  })
+})
