@@ -153,7 +153,7 @@ export function ProductDetailPage() {
                   <td className="py-2 pr-4">
                     <Money cents={o.observedCents} />
                   </td>
-                  <td className="py-2 text-muted">
+                  <td className="py-2 text-muted [overflow-wrap:anywhere]">
                     {[o.retailer, o.note].filter(Boolean).join(', ') || '—'}
                   </td>
                 </tr>

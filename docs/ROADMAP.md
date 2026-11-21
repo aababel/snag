@@ -51,7 +51,7 @@ _Last updated: 2026-11-20. Milestone-based; check items only when verified compl
 ## M6 — MVP Release
 
 - [x] All checks green (typecheck, lint, format, unit, build, e2e; run locally and green in CI on `main`, 2026-11-20)
-- [ ] Docs complete (`CHANGELOG.md` is started; owner review of provisional decisions pending)
+- [x] Docs complete (2026-11-20: README setup run from a clean clone; ARCHITECTURE, DESIGN, PRODUCT_REQUIREMENTS, ROADMAP, CHANGELOG and PROJECT_STATUS checked against the code; owner review of provisional decisions is separate and still pending)
 - [x] MVP release tag `v0.1.0` (pushed 2026-11-20 on merge commit 37c677a)
 
 ## Post-MVP
@@ -59,5 +59,12 @@ _Last updated: 2026-11-20. Milestone-based; check items only when verified compl
 - [x] Suggested targets: pure `suggestTarget`, setting, schema 3 migration, item form and item page UI (2026-11-20; unit, component, migration and e2e tests; visual check noted in SESSION_HANDOFF)
 
 ## Backlog / Future
+
+Calendar backlog (found 2026-11-20; not built):
+
+- [ ] Reschedule a task. Acceptance: from a task row, change its due date (or clear it); the calendar dots, "Due today", "Coming up" and "Overdue" update immediately; a completed task keeps its completion time; works by keyboard; a unit test covers the mutation and an e2e covers the flow. No date is ever pre-filled for a promotion.
+- [ ] Past activity. Acceptance: a completed task shows when it was completed; "Done" is ordered newest first by completion time; the list is limited (for example the last 30 days) with a way to see more; empty state when nothing is done.
+- [ ] Selected day follows the date. Acceptance: if the page is left open past local midnight and the selected day is still the old "today", it moves to the new today; if the user picked another day it is left alone; a test with the injected clock covers it.
+- [ ] Calendar day cells reach 44px at 320px wide. Acceptance: no horizontal scroll at 320px and each day cell is at least 44px wide, or a documented alternative layout; the layout e2e checks it.
 
 Price scraping, AI price prediction, push notifications, accounts, external shopping integrations, Supabase sync, CHANGELOG/ADR upkeep.

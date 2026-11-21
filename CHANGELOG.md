@@ -18,12 +18,15 @@ All notable changes to Snag. Dates are absolute. The format follows [Keep a Chan
 
 ### Fixed
 
+- 2026-11-20 (QA pass): a task due today no longer disappears when you select another day on the Calendar; keyboard focus is no longer lost to the page when "Suggest a target", "Use this", "Dismiss", the two-step delete/undo confirmations, "Add a task" and the import "Cancel" swap controls; long unbroken names no longer make Home, the item page, the edit page, list pages or Purchases scroll sideways; the Purchases item link is a 44px tap target; a purchased item with no history no longer shows an empty chart and a prompt to add a price.
 - 2026-11-20: seed reference prices for Revice TLC Jeans ($88.00) and Revice Westside Tank ($38.00) corrected from the sale prices; fresh installs only, saved data is not changed. Seed total fixtures updated.
 - 2026-11-20 (review fixes): the load-error screen no longer offers to replace data saved by a newer version, and keeps a copy (`snag:data.backup`) before any reset; two tabs no longer overwrite each other (changes apply to freshly read data, and tabs reload on storage, focus and visibility changes); purchased items cannot be deleted and undoing a purchase says what is discarded; import rejects future dates, $0 prices, inconsistent tasks and non-https images; the budget "after plan" figure says how many items it leaves out; prices over 7 days old carry a recheck note; "today" updates past midnight; backup download works in Safari and Firefox; the import preview shows the local date; budget and margin save together; each Home total states its basis; a promotion is "confirmed" only with a link or a real source note.
 - 2026-11-20: a list that contains purchased items can no longer be deleted (undo the purchases first); removed the unused `setBudget` and `setConsiderMargin` mutations.
 
 ### Changed
 
+- 2026-11-20: the unit-test zone is pinned to America/Los_Angeles; added tests for backup round trips across schema versions 1 to 3, malformed backups, storage failures, money parsing, daylight-saving dates, recommendation and budget cases, keyboard and axe flows, and layout (`docs/QA_LOG.md`).
+- 2026-11-20: `v0.1.0` tagged on the merge of PR #8.
 - 2026-11-20: removed committed scratch screenshots; `scratch-*.png` is now gitignored. Added `docs/PRICE_NOTES.md` (owner-entered prices and placeholder-target verdicts).
 
 ### Known limitations

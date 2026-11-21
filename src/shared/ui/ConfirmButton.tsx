@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Button } from './Button'
 
 /** Two-step button for destructive actions: ask, then do. */
@@ -14,9 +14,21 @@ export function ConfirmButton({
   onConfirm: () => void
 }) {
   const [asking, setAsking] = useState(false)
+  const triggerRef = useRef<HTMLButtonElement>(null)
+  const keepRef = useRef<HTMLButtonElement>(null)
+  const wasAsking = useRef(false)
+
+  // Keyboard users must not lose their place when the controls swap: move to
+  // the safe choice, and come back to the trigger afterwards.
+  useEffect(() => {
+    if (asking) keepRef.current?.focus()
+    else if (wasAsking.current) triggerRef.current?.focus()
+    wasAsking.current = asking
+  }, [asking])
+
   if (!asking) {
     return (
-      <Button variant="danger" onClick={() => setAsking(true)}>
+      <Button ref={triggerRef} variant="danger" onClick={() => setAsking(true)}>
         {label}
       </Button>
     )
@@ -37,7 +49,11 @@ export function ConfirmButton({
       >
         {confirmLabel}
       </Button>
-      <Button variant="secondary" onClick={() => setAsking(false)}>
+      <Button
+        ref={keepRef}
+        variant="secondary"
+        onClick={() => setAsking(false)}
+      >
         Keep it
       </Button>
     </div>

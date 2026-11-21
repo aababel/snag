@@ -21,7 +21,9 @@ describe('suggested target on the item form', () => {
 
     type('Reference price', '200')
     expect(screen.getByText('$160.00')).toBeInTheDocument()
-    expect(screen.getByText('Reference price $200.00 minus 20%.')).toBeTruthy()
+    expect(
+      screen.getByText('Reference price $200.00 minus 20%.'),
+    ).toBeInTheDocument()
     // Not applied by itself.
     expect(screen.getByLabelText('Buy target')).toHaveValue('')
 

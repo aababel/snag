@@ -63,6 +63,8 @@ export function TaskForm({
         onChange={(e) => setTitle(e.target.value)}
         error={errors.title}
         autoComplete="off"
+        // Opened by a button the user just pressed; put them in the form.
+        autoFocus
       />
       <SelectField
         label="Type"

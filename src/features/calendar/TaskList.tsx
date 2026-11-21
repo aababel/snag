@@ -27,7 +27,7 @@ export function TaskList({
   showDate?: boolean
 }) {
   return (
-    <ul className="grid gap-2">
+    <ul className="grid grid-cols-1 gap-2">
       {tasks.map((task) => (
         <TaskRow key={task.id} task={task} showDate={showDate} />
       ))}
@@ -77,7 +77,7 @@ function TaskRow({ task, showDate }: { task: Task; showDate: boolean }) {
           {product ? (
             <Link
               to={`/lists/${product.listId}/products/${product.id}`}
-              className="underline underline-offset-2"
+              className="min-w-0 underline underline-offset-2 [overflow-wrap:anywhere]"
             >
               {product.name}
             </Link>

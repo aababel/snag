@@ -48,7 +48,7 @@ export function ListsPage() {
           Start a list for a person, an occasion, or just something you want.
         </EmptyState>
       ) : (
-        <ul className="grid gap-3 sm:grid-cols-2">
+        <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           {data.lists.map((list) => {
             const products = data.products.filter((p) => p.listId === list.id)
             const ids = new Set(products.map((p) => p.id))

@@ -6,7 +6,7 @@ Snag is a mobile-first shopping intelligence and gift-planning web app. You keep
 
 Everything is stored in your browser (localStorage). There is no backend, no account, and Snag never fetches live retailer prices: every price is one you entered. The first run starts with the owner's Christmas 2026 planning list (historical planning prices, not live prices).
 
-Live at https://snag-ten-fawn.vercel.app/ (deployed on Vercel). Status: MVP, not yet tagged as a release. See [docs/PROJECT_STATUS.md](docs/PROJECT_STATUS.md) and [docs/ROADMAP.md](docs/ROADMAP.md). Scope is in [docs/PRODUCT_REQUIREMENTS.md](docs/PRODUCT_REQUIREMENTS.md).
+Live at https://snag-ten-fawn.vercel.app/ (deployed on Vercel). Status: MVP, tagged `v0.1.0`. See [docs/PROJECT_STATUS.md](docs/PROJECT_STATUS.md) and [docs/ROADMAP.md](docs/ROADMAP.md). Scope is in [docs/PRODUCT_REQUIREMENTS.md](docs/PRODUCT_REQUIREMENTS.md).
 
 ## What it does
 
@@ -16,6 +16,7 @@ Live at https://snag-ten-fawn.vercel.app/ (deployed on Vercel). Status: MVP, not
 - **Home:** where you stand against your budget, today's tasks, and what needs attention.
 - **Calendar and tasks:** your own price checks and reminders, kept separate from promotions a retailer has confirmed (which require a source). Snag never guesses sale dates.
 - **Purchases and budget:** record what you paid with discount, tax, shipping, and a return deadline. The budget is optional and only what you set.
+- **Suggested targets:** a clearly labelled starting point for a buy target (reference price minus a percentage you set, default 20), with its reason; it never applies itself and is not a prediction of any sale.
 - **Backup:** export to JSON; import with validation and a confirmation step.
 - Light and dark themes (follows your device, with a manual override).
 
@@ -26,7 +27,7 @@ Node.js 22.13 or newer and npm.
 ## Install and run
 
 ```sh
-npm install
+npm ci                                    # clean install from the lockfile (npm install also works)
 npm run dev -- --port 5173 --strictPort   # dev server at http://localhost:5173
 npm run build                             # typecheck and production build
 ```
@@ -42,7 +43,7 @@ npm run lint           # ESLint
 npm run format:check   # Prettier (npm run format to fix)
 ```
 
-End-to-end tests start the dev server themselves. Locally they use the installed Microsoft Edge (`channel: msedge`); in CI they use Playwright's Chromium (`npx playwright install --with-deps chromium`). Automated tests cover desktop only; real iPhone Safari was verified by the owner by hand (see [docs/PROJECT_STATUS.md](docs/PROJECT_STATUS.md)).
+End-to-end tests start the dev server themselves. Locally they use the installed Microsoft Edge (`channel: msedge`); in CI they use Playwright's Chromium (`npx playwright install --with-deps chromium`). Automated tests run in desktop and mobile-sized Chromium/Edge profiles (no WebKit); real iPhone Safari was verified by the owner by hand (see [docs/PROJECT_STATUS.md](docs/PROJECT_STATUS.md)).
 
 ## Where things are
 
