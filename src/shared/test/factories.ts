@@ -38,6 +38,8 @@ export function makeObservation(
     observedCents: 9000,
     observedOn: '2026-11-18',
     recordedAt: FIXED_NOW,
+    source: 'manual',
+    confidence: 'owner-entered',
     ...overrides,
   }
 }

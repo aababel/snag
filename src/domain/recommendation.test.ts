@@ -281,3 +281,151 @@ describe('recommend: thresholds and rounding at the verdict level', () => {
     expect(r?.reason).toContain('$166.75')
   })
 })
+
+describe('recommend with automatic prices and failed checks', () => {
+  const auto = (
+    observedCents: number,
+    over: Partial<ReturnType<typeof makeObservation>> = {},
+  ) =>
+    makeObservation({
+      productId: 'product_1',
+      observedCents,
+      observedOn: '2026-11-18',
+      source: 'auto',
+      confidence: 'auto-variant-not-confirmed',
+      checkedUrl: 'https://shop.example.com/p',
+      pageAvailability: 'in-stock',
+      ...over,
+    })
+  const failedCheck = (checkedAt = '2026-11-19T10:00:00.000Z') => ({
+    id: 'check_1',
+    productId: 'product_1',
+    checkedAt,
+    url: 'https://shop.example.com/p',
+    outcome: 'failed' as const,
+    failureKind: 'blocked' as const,
+    reason: 'The store blocked the request.',
+  })
+
+  it('feeds an automatic price into the same thresholds in integer cents', () => {
+    expect(recommend(ugg, [auto(14500)], settings, TODAY)?.status).toBe(
+      'BUY_NOW',
+    )
+    expect(recommend(ugg, [auto(14501)], settings, TODAY)?.status).toBe(
+      'CONSIDER',
+    )
+    expect(recommend(ugg, [auto(16676)], settings, TODAY)?.status).toBe('WAIT')
+  })
+
+  it('says when the verdict rests on a price whose variant was not confirmed', () => {
+    const r = recommend(ugg, [auto(14000)], settings, TODAY)
+    expect(r?.status).toBe('BUY_NOW')
+    expect(r?.reason).toMatch(
+      /could not confirm the price applies to your size or color/,
+    )
+    expect(r?.basis).toEqual({
+      automatic: true,
+      variantNotConfirmed: true,
+      stale: false,
+    })
+  })
+
+  it('does not warn about the variant when the page data matched it', () => {
+    const r = recommend(
+      ugg,
+      [auto(14000, { confidence: 'auto-variant-matched' })],
+      settings,
+      TODAY,
+    )
+    expect(r?.reason).toMatch(/matched your linked variant/)
+    expect(r?.reason).not.toMatch(/could not confirm/)
+    expect(r?.basis?.variantNotConfirmed).toBe(false)
+  })
+
+  it('has no automatic wording for a manual price, and basis says so', () => {
+    const r = recommend(ugg, [seen(14000)], settings, TODAY)
+    expect(r?.reason).not.toMatch(/Snag read this/)
+    expect(r?.basis).toEqual({
+      automatic: false,
+      variantNotConfirmed: false,
+      stale: false,
+    })
+  })
+
+  it('keeps the last good price when the newest check failed, and calls it stale', () => {
+    const r = recommend(ugg, [auto(14000)], settings, TODAY, [failedCheck()])
+    expect(r?.status).toBe('BUY_NOW') // not UNKNOWN
+    expect(r?.observedCents).toBe(14000)
+    expect(r?.reason).toMatch(/latest automatic check failed/)
+    expect(r?.reason).toMatch(/store blocked the request/)
+    expect(r?.reason).toMatch(/last good price/)
+    expect(r?.basis?.stale).toBe(true)
+  })
+
+  it('also keeps a manual price when the newest check failed', () => {
+    const r = recommend(ugg, [seen(16000)], settings, TODAY, [failedCheck()])
+    expect(r?.status).toBe('CONSIDER')
+    expect(r?.basis).toMatchObject({ automatic: false, stale: true })
+  })
+
+  it('is not stale once a later check succeeded', () => {
+    const ok = {
+      id: 'check_2',
+      productId: 'product_1',
+      checkedAt: '2026-11-19T11:00:00.000Z',
+      url: 'https://shop.example.com/p',
+      outcome: 'ok' as const,
+      observationId: 'observation_x',
+    }
+    const r = recommend(ugg, [auto(14000)], settings, TODAY, [
+      failedCheck(),
+      ok,
+    ])
+    expect(r?.basis?.stale).toBe(false)
+    expect(r?.reason).not.toMatch(/failed/)
+  })
+
+  it('ignores another product failed check', () => {
+    const other = { ...failedCheck(), productId: 'product_2' }
+    expect(
+      recommend(ugg, [auto(14000)], settings, TODAY, [other])?.basis?.stale,
+    ).toBe(false)
+  })
+
+  it('stays UNKNOWN with no price at all, even after a failed check', () => {
+    const r = recommend(ugg, [], settings, TODAY, [failedCheck()])
+    expect(r?.status).toBe('UNKNOWN')
+    expect(r?.basis).toBeNull()
+  })
+
+  it('treats a page that says out of stock as WAIT only when the variant matched', () => {
+    const matched = recommend(
+      ugg,
+      [
+        auto(14000, {
+          confidence: 'auto-variant-matched',
+          pageAvailability: 'out-of-stock',
+        }),
+      ],
+      settings,
+      TODAY,
+    )
+    expect(matched?.status).toBe('WAIT')
+    const unconfirmed = recommend(
+      ugg,
+      [auto(14000, { pageAvailability: 'out-of-stock' })],
+      settings,
+      TODAY,
+    )
+    expect(unconfirmed?.status).toBe('BUY_NOW')
+    expect(unconfirmed?.reason).toMatch(/page lists it as out of stock/)
+  })
+
+  it('still returns null for items no longer being shopped for', () => {
+    expect(
+      recommend({ ...ugg, status: 'purchased' }, [auto(1)], settings, TODAY, [
+        failedCheck(),
+      ]),
+    ).toBeNull()
+  })
+})

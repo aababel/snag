@@ -3,6 +3,8 @@ import {
   addSuggestionDiscountDefault,
   backfillSeedLinks,
   pricePaidFromItemAndDiscount,
+  allowUnknownPricePaid,
+  addObservationProvenance,
 } from './migrations'
 import { createSeedData, SEED_PRODUCT_IDS } from './seed'
 
@@ -32,12 +34,12 @@ describe('backfillSeedLinks (schema 1 to 2)', () => {
     const result = productsOf(
       backfillSeedLinks(
         dataWith([
-          { id: SEED_PRODUCT_IDS.hoodie, url: '' },
+          { id: SEED_PRODUCT_IDS.ugg, url: '' },
           { id: SEED_PRODUCT_IDS.shorts, url: '   ' },
         ]),
       ),
     )
-    expect(result[0]?.url).toBe(seedUrl(SEED_PRODUCT_IDS.hoodie))
+    expect(result[0]?.url).toBe(seedUrl(SEED_PRODUCT_IDS.ugg))
     expect(result[1]?.url).toBe(seedUrl(SEED_PRODUCT_IDS.shorts))
   })
 
@@ -208,5 +210,88 @@ describe('pricePaidFromItemAndDiscount (schema 3 to 4)', () => {
     const copy = JSON.parse(JSON.stringify(data))
     pricePaidFromItemAndDiscount(data)
     expect(data).toEqual(copy)
+  })
+})
+
+describe('allowUnknownPricePaid (schema 4 to 5)', () => {
+  it('passes schema 4 data through unchanged, including a price paid of $0', () => {
+    const data = {
+      purchases: [{ id: 'purchase_a', paidCents: 0 }],
+      products: [],
+    }
+    expect(allowUnknownPricePaid(data)).toEqual(data)
+  })
+
+  it('leaves shapes it does not understand for the validator', () => {
+    expect(allowUnknownPricePaid('nope')).toBe('nope')
+    expect(allowUnknownPricePaid(null)).toBeNull()
+  })
+})
+
+describe('addObservationProvenance (schema 5 to 6)', () => {
+  const old = {
+    observations: [
+      {
+        id: 'observation_a',
+        productId: 'product_a',
+        observedCents: 6800,
+        observedOn: '2026-11-18',
+        recordedAt: '2026-11-18T12:00:00.000Z',
+      },
+    ],
+  }
+
+  it('marks every saved price as typed in by the owner and starts an empty check log', () => {
+    const result = addObservationProvenance(old) as {
+      observations: Record<string, unknown>[]
+      priceChecks: unknown[]
+    }
+    expect(result.observations[0]).toEqual({
+      ...old.observations[0],
+      source: 'manual',
+      confidence: 'owner-entered',
+    })
+    expect(result.priceChecks).toEqual([])
+  })
+
+  it('keeps every price, its cents and its order exactly, and never touches the input', () => {
+    const frozen = structuredClone(old)
+    const many = {
+      observations: [
+        ...old.observations,
+        { ...old.observations[0], id: 'observation_b', observedCents: 6100 },
+      ],
+    }
+    const out = addObservationProvenance(many) as {
+      observations: { id: string; observedCents: number }[]
+    }
+    expect(out.observations.map((o) => [o.id, o.observedCents])).toEqual([
+      ['observation_a', 6800],
+      ['observation_b', 6100],
+    ])
+    addObservationProvenance(old)
+    expect(old).toEqual(frozen)
+  })
+
+  it('is idempotent: provenance already there, or a log already there, is kept', () => {
+    const migrated = {
+      observations: [
+        {
+          ...old.observations[0],
+          source: 'auto',
+          confidence: 'auto-variant-matched',
+        },
+      ],
+      priceChecks: [{ id: 'check_a' }],
+    }
+    expect(addObservationProvenance(migrated)).toEqual(migrated)
+  })
+
+  it('passes shapes it does not understand through for the validator', () => {
+    expect(addObservationProvenance('nope')).toBe('nope')
+    expect(addObservationProvenance({ observations: 'x' })).toEqual({
+      observations: 'x',
+      priceChecks: [],
+    })
   })
 })

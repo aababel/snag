@@ -13,8 +13,13 @@ export interface Tally {
   unpricedCount: number
 }
 
-/** What was actually paid: the price paid plus tax and shipping. */
-export function purchaseTotalCents(purchase: Purchase): Cents {
+/**
+ * What was actually paid: the price paid plus tax and shipping. `null` when the
+ * price paid was not recorded: a total built from tax and shipping alone would
+ * look like a real figure, so there is none.
+ */
+export function purchaseTotalCents(purchase: Purchase): Cents | null {
+  if (purchase.paidCents === null) return null
   return (
     purchase.paidCents +
     (purchase.taxCents ?? 0) +
@@ -70,6 +75,8 @@ export interface BudgetSummary {
   /** Actual money out the door, including tax and shipping where entered. */
   spentCents: Cents
   purchaseCount: number
+  /** Purchases with no recorded price paid; left out of spent, saved and totals. */
+  paidUnknownCount: number
   /** Budget minus spent; negative when over. Confirmed money only. */
   budgetRemainingCents: Cents
   /** Budget minus spent minus `toGo.toGoCents`. An estimate; `spent` is not. */
@@ -133,9 +140,12 @@ export function summarizeBudget(input: BudgetInput): BudgetSummary {
   const wanted = products.filter((p) => p.status === 'wanted')
   const productById = new Map(products.map((p) => [p.id, p]))
 
-  const spentCents = sumCents(purchases.map(purchaseTotalCents))
+  const totals = purchases.map(purchaseTotalCents)
+  const spentCents = sumCents(totals.filter((v): v is Cents => v !== null))
   const remainingAtTarget = tally(wanted.map((p) => p.targetCents))
-  const bought = purchases.map((p) => p.paidCents)
+  const bought = purchases
+    .map((p) => p.paidCents)
+    .filter((v): v is Cents => v !== null)
 
   const targetTotalParts = tally(wanted.map((p) => p.targetCents))
   const targetTotal: Tally = {
@@ -144,12 +154,16 @@ export function summarizeBudget(input: BudgetInput): BudgetSummary {
   }
 
   const toGo = computeToGo(wanted)
-  const saved = purchases.map((purchase) =>
-    signedSavingsCents(
-      productById.get(purchase.productId)?.referenceCents ?? null,
-      purchase.paidCents,
-    ),
-  )
+  // A purchase with no recorded price is not "no reference price"; it is
+  // counted on its own (`paidUnknownCount`), never as a saving.
+  const saved = purchases
+    .filter((purchase) => purchase.paidCents !== null)
+    .map((purchase) =>
+      signedSavingsCents(
+        productById.get(purchase.productId)?.referenceCents ?? null,
+        purchase.paidCents as Cents,
+      ),
+    )
 
   const referenceTotal = tally(inPlan.map((p) => p.referenceCents))
   const budgetIsAutomatic = settings.budgetCents === null
@@ -162,6 +176,7 @@ export function summarizeBudget(input: BudgetInput): BudgetSummary {
       : 0,
     spentCents,
     purchaseCount: purchases.length,
+    paidUnknownCount: totals.filter((v) => v === null).length,
     budgetRemainingCents: budgetCents - spentCents,
     budgetAfterPlanCents: budgetCents - spentCents - toGo.toGoCents,
     excludedFromPlanCount: toGo.noReferenceCount,

@@ -20,13 +20,15 @@ function obs(productId: string, cents: number, id: string): PriceObservation {
     observedCents: cents,
     observedOn: '2026-11-18',
     recordedAt: '2026-11-19T12:00:00.000Z',
+    source: 'manual',
+    confidence: 'owner-entered',
   }
 }
 
 describe('attentionItems', () => {
-  it('asks for a price on every unpurchased seed item and skips the backpack', () => {
+  it('asks for a price on every unpurchased seed item and skips the bought backpack and hoodie', () => {
     const items = attentionItems(createSeedData(fixedClock), TODAY)
-    expect(items).toHaveLength(6)
+    expect(items).toHaveLength(5)
     expect(items.every((i) => i.kind === 'needs-price')).toBe(true)
     expect(items.some((i) => i.productId === SEED_PRODUCT_IDS.backpack)).toBe(
       false,
@@ -42,7 +44,7 @@ describe('attentionItems', () => {
       kind: 'buy-now',
       productId: SEED_PRODUCT_IDS.ugg,
     })
-    expect(items).toHaveLength(6)
+    expect(items).toHaveLength(5)
     expect(
       items.filter((i) => i.productId === SEED_PRODUCT_IDS.ugg),
     ).toHaveLength(1)
@@ -52,12 +54,12 @@ describe('attentionItems', () => {
     const data = seedWith({
       observations: [
         obs(SEED_PRODUCT_IDS.ugg, 15500, 'observation_1'), // consider
-        obs(SEED_PRODUCT_IDS.hoodie, 9900, 'observation_2'), // wait
+        obs(SEED_PRODUCT_IDS.shorts, 9900, 'observation_2'), // wait
       ],
     })
     const ids = attentionItems(data, TODAY).map((i) => i.productId)
     expect(ids).not.toContain(SEED_PRODUCT_IDS.ugg)
-    expect(ids).not.toContain(SEED_PRODUCT_IDS.hoodie)
+    expect(ids).not.toContain(SEED_PRODUCT_IDS.shorts)
   })
 
   it('asks for a target when a price exists but there is no target', () => {

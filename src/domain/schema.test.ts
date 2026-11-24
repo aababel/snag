@@ -97,9 +97,11 @@ describe('parseSnagData', () => {
     const withPaid = (paidCents: unknown) =>
       parseSnagData({
         ...data,
-        purchases: [{ ...data.purchases[0], paidCents }],
+        purchases: [{ ...data.purchases[0], paidCents }, data.purchases[1]],
       }).ok
     expect(withPaid(0)).toBe(true)
+    expect(withPaid(null)).toBe(true) // bought, price not recorded
+    expect(withPaid(undefined)).toBe(false) // missing is not the same as unknown
     expect(withPaid(-1)).toBe(false)
     expect(withPaid(10.5)).toBe(false)
   })

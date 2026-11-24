@@ -1,5 +1,7 @@
 import {
   appendObservation,
+  createAutoObservation,
+  createCheckRecord,
   createObservation,
   newId,
   parseSnagData,
@@ -14,6 +16,8 @@ import {
   type Clock,
   type Cents,
   type ObservationInput,
+  type PriceCheck,
+  type PriceCheckFailure,
   type PriceObservation,
   type Product,
   type Purchase,
@@ -119,6 +123,7 @@ function withoutProducts(
     ...data,
     products: data.products.filter((p) => !productIds.has(p.id)),
     observations: data.observations.filter((o) => !productIds.has(o.productId)),
+    priceChecks: data.priceChecks.filter((c) => !productIds.has(c.productId)),
     purchases: data.purchases.filter((p) => !productIds.has(p.productId)),
     tasks: data.tasks.filter(
       (t) => t.productId === null || !productIds.has(t.productId),
@@ -335,6 +340,90 @@ export function addObservation(
     const appended = appendObservation(data.observations, created.value)
     if (!appended.ok) return err(appended.error)
     return finish({ ...data, observations: appended.value }, created.value)
+  }
+}
+
+/** What the page reader reported, as the browser received and validated it. */
+export type PriceCheckOutcome =
+  | {
+      ok: true
+      checkedUrl: string
+      priceCents: Cents
+      availability: Availability
+      variant: 'matched' | 'not-confirmed'
+    }
+  | { ok: false; kind: PriceCheckFailure; reason: string }
+
+/**
+ * Records one automatic check: a new price observation when it found a price,
+ * and always a line in the check log, so a failure is remembered and the last
+ * good price can be shown as stale. History is only ever appended to.
+ *
+ * `link` is the address that was asked about. If the item's link has changed
+ * since (the owner edited it while the check ran), nothing is recorded: the
+ * price would belong to a page the item no longer points at.
+ */
+export function recordPriceCheck(
+  productId: string,
+  link: string,
+  outcome: PriceCheckOutcome,
+  today: string,
+): Mutation<{ check: PriceCheck; observation: PriceObservation | null }> {
+  return (data, deps) => {
+    const product = findProduct(data, productId)
+    if (!product) return err(MISSING_PRODUCT)
+    if (product.status !== 'wanted') {
+      return err('Only items you still want can be price checked.')
+    }
+    if (product.url !== link) {
+      return err('The link changed while checking, so the result was dropped.')
+    }
+
+    if (!outcome.ok) {
+      const check = createCheckRecord(
+        {
+          productId,
+          url: link,
+          failureKind: outcome.kind,
+          reason: outcome.reason,
+        },
+        deps,
+      )
+      if (!check.ok) return err(check.error)
+      return finish(
+        { ...data, priceChecks: [...data.priceChecks, check.value] },
+        { check: check.value, observation: null },
+      )
+    }
+
+    const observation = createAutoObservation(
+      {
+        productId,
+        priceCents: outcome.priceCents,
+        observedOn: today,
+        checkedUrl: outcome.checkedUrl,
+        variant: outcome.variant,
+        pageAvailability: outcome.availability,
+        ...(product.retailer ? { retailer: product.retailer } : {}),
+      },
+      deps,
+    )
+    if (!observation.ok) return err(observation.error)
+    const appended = appendObservation(data.observations, observation.value)
+    if (!appended.ok) return err(appended.error)
+    const check = createCheckRecord(
+      { productId, url: link, observationId: observation.value.id },
+      deps,
+    )
+    if (!check.ok) return err(check.error)
+    return finish(
+      {
+        ...data,
+        observations: appended.value,
+        priceChecks: [...data.priceChecks, check.value],
+      },
+      { check: check.value, observation: observation.value },
+    )
   }
 }
 

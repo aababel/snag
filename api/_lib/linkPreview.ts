@@ -275,11 +275,21 @@ export interface PageResponse {
   body: string
 }
 
+/** Per-request settings; the defaults are the link preview's. */
+export interface FetchOptions {
+  userAgent?: string
+  accept?: string
+  /** Content types worth reading; anything else is answered without a body. */
+  allowedType?: RegExp
+  maxBytes?: number
+}
+
 /** One request, to one of the already-validated addresses; never follows redirects. */
 export type FetchOnce = (
   url: URL,
   addresses: readonly string[],
   timeoutMs: number,
+  options?: FetchOptions,
 ) => Promise<PageResponse>
 
 export type Resolver = (hostname: string) => Promise<string[]>
@@ -315,8 +325,15 @@ export function pinnedLookup(addresses: readonly string[]) {
 
 const HTML_TYPE = /^(text\/html|application\/xhtml\+xml)\b/i
 
-export const nodeFetchOnce: FetchOnce = (url, addresses, timeoutMs) =>
+export const nodeFetchOnce: FetchOnce = (
+  url,
+  addresses,
+  timeoutMs,
+  options = {},
+) =>
   new Promise<PageResponse>((resolve, reject) => {
+    const allowedType = options.allowedType ?? HTML_TYPE
+    const maxBytes = options.maxBytes ?? MAX_BYTES
     const request = https.request(
       {
         hostname: url.hostname,
@@ -330,8 +347,8 @@ export const nodeFetchOnce: FetchOnce = (url, addresses, timeoutMs) =>
           addresses,
         ) as unknown as https.RequestOptions['lookup'],
         headers: {
-          'User-Agent': USER_AGENT,
-          Accept: 'text/html,application/xhtml+xml',
+          'User-Agent': options.userAgent ?? USER_AGENT,
+          Accept: options.accept ?? 'text/html,application/xhtml+xml',
           // No compression: nothing to inflate beyond the byte limit.
           'Accept-Encoding': 'identity',
         },
@@ -347,7 +364,7 @@ export const nodeFetchOnce: FetchOnce = (url, addresses, timeoutMs) =>
         const redirect = status >= 300 && status < 400
         if (
           redirect ||
-          (status < 300 && !(contentType && HTML_TYPE.test(contentType)))
+          (status < 300 && !(contentType && allowedType.test(contentType)))
         ) {
           response.destroy()
           resolve({ status, contentType, location, body: '' })
@@ -366,7 +383,7 @@ export const nodeFetchOnce: FetchOnce = (url, addresses, timeoutMs) =>
         response.on('data', (chunk: Buffer) => {
           chunks.push(chunk)
           size += chunk.length
-          if (size >= MAX_BYTES) {
+          if (size >= maxBytes) {
             response.destroy()
             finish()
           }

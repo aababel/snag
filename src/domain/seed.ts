@@ -18,6 +18,7 @@ export const SEED_LIST_ID = 'list_christmas-2026'
 export const SEED_PRODUCT_IDS = {
   backpack: 'product_seed-supreme-fleece-backpack',
   ugg: 'product_seed-ugg-classic-ultra-mini-platform',
+  // Id kept from the "Perfect Hoodie" days: ids are stable, the product was renamed.
   hoodie: 'product_seed-aritzia-cozy-sweatfleece-hoodie',
   shorts: 'product_seed-skims-cotton-fleece-long-short',
   perfume: 'product_seed-kayali-yum-boujee-marshmallow-81',
@@ -34,8 +35,6 @@ export const SEED_PRODUCT_IDS = {
 export const SEED_PRODUCT_LINKS: Readonly<Record<string, string>> = {
   [SEED_PRODUCT_IDS.ugg]:
     'https://www.nordstrom.com/s/ugg-classic-ultra-mini-platform-boot-women/7267060?origin=keywordsearch-personalizedsort&breadcrumb=Home%2FAll+Results&color=44444ASMBS',
-  [SEED_PRODUCT_IDS.hoodie]:
-    'https://www.aritzia.com/us/en/product/cozy-sweatfleece-perfect-hoodie/116209.html?color=4425',
   [SEED_PRODUCT_IDS.shorts]:
     'https://skims.com/products/cotton-fleece-long-short-light-heather-grey',
   [SEED_PRODUCT_IDS.perfume]:
@@ -81,13 +80,16 @@ export function createSeedData(clock: Clock): SnagData {
     {
       ...base,
       id: SEED_PRODUCT_IDS.hoodie,
-      url: SEED_PRODUCT_LINKS[SEED_PRODUCT_IDS.hoodie],
-      name: 'Aritzia Cozy Sweatfleece Perfect Hoodie',
+      // No link: the old one was for the Perfect Hoodie, and the MEGA Fit
+      // listing URL has not been supplied.
+      name: 'Aritzia Cozy Sweatfleece MEGA Fit Hoodie',
       color: 'Heather Chrome',
       size: 'Small',
-      referenceCents: 8500,
-      targetCents: 6800,
-      status: 'wanted',
+      // The reference price of the MEGA Fit has not been confirmed; the
+      // $85.00 belonged to the Perfect Hoodie.
+      referenceCents: null,
+      targetCents: null,
+      status: 'purchased',
     },
     {
       ...base,
@@ -148,6 +150,21 @@ export function createSeedData(clock: Clock): SnagData {
     recordedAt: now,
   }
 
+  // Bought, but the price paid and the date were never recorded here: unknown,
+  // not invented. The owner supplies them by undoing the purchase and recording it again
+  // (there is no edit-a-purchase feature yet).
+  const hoodiePurchase: Purchase = {
+    id: 'purchase_seed-aritzia-cozy-sweatfleece-hoodie',
+    productId: SEED_PRODUCT_IDS.hoodie,
+    purchasedOn: null,
+    paidCents: null,
+    taxCents: null,
+    shippingCents: null,
+    returnDeadline: null,
+    retailer: 'Aritzia',
+    recordedAt: now,
+  }
+
   return {
     lists: [
       {
@@ -159,7 +176,8 @@ export function createSeedData(clock: Clock): SnagData {
     ],
     products,
     observations: [],
-    purchases: [backpackPurchase],
+    priceChecks: [],
+    purchases: [backpackPurchase, hoodiePurchase],
     tasks: [],
     settings: { ...DEFAULT_SETTINGS },
   }

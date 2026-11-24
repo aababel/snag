@@ -20,8 +20,8 @@ describe('first run', () => {
   it('seeds Christmas 2026 and persists it', async () => {
     const { store } = renderApp('/lists')
     expect(await screen.findByText('Christmas 2026')).toBeInTheDocument()
-    expect(screen.getByText('6 to buy, 1 bought')).toBeInTheDocument()
-    expect(screen.getByText(/\$471\.00/)).toBeInTheDocument()
+    expect(screen.getByText('5 to buy, 2 bought')).toBeInTheDocument()
+    expect(screen.getByText(/\$403\.00/)).toBeInTheDocument()
     const stored = await store.read(DATA_KEY, (v) => ({
       ok: true as const,
       value: v,
@@ -39,8 +39,8 @@ describe('list detail', () => {
     expect(screen.getByRole('heading', { name: 'Bought' })).toBeInTheDocument()
     expect(screen.getByText('Supreme Fleece Backpack')).toBeInTheDocument()
     // Nothing has been observed yet, so unpurchased items are Unknown.
-    expect(screen.getAllByText('Unknown')).toHaveLength(6)
-    expect(screen.getByText('Purchased')).toBeInTheDocument()
+    expect(screen.getAllByText('Unknown')).toHaveLength(5)
+    expect(screen.getAllByText('Purchased')).toHaveLength(2) // backpack and hoodie
   })
 
   it('explains a missing list instead of crashing', async () => {
@@ -109,7 +109,7 @@ describe('adding an item and a price', () => {
       type('Date you saw it', date)
       fireEvent.click(screen.getByRole('button', { name: 'Save price' }))
       await waitFor(() =>
-        expect(screen.getByRole('status')).toHaveTextContent('Price saved.'),
+        expect(screen.getByText('Price saved.')).toBeInTheDocument(),
       )
     }
     expect(screen.getAllByRole('row')).toHaveLength(3) // header + two prices
@@ -131,7 +131,7 @@ describe('deleting', () => {
     renderApp(`/lists/${SEED_LIST_ID}`, adapter)
     fireEvent.click(await screen.findByRole('button', { name: 'Delete list' }))
     expect(
-      screen.getByText(/Delete "Christmas 2026" and its 6 items\?/),
+      screen.getByText(/Delete "Christmas 2026" and its 5 items\?/),
     ).toBeInTheDocument()
     fireEvent.click(
       screen.getAllByRole('button', { name: 'Delete list' })[0] as HTMLElement,

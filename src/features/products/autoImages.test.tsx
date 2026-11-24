@@ -60,10 +60,10 @@ describe('automatic images when a list is displayed', () => {
 
     await waitFor(async () => {
       const products = await storedProducts(store)
-      expect(products.filter((p) => p.imageUrl === IMAGE)).toHaveLength(6)
+      expect(products.filter((p) => p.imageUrl === IMAGE)).toHaveLength(5)
     })
-    expect(asked).toHaveLength(6) // the six seeded links; the backpack has none
-    expect(new Set(asked).size).toBe(6)
+    expect(asked).toHaveLength(5) // the five seeded links; the backpack and hoodie have none
+    expect(new Set(asked).size).toBe(5)
     expect(peak).toBeLessThanOrEqual(2)
   })
 
@@ -81,13 +81,13 @@ describe('automatic images when a list is displayed', () => {
     const { asked } = mockEndpoint(() => json({ imageUrl: IMAGE }))
     const { store } = renderApp(`/lists/${SEED_LIST_ID}`, adapter)
     await screen.findByRole('heading', { name: 'Christmas 2026', level: 1 })
-    await waitFor(() => expect(asked).toHaveLength(5))
+    await waitFor(() => expect(asked).toHaveLength(4))
     await waitFor(async () => {
       const products = await storedProducts(store)
       expect(
         products.find((p) => p.id === SEED_PRODUCT_IDS.ugg)?.imageUrl,
       ).toBe('https://mine.example.com/ugg.jpg')
-      expect(products.filter((p) => p.imageUrl === IMAGE)).toHaveLength(5)
+      expect(products.filter((p) => p.imageUrl === IMAGE)).toHaveLength(4)
     })
   })
 
@@ -101,7 +101,7 @@ describe('automatic images when a list is displayed', () => {
     )
     const { store } = renderApp(`/lists/${SEED_LIST_ID}`)
     await screen.findByRole('heading', { name: 'Christmas 2026', level: 1 })
-    await waitFor(() => expect(vi.mocked(fetch)).toHaveBeenCalledTimes(6))
+    await waitFor(() => expect(vi.mocked(fetch)).toHaveBeenCalledTimes(5))
     expect(screen.queryByRole('alert')).toBeNull()
     expect(
       (await storedProducts(store)).every((p) => p.imageUrl === undefined),
@@ -115,12 +115,12 @@ describe('automatic images when a list is displayed', () => {
     )
     const first = renderApp(`/lists/${SEED_LIST_ID}`)
     await screen.findByRole('heading', { name: 'Christmas 2026', level: 1 })
-    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(6))
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(5))
     first.unmount()
     renderApp(`/lists/${SEED_LIST_ID}`)
     await screen.findByRole('heading', { name: 'Christmas 2026', level: 1 })
     await new Promise((r) => setTimeout(r, 20))
-    expect(fetchMock).toHaveBeenCalledTimes(6)
+    expect(fetchMock).toHaveBeenCalledTimes(5)
   })
 })
 

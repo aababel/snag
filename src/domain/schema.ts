@@ -28,6 +28,36 @@ const httpUrl = z
 
 export const AVAILABILITY = ['in-stock', 'out-of-stock', 'unknown'] as const
 export const PRODUCT_STATUSES = ['wanted', 'purchased', 'skipped'] as const
+/** Who recorded a price: the owner by hand, or Snag's page reader. */
+export const OBSERVATION_SOURCES = ['manual', 'auto'] as const
+/**
+ * How far to trust an observation. Deliberately no "live" or "verified": an
+ * automatic reading is only ever what a page said, and often for a default
+ * variant. `auto-variant-matched` means the page's own data tied the price to
+ * the variant in the item's link.
+ */
+export const OBSERVATION_CONFIDENCE = [
+  'owner-entered',
+  'auto-variant-not-confirmed',
+  'auto-variant-matched',
+] as const
+/** Why an automatic check recorded nothing (mirrors the endpoint's typed failures). */
+export const PRICE_CHECK_FAILURES = [
+  'invalid-url',
+  'robots-disallowed',
+  'blocked',
+  'not-found',
+  'http-error',
+  'not-html',
+  'timeout',
+  'unreachable',
+  'rate-limited',
+  'no-price',
+  'price-range',
+  'unsupported-currency',
+  'malformed',
+  'unavailable',
+] as const
 export const TASK_KINDS = [
   'price-check',
   'purchase',
@@ -75,16 +105,72 @@ export const productSchema = z
     },
   )
 
-/** One dated price you saw. Append-only: observations are never edited. */
-export const priceObservationSchema = z.object({
-  id,
-  productId: id,
-  observedCents: cents,
-  observedOn: isoDate,
-  retailer: text.optional(),
-  note: note.optional(),
-  recordedAt: isoDateTime,
-})
+/**
+ * One dated price. Append-only: observations are never edited. A manual one
+ * is a price the owner saw; an automatic one is what a retailer page said when
+ * Snag read it, with the address checked and a confidence label.
+ */
+export const priceObservationSchema = z
+  .object({
+    id,
+    productId: id,
+    observedCents: cents,
+    observedOn: isoDate,
+    retailer: text.optional(),
+    note: note.optional(),
+    recordedAt: isoDateTime,
+    source: z.enum(OBSERVATION_SOURCES),
+    confidence: z.enum(OBSERVATION_CONFIDENCE),
+    /** Automatic readings only: the page that was read. */
+    checkedUrl: httpUrl.optional(),
+    /** Automatic readings only: what the page said about stock. Never copied to the item. */
+    pageAvailability: z.enum(AVAILABILITY).optional(),
+  })
+  .refine(
+    (o) =>
+      o.source === 'manual'
+        ? o.confidence === 'owner-entered' &&
+          o.checkedUrl === undefined &&
+          o.pageAvailability === undefined
+        : o.confidence !== 'owner-entered' && o.checkedUrl !== undefined,
+    {
+      message:
+        'A manual price is owner-entered; an automatic one names the page it came from',
+      path: ['source'],
+    },
+  )
+
+/**
+ * A log of automatic price checks, so a failed one can be shown and the last
+ * good price kept (and called stale) instead of being forgotten. A successful
+ * check points at the observation it recorded.
+ */
+export const priceCheckSchema = z
+  .object({
+    id,
+    productId: id,
+    checkedAt: isoDateTime,
+    url: httpUrl,
+    outcome: z.enum(['ok', 'failed']),
+    failureKind: z.enum(PRICE_CHECK_FAILURES).optional(),
+    reason: z.string().trim().min(1).max(300).optional(),
+    observationId: id.optional(),
+  })
+  .refine(
+    (c) =>
+      c.outcome === 'ok'
+        ? c.observationId !== undefined &&
+          c.failureKind === undefined &&
+          c.reason === undefined
+        : c.failureKind !== undefined &&
+          c.reason !== undefined &&
+          c.observationId === undefined,
+    {
+      message:
+        'A successful check names its observation; a failed one names why',
+      path: ['outcome'],
+    },
+  )
 
 /**
  * What was actually paid. Tax and shipping are entered, never guessed. The
@@ -96,8 +182,12 @@ export const purchaseSchema = z.object({
   productId: id,
   /** `null` when the date is not known (for example, a pre-existing purchase). */
   purchasedOn: isoDate.nullable(),
-  /** Item price paid, after any discount, before tax and shipping. */
-  paidCents: cents,
+  /**
+   * Item price paid, after any discount, before tax and shipping. `null` when
+   * the item is known to be bought but what was paid was not recorded: never
+   * guessed, and left out of every spend and savings total.
+   */
+  paidCents: cents.nullable(),
   taxCents: cents.nullable(),
   shippingCents: cents.nullable(),
   returnDeadline: isoDate.nullable(),
@@ -139,6 +229,9 @@ export const settingsSchema = z.object({
 export type ShoppingList = z.infer<typeof shoppingListSchema>
 export type Product = z.infer<typeof productSchema>
 export type PriceObservation = z.infer<typeof priceObservationSchema>
+export type PriceCheck = z.infer<typeof priceCheckSchema>
+export type ObservationConfidence = (typeof OBSERVATION_CONFIDENCE)[number]
+export type PriceCheckFailure = (typeof PRICE_CHECK_FAILURES)[number]
 export type Purchase = z.infer<typeof purchaseSchema>
 export type Task = z.infer<typeof taskSchema>
 export type Settings = z.infer<typeof settingsSchema>
@@ -161,6 +254,7 @@ export const snagDataSchema = z.object({
   lists: z.array(shoppingListSchema),
   products: z.array(productSchema),
   observations: z.array(priceObservationSchema),
+  priceChecks: z.array(priceCheckSchema),
   purchases: z.array(purchaseSchema),
   tasks: z.array(taskSchema),
   settings: settingsSchema,
@@ -173,6 +267,7 @@ export function emptyData(): SnagData {
     lists: [],
     products: [],
     observations: [],
+    priceChecks: [],
     purchases: [],
     tasks: [],
     settings: { ...DEFAULT_SETTINGS },
@@ -211,6 +306,7 @@ function checkIntegrity(data: SnagData): string | null {
     ['lists', data.lists],
     ['products', data.products],
     ['observations', data.observations],
+    ['priceChecks', data.priceChecks],
     ['purchases', data.purchases],
     ['tasks', data.tasks],
   ]
@@ -229,6 +325,15 @@ function checkIntegrity(data: SnagData): string | null {
   for (const o of data.observations) {
     if (!productIds.has(o.productId)) {
       return `Price observation "${o.id}" refers to a product that does not exist`
+    }
+  }
+  const observationIds = new Set(data.observations.map((o) => o.id))
+  for (const c of data.priceChecks) {
+    if (!productIds.has(c.productId)) {
+      return `Price check "${c.id}" refers to a product that does not exist`
+    }
+    if (c.observationId !== undefined && !observationIds.has(c.observationId)) {
+      return `Price check "${c.id}" refers to a price that does not exist`
     }
   }
   for (const t of data.tasks) {

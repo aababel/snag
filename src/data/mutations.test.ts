@@ -66,8 +66,11 @@ describe('lists', () => {
     )
     expect(renamed.value.name).toBe('Birthdays 2027')
 
-    // The seed list holds a purchased item, so it must be undone first.
-    const undone = run(seed(), undoPurchase(SEED_PRODUCT_IDS.backpack)).data
+    // The seed list holds purchased items, so they must be undone first.
+    const undone = run(
+      run(seed(), undoPurchase(SEED_PRODUCT_IDS.backpack)).data,
+      undoPurchase(SEED_PRODUCT_IDS.hoodie),
+    ).data
     const emptied = run(undone, deleteList(SEED_LIST_ID))
     expect(emptied.data.lists).toHaveLength(0)
     expect(emptied.data.products).toHaveLength(0)
@@ -80,7 +83,7 @@ describe('lists', () => {
     expect(message).toMatch(/undo the purchase/i)
     expect(message).toContain('Supreme Fleece Backpack')
     expect(before.lists).toHaveLength(1)
-    expect(before.purchases).toHaveLength(1)
+    expect(before.purchases).toHaveLength(2)
   })
 
   it('rejects blank names and unknown lists', () => {
@@ -134,12 +137,12 @@ describe('products', () => {
   it('skips and restores a product', () => {
     const skipped = run(
       seed(),
-      setProductStatus(SEED_PRODUCT_IDS.hoodie, 'skipped'),
+      setProductStatus(SEED_PRODUCT_IDS.shorts, 'skipped'),
     )
     expect(skipped.value.status).toBe('skipped')
     const back = run(
       skipped.data,
-      setProductStatus(SEED_PRODUCT_IDS.hoodie, 'wanted'),
+      setProductStatus(SEED_PRODUCT_IDS.shorts, 'wanted'),
     )
     expect(back.value.status).toBe('wanted')
     expect(
@@ -235,12 +238,12 @@ describe('purchases', () => {
         taxCents: 1160,
       }),
     )
-    expect(bought.data.purchases).toHaveLength(2)
+    expect(bought.data.purchases).toHaveLength(3)
     expect(
       bought.data.products.find((p) => p.id === SEED_PRODUCT_IDS.ugg)?.status,
     ).toBe('purchased')
     const undone = run(bought.data, undoPurchase(SEED_PRODUCT_IDS.ugg))
-    expect(undone.data.purchases).toHaveLength(1)
+    expect(undone.data.purchases).toHaveLength(2)
     expect(
       undone.data.products.find((p) => p.id === SEED_PRODUCT_IDS.ugg)?.status,
     ).toBe('wanted')

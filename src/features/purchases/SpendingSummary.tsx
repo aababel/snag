@@ -79,6 +79,15 @@ export function SpentAndSaved({
           saved shows up here.
         </p>
       ) : null}
+      {summary.paidUnknownCount > 0 ? (
+        <p className="mt-3 text-sm text-muted">
+          {summary.paidUnknownCount} purchased{' '}
+          {plural(summary.paidUnknownCount, 'item has', 'items have')} no price
+          paid recorded, so{' '}
+          {plural(summary.paidUnknownCount, 'it is', 'they are')} left out of
+          what you spent and saved.
+        </p>
+      ) : null}
       {savedNotCountedCount > 0 ? (
         <p className="mt-3 text-sm text-muted">
           {savedNotCountedCount} purchased{' '}

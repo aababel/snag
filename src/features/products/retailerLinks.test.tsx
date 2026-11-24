@@ -7,14 +7,14 @@ describe('retailer links in the app', () => {
     const { container } = renderApp(`/lists/${SEED_LIST_ID}`)
     await screen.findByRole('heading', { name: 'Christmas 2026', level: 1 })
 
-    expect(screen.getAllByRole('link', { name: /^View at / })).toHaveLength(6)
+    expect(screen.getAllByRole('link', { name: /^View at / })).toHaveLength(5)
     expect(
       screen.getByRole('link', {
         name: /View at Nordstrom.*UGG Classic Ultra Mini Platform/,
       }),
     ).toHaveAttribute('href', expect.stringContaining('nordstrom.com'))
     expect(
-      screen.getByRole('link', { name: /View at aritzia\.com/ }),
+      screen.getByRole('link', { name: /View at skims\.com/ }),
     ).toBeTruthy()
     expect(
       screen.getAllByRole('link', {

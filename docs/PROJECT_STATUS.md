@@ -1,6 +1,6 @@
 # Project Status — Snag
 
-_Last updated: 2026-11-20_
+_Last updated: 2026-11-23_
 
 ## Summary
 
@@ -28,6 +28,8 @@ MVP released as `v0.1.0`. Open: owner review of the provisional rules, targets a
 React 19, strict TypeScript, Vite, Tailwind 4, react-router, zod, lucide-react, @fontsource-variable (Newsreader, Instrument Sans), Vitest, React Testing Library, Playwright, @axe-core/playwright, ESLint, Prettier, npm, GitHub Actions. Exact versions are pinned in `package.json`.
 
 ## Recent Changes
+
+2026-11-23 (branch `feat/auto-price-check`): hoodie correction (MEGA Fit, bought, price paid unknown; schema 5); user-triggered auto price check (`/api/check-price`, Check price, Check all, schema 6 provenance and check log). 941 unit tests and 128 e2e runs pass locally. The deployed function is unverified. See `CHANGELOG.md`, `docs/QA_LOG.md`, `docs/SESSION_HANDOFF.md`.
 
 2026-11-20 (branch `feat/day2-polish`, one PR): automatic budget; purchase information only on Purchases (with Returns closing soon); Calendar merged into Home; Spent and Saved per list; purchased cards show what was paid; automatic product images through `/api/link-preview`, Snag's first server-side piece. See `CHANGELOG.md`, `docs/DECISIONS.md` and `docs/SESSION_HANDOFF.md`.
 

@@ -32,34 +32,37 @@ describe('summarizeBudget with the Christmas 2026 seed', () => {
     settings: seed.settings,
   })
 
-  it('totals reference prices including the backpack: $703.95', () => {
-    expect(summary.referenceTotal).toEqual({ cents: 70395, unpricedCount: 0 })
+  // The hoodie is bought, with no reference price and no recorded price paid.
+  it('totals reference prices including the backpack: $618.95, leaving out the hoodie', () => {
+    expect(summary.referenceTotal).toEqual({ cents: 61895, unpricedCount: 1 })
   })
 
-  it('estimates the remaining purchases at reference: $603.95', () => {
+  it('estimates the remaining purchases at reference: $518.95', () => {
     expect(summary.remainingEstimate).toEqual({
-      cents: 60395,
+      cents: 51895,
       unpricedCount: 0,
     })
   })
 
-  it('totals targets including the backpack as paid: $571.00', () => {
-    expect(summary.targetTotal).toEqual({ cents: 57100, unpricedCount: 0 })
+  it('totals targets including the backpack as paid: $503.00', () => {
+    expect(summary.targetTotal).toEqual({ cents: 50300, unpricedCount: 0 })
   })
 
-  it('counts the backpack as $100.00 spent', () => {
-    expect(summary.spentCents).toBe(10000)
-    expect(summary.purchaseCount).toBe(1)
+  it('counts the backpack as $100.00 spent and the hoodie as bought, price unknown', () => {
+    expect(summary.spentCents).toBe(10000) // nothing is added for the hoodie
+    expect(summary.purchaseCount).toBe(2)
+    expect(summary.paidUnknownCount).toBe(1)
   })
 
   it('reports potential savings of reference minus target on unbought items', () => {
-    expect(summary.remainingAtTarget.cents).toBe(47100)
-    expect(summary.potentialSavingsCents).toBe(13295)
+    expect(summary.remainingAtTarget.cents).toBe(40300)
+    expect(summary.potentialSavingsCents).toBe(11595)
     expect(summary.savedCents).toBe(0) // the backpack: reference $100, paid $100
+    expect(summary.savedNotCountedCount).toBe(0) // the hoodie is counted as paid-unknown instead
     expect(summary.toGo).toEqual({
-      fullPriceCents: 60395,
-      plannedSavingsCents: 13295,
-      toGoCents: 47100,
+      fullPriceCents: 51895,
+      plannedSavingsCents: 11595,
+      toGoCents: 40300,
       noTargetCount: 0,
       noReferenceCount: 0,
     })
@@ -67,10 +70,10 @@ describe('summarizeBudget with the Christmas 2026 seed', () => {
 
   it('with no budget set, uses the full price of the list as an automatic budget', () => {
     expect(summary.budgetIsAutomatic).toBe(true)
-    expect(summary.budgetCents).toBe(70395) // every item at its reference price
-    expect(summary.budgetRemainingCents).toBe(70395 - 10000)
-    expect(summary.budgetAfterPlanCents).toBe(70395 - 10000 - 47100)
-    expect(summary.automaticBudgetUnpricedCount).toBe(0)
+    expect(summary.budgetCents).toBe(61895) // every priced item at its reference price
+    expect(summary.budgetRemainingCents).toBe(61895 - 10000)
+    expect(summary.budgetAfterPlanCents).toBe(61895 - 10000 - 40300)
+    expect(summary.automaticBudgetUnpricedCount).toBe(1)
   })
 })
 
@@ -573,5 +576,44 @@ describe('summarizeBudget: the automatic budget', () => {
     })
     expect(s.budgetRemainingCents).toBe(15000 - 9000) // confirmed
     expect(s.budgetAfterPlanCents).toBe(15000 - 9000 - 4000) // estimate
+  })
+})
+
+describe('a purchase whose price paid is unknown', () => {
+  const products = [
+    makeProduct({ id: 'a', status: 'purchased', referenceCents: 8500 }),
+    makeProduct({ id: 'b', status: 'purchased', referenceCents: 5000 }),
+  ]
+  const unknown = makePurchase({
+    id: 'purchase_a',
+    productId: 'a',
+    paidCents: null,
+    taxCents: 700, // known, but a total around an unknown price is not a figure
+    shippingCents: null,
+  })
+  const known = makePurchase({
+    id: 'purchase_b',
+    productId: 'b',
+    paidCents: 4000,
+  })
+
+  it('has no total, instead of a total made of tax alone', () => {
+    expect(purchaseTotalCents(unknown)).toBeNull()
+    expect(purchaseTotalCents(known)).toBe(4000)
+  })
+
+  it('adds nothing to spent or saved, and is counted on its own', () => {
+    const s = summarizeBudget({
+      products,
+      purchases: [unknown, known],
+      settings: { budgetCents: null },
+    })
+    expect(s.spentCents).toBe(4000)
+    expect(s.savedCents).toBe(1000) // only the purchase with a known price
+    expect(s.purchaseCount).toBe(2)
+    expect(s.paidUnknownCount).toBe(1)
+    // Not mislabelled as "no reference price"; the product has one.
+    expect(s.savedNotCountedCount).toBe(0)
+    expect(s.targetTotal.cents).toBe(4000)
   })
 })

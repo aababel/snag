@@ -137,3 +137,20 @@ False positives from the audit, confirmed by reading the code: the visually hidd
 3. Retailer link text clipped at 320. Now wraps.
 
 **Added guard:** `e2e/layout.spec.ts` checks for horizontal overflow at 320 and 390 on nine routes.
+
+## 2026-11-23 — Auto price check
+
+**Real-world check (once, one request per link, 4 second gaps, no retries, nothing saved).** Run from the developer's own machine through the compiled `api/` code, not through Vercel, so production (datacenter addresses) may behave differently. robots.txt was read first each time.
+
+| Retailer | Result | Needs |
+|----------|--------|-------|
+| Revice (jeans) | Worked: $68.00 from meta tags, variant not confirmed (no JSON-LD variant proof) | Nothing; matches the owner-entered sale price |
+| Revice (tank) | Worked: $34.00, variant not confirmed | Nothing; matches the owner-entered sale price |
+| Nordstrom (UGG) | Page fetched, no price Snag can read (`no-price`; likely drawn by JavaScript) | Manual entry |
+| SKIMS (shorts) | Page fetched, `no-price` | Manual entry |
+| Sephora (KAYALI) | Blocked by the store (typed `blocked`); not retried | Manual entry |
+| Aritzia | Not checked: the hoodie is bought and has no link now | n/a |
+
+No per-retailer parser was added; none of the failures was diagnosed further to avoid more requests.
+
+**UI:** product page at 390px in light and dark viewed with the Playwright MCP (the dev server has no `/api`, so the failure state was shown); check all and success states covered by mocked e2e. Axe: product page after a failed check and the list page, light and dark, 0 violations. Not verified: real iPhone Safari, the deployed function on Vercel.

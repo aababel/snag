@@ -11,6 +11,7 @@ import { ConfirmButton } from '../../shared/ui/ConfirmButton'
 import { EmptyState } from '../../shared/ui/EmptyState'
 import { Money } from '../../shared/ui/Money'
 import { PageHeader } from '../../shared/ui/PageHeader'
+import { CheckAllBar } from '../products/CheckAllBar'
 import { ProductCard } from '../products/ProductCard'
 import { useAutoImages } from '../products/useAutoImages'
 import { SpentAndSaved } from '../purchases/SpendingSummary'
@@ -98,6 +99,8 @@ export function ListDetailPage() {
         </p>
       ) : null}
 
+      <CheckAllBar products={products} />
+
       {products.length === 0 ? (
         <EmptyState title="Nothing here yet">
           Add the first thing you&apos;re eyeing. You can set a target price now
@@ -120,6 +123,7 @@ export function ListDetailPage() {
                       (p) => p.productId === product.id,
                     )}
                     observations={data.observations}
+                    checks={data.priceChecks}
                     settings={data.settings}
                     today={today}
                   />

@@ -40,7 +40,7 @@ describe('BudgetStatus', () => {
       </MemoryRouter>,
     )
     expect(
-      screen.getByText(/6 items without a reference price are not counted/),
+      screen.getByText(/5 items without a reference price are not counted/),
     ).toBeInTheDocument()
   })
 
@@ -131,9 +131,9 @@ describe('BudgetStatus: automatic budget', () => {
     expect(
       screen.getByRole('link', { name: 'Set your budget' }),
     ).toHaveAttribute('href', '/settings#budget')
-    // $703.95 of reference prices; $100.00 spent.
-    expect(screen.getByText(/ spent\./).textContent).toContain('$703.95')
-    expect(screen.getByText(/ spent\./).textContent).toContain('$603.95 left')
+    // $618.95 of reference prices (the hoodie has none); $100.00 spent.
+    expect(screen.getByText(/ spent\./).textContent).toContain('$618.95')
+    expect(screen.getByText(/ spent\./).textContent).toContain('$518.95 left')
   })
 
   it('goes away once the owner sets a budget', () => {
@@ -150,7 +150,7 @@ describe('BudgetStatus: automatic budget', () => {
     show(null, [SEED_PRODUCT_IDS.ugg, SEED_PRODUCT_IDS.tank])
     expect(
       screen.getByText(
-        '2 items have no reference price, so they are not part of that total.',
+        '3 items have no reference price, so they are not part of that total.',
       ),
     ).toBeInTheDocument()
   })

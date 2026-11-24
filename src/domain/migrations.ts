@@ -53,6 +53,38 @@ export function addSuggestionDiscountDefault(data: unknown): unknown {
   }
 }
 
+/**
+ * Schema 4 to 5. `paidCents` on a purchase may now be `null` (bought, price not
+ * recorded). Every schema 4 record is already valid in the new shape, so the
+ * data passes through unchanged; the step exists so an older build, which
+ * cannot read a `null` price, refuses version 5 data instead of misreading it.
+ */
+export function allowUnknownPricePaid(data: unknown): unknown {
+  return data
+}
+
+/**
+ * Schema 5 to 6. Every price saved so far was typed in by the owner, so each
+ * observation becomes `source: 'manual'`, `confidence: 'owner-entered'`; a
+ * value already present is kept. The (new) automatic-check log starts empty.
+ * Shapes it does not understand pass through unchanged for the validator. Pure.
+ */
+export function addObservationProvenance(data: unknown): unknown {
+  if (!isRecord(data)) return data
+  const observations = Array.isArray(data.observations)
+    ? data.observations.map((o: unknown) =>
+        isRecord(o)
+          ? { source: 'manual', confidence: 'owner-entered', ...o }
+          : o,
+      )
+    : data.observations
+  return {
+    ...data,
+    observations,
+    priceChecks: data.priceChecks === undefined ? [] : data.priceChecks,
+  }
+}
+
 function isCentsNumber(value: unknown): value is number {
   return typeof value === 'number' && Number.isSafeInteger(value) && value >= 0
 }

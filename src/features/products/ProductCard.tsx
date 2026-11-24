@@ -2,6 +2,7 @@ import { Link } from 'react-router'
 import {
   latestObservation,
   recommend,
+  type PriceCheck,
   type PriceObservation,
   type Product,
   type Purchase,
@@ -19,10 +20,14 @@ export function chipKindFor(
   observations: readonly PriceObservation[],
   settings: Settings,
   today: string,
+  checks: readonly PriceCheck[] = [],
 ): ChipKind {
   if (product.status === 'purchased') return 'PURCHASED'
   if (product.status === 'skipped') return 'SKIPPED'
-  return recommend(product, observations, settings, today)?.status ?? 'UNKNOWN'
+  return (
+    recommend(product, observations, settings, today, checks)?.status ??
+    'UNKNOWN'
+  )
 }
 
 /** One line of "Chestnut, Women's 7, Nordstrom": the variant and where to buy. */
@@ -36,6 +41,7 @@ export function ProductCard({
   product,
   purchase,
   observations,
+  checks = [],
   settings,
   today,
 }: {
@@ -43,6 +49,8 @@ export function ProductCard({
   /** The purchase record, for a purchased item: its card shows what was paid. */
   purchase?: Purchase
   observations: readonly PriceObservation[]
+  /** The automatic check log, so a failed check marks the price as stale. */
+  checks?: readonly PriceCheck[]
   settings: Settings
   /** Local `YYYY-MM-DD`, from `useToday`. */
   today: string
@@ -77,7 +85,8 @@ export function ProductCard({
           <p className="mt-0.5 text-sm text-muted">
             {latest ? (
               <>
-                Seen <Money cents={latest.observedCents} /> on{' '}
+                {latest.source === 'auto' ? 'Auto-checked' : 'Seen'}{' '}
+                <Money cents={latest.observedCents} /> on{' '}
                 {formatDate(latest.observedOn)}
               </>
             ) : (
@@ -86,7 +95,7 @@ export function ProductCard({
           </p>
           <div className="mt-3">
             <StatusChip
-              kind={chipKindFor(product, observations, settings, today)}
+              kind={chipKindFor(product, observations, settings, today, checks)}
             />
           </div>
         </div>
@@ -128,7 +137,13 @@ function PurchasedCard({
           <h3 className="font-serif text-lg text-ink">{product.name}</h3>
           {meta ? <p className="text-sm text-muted">{meta}</p> : null}
           <p className="mt-2 text-sm text-ink">
-            Paid <Money cents={purchase.paidCents} />
+            {purchase.paidCents === null ? (
+              'Price paid not recorded'
+            ) : (
+              <>
+                Paid <Money cents={purchase.paidCents} />
+              </>
+            )}
           </p>
           {saving ? <p className="text-sm text-muted">{saving}</p> : null}
           {purchase.purchasedOn ? (

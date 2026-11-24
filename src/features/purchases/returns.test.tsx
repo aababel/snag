@@ -1,6 +1,6 @@
 import { screen, within } from '@testing-library/react'
 import { createAppStore } from '../../app/appStore'
-import { createSeedData } from '../../domain'
+import { createSeedData, SEED_PRODUCT_IDS } from '../../domain'
 import { addDays, toIsoDate } from '../../domain/dates'
 import { createMemoryAdapter } from '../../shared/storage'
 import { fixedClock } from '../../shared/test/factories'
@@ -18,7 +18,12 @@ describe('Returns closing soon (top of Purchases)', () => {
     const data = createSeedData(fixedClock)
     await createAppStore(adapter).write('data', {
       ...data,
-      purchases: data.purchases.map((p) => ({ ...p, returnDeadline })),
+      // Only the backpack's, so one return window shows.
+      purchases: data.purchases.map((p) =>
+        p.productId === SEED_PRODUCT_IDS.backpack
+          ? { ...p, returnDeadline }
+          : p,
+      ),
     })
     renderApp('/purchases', adapter)
     await screen.findByRole('heading', { name: 'Where you stand' })
