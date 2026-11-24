@@ -48,7 +48,13 @@ export function attentionItems(data: SnagData, today: string): AttentionItem[] {
 
   for (const product of data.products) {
     if (product.status !== 'wanted') continue
-    const verdict = recommend(product, data.observations, data.settings, today)
+    const verdict = recommend(
+      product,
+      data.observations,
+      data.settings,
+      today,
+      data.priceChecks,
+    )
     if (!verdict) continue
     if (verdict.status === 'BUY_NOW') {
       items.push({

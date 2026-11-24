@@ -39,9 +39,17 @@ const envelopeOf = (data: SnagData): Envelope =>
   JSON.parse(createExport(data, NOW)) as Envelope
 
 /** Rewrites a current export as an older schema would have written it. */
-function asSchema(version: 1 | 2 | 3 | 4 | 5, data: SnagData): string {
+function asSchema(version: 1 | 2 | 3 | 4 | 5 | 6, data: SnagData): string {
   const file = envelopeOf(data)
   file.schemaVersion = version
+  if (version < 6) {
+    // Before schema 6 there was no check log and no price provenance.
+    delete file.data.priceChecks
+    for (const o of file.data.observations) {
+      delete o.source
+      delete o.confidence
+    }
+  }
   if (version < 4) {
     // Before schema 4 a purchase held an item price and a discount.
     file.data.purchases = file.data.purchases.map((p: Record<string, any>) => {
@@ -65,7 +73,7 @@ function rejection(text: string): string {
 }
 
 describe('export then import across schema versions', () => {
-  it.each([1, 2, 3, 4, 5] as const)(
+  it.each([1, 2, 3, 4, 5, 6] as const)(
     'a schema %i backup of a fuller dataset imports to the current shape',
     (version) => {
       const data = richData()
@@ -76,7 +84,7 @@ describe('export then import across schema versions', () => {
     },
   )
 
-  it.each([1, 2, 3, 4, 5] as const)(
+  it.each([1, 2, 3, 4, 5, 6] as const)(
     'a schema %i backup of the plain seed imports to the current shape',
     (version) => {
       const data = createSeedData(fixedClock)

@@ -176,6 +176,7 @@ export function createSeedData(clock: Clock): SnagData {
     ],
     products,
     observations: [],
+    priceChecks: [],
     purchases: [backpackPurchase, hoodiePurchase],
     tasks: [],
     settings: { ...DEFAULT_SETTINGS },

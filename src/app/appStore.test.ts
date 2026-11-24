@@ -37,8 +37,8 @@ function v1Data(url?: string) {
 }
 
 describe('app store schema 1 to 2', () => {
-  it('is at schema version 5', () => {
-    expect(SCHEMA_VERSION).toBe(5)
+  it('is at schema version 6', () => {
+    expect(SCHEMA_VERSION).toBe(6)
   })
 
   it('backfills a saved product link on read without writing', async () => {
@@ -230,6 +230,49 @@ describe('app store schema 4 to 5', () => {
     const read = await createAppStore(adapter).read('data', validate)
     if (!read.ok || !read.value) throw new Error('read failed')
     expect(read.value).toEqual(data)
+    expect(await adapter.get('snag:data')).toEqual({ ok: true, value: raw })
+  })
+})
+
+describe('app store schema 5 to 6', () => {
+  it('loads saved schema 5 data: every price becomes owner-entered, history intact, nothing written', async () => {
+    const adapter = createMemoryAdapter()
+    const seed = createSeedData(fixedClock)
+    const { priceChecks: _unused, ...rest } = seed
+    void _unused
+    const observations = [
+      {
+        id: 'observation_a',
+        productId: SEED_PRODUCT_IDS.ugg,
+        observedCents: 16000,
+        observedOn: '2026-11-10',
+        recordedAt: '2026-11-10T12:00:00.000Z',
+      },
+      {
+        id: 'observation_b',
+        productId: SEED_PRODUCT_IDS.ugg,
+        observedCents: 15500,
+        observedOn: '2026-11-12',
+        recordedAt: '2026-11-12T12:00:00.000Z',
+        retailer: 'Nordstrom',
+        note: 'Black Friday preview',
+      },
+    ]
+    const raw = JSON.stringify({
+      schemaVersion: 5,
+      data: { ...rest, observations },
+    })
+    await adapter.set('snag:data', raw)
+    const read = await createAppStore(adapter).read('data', validate)
+    if (!read.ok || !read.value) throw new Error('read failed')
+    expect(read.value.priceChecks).toEqual([])
+    expect(read.value.observations).toEqual(
+      observations.map((o) => ({
+        ...o,
+        source: 'manual',
+        confidence: 'owner-entered',
+      })),
+    )
     expect(await adapter.get('snag:data')).toEqual({ ok: true, value: raw })
   })
 })

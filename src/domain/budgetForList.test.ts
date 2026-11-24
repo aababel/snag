@@ -43,6 +43,7 @@ function twoLists(): SnagData {
       }),
     ],
     observations: [],
+    priceChecks: [],
     purchases: [
       makePurchase({
         id: 'pa1',

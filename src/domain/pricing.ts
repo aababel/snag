@@ -44,6 +44,8 @@ export function createObservation(
     ...input,
     id: newId('observation', deps.token),
     recordedAt: deps.clock.nowIso(),
+    source: 'manual' as const,
+    confidence: 'owner-entered' as const,
   }
   const parsed = priceObservationSchema.safeParse(candidate)
   return parsed.success ? ok(parsed.data) : err(describeZodError(parsed.error))

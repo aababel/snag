@@ -1,5 +1,5 @@
 export type EntityKind =
-  'list' | 'product' | 'observation' | 'purchase' | 'task'
+  'list' | 'product' | 'observation' | 'check' | 'purchase' | 'task'
 
 /** Returns a fresh unique token each call; injectable so tests are deterministic. */
 export type TokenSource = () => string

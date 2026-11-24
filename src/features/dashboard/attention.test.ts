@@ -20,6 +20,8 @@ function obs(productId: string, cents: number, id: string): PriceObservation {
     observedCents: cents,
     observedOn: '2026-11-18',
     recordedAt: '2026-11-19T12:00:00.000Z',
+    source: 'manual',
+    confidence: 'owner-entered',
   }
 }
 
