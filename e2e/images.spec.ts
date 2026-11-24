@@ -58,8 +58,8 @@ test('a list finds the pictures of items that have a link and no image', async (
   await expect(ugg).toHaveAttribute('src', /images\.snag-test\.invalid/)
   await expect(ugg).toHaveAttribute('loading', 'lazy')
   await expect(ugg).toHaveAttribute('referrerpolicy', 'no-referrer')
-  await expect(page.getByRole('img')).toHaveCount(6) // six seeded links; the backpack has none
-  expect(asked).toHaveLength(6)
+  await expect(page.getByRole('img')).toHaveCount(5) // five seeded links; the bought backpack and hoodie have none
+  expect(asked).toHaveLength(5)
   expect(stray).toEqual([])
 
   // Saved: a reload shows the images without asking again for these items.
@@ -68,7 +68,7 @@ test('a list finds the pictures of items that have a link and no image', async (
     page.getByAltText('UGG Classic Ultra Mini Platform'),
   ).toBeVisible()
   await page.waitForTimeout(300)
-  expect(asked).toHaveLength(6)
+  expect(asked).toHaveLength(5)
 })
 
 test('Find image on the item form fills the field, and an entered image is never touched', async ({

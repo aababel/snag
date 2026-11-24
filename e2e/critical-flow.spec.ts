@@ -74,7 +74,7 @@ test('add an item, record a price, buy it, then export and restore', async ({
     data: { purchases: unknown[] }
   }
   expect(backup.app).toBe('snag')
-  expect(backup.data.purchases).toHaveLength(2)
+  expect(backup.data.purchases).toHaveLength(3) // backpack, hoodie, boots
 
   // 7. Wipe local data (a fresh start re-seeds), then restore from the file.
   await page.evaluate(() => localStorage.removeItem('snag:data'))
@@ -177,12 +177,12 @@ test('Purchases: spent, saved and the to-go subtraction', async ({ page }) => {
   ).toContainText('$20.00')
   await page.goto('/purchases')
 
-  // Five items remain: $603.95 - $88.00 = $515.95 at full price, and the
+  // Four items remain: $518.95 - $88.00 = $430.95 at full price, and the
   // three rows add up on screen.
   const cells = page
     .getByRole('table', { name: 'Still to buy' })
     .getByRole('cell')
-  await expect(cells.nth(0)).toHaveText('$515.95')
+  await expect(cells.nth(0)).toHaveText('$430.95')
   const full = dollars(await cells.nth(0).innerText())
   const planned = dollars(await cells.nth(1).innerText())
   const toGo = dollars(await cells.nth(2).innerText())
