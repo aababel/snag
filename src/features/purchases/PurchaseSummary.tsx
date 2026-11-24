@@ -32,7 +32,9 @@ export function PurchaseSummary({
             <dt className="text-muted">{label}</dt>
             <dd className="text-right text-ink">
               {cents === null ? (
-                <span className="text-muted">Not entered</span>
+                <span className="text-muted">
+                  {label === 'Price paid' ? 'Not recorded' : 'Not entered'}
+                </span>
               ) : (
                 <Money cents={cents} />
               )}
@@ -44,7 +46,7 @@ export function PurchaseSummary({
             Total paid
           </dt>
           <dd className="mt-1 border-t border-line pt-1 text-right text-ink">
-            <Money cents={purchaseTotalCents(purchase)} />
+            <TotalPaid purchase={purchase} />
           </dd>
         </div>
       </dl>
@@ -60,5 +62,15 @@ export function PurchaseSummary({
         <p className="mt-2 text-muted">{purchase.note}</p>
       ) : null}
     </div>
+  )
+}
+
+/** The total paid, or "Not recorded" when the price paid is unknown. */
+export function TotalPaid({ purchase }: { purchase: Purchase }) {
+  const total = purchaseTotalCents(purchase)
+  return total === null ? (
+    <span className="text-muted">Not recorded</span>
+  ) : (
+    <Money cents={total} />
   )
 }

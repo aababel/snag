@@ -96,8 +96,12 @@ export const purchaseSchema = z.object({
   productId: id,
   /** `null` when the date is not known (for example, a pre-existing purchase). */
   purchasedOn: isoDate.nullable(),
-  /** Item price paid, after any discount, before tax and shipping. */
-  paidCents: cents,
+  /**
+   * Item price paid, after any discount, before tax and shipping. `null` when
+   * the item is known to be bought but what was paid was not recorded: never
+   * guessed, and left out of every spend and savings total.
+   */
+  paidCents: cents.nullable(),
   taxCents: cents.nullable(),
   shippingCents: cents.nullable(),
   returnDeadline: isoDate.nullable(),

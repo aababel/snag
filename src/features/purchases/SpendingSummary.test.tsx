@@ -251,3 +251,15 @@ describe('Purchases shows the same figures the calculation layer produces', () =
     ])
   })
 })
+
+describe('a purchase with no recorded price paid', () => {
+  it('says so, and leaves it out of spent and saved', () => {
+    renderSummary(createSeedData(fixedClock))
+    expect(
+      screen.getByText(
+        '1 purchased item has no price paid recorded, so it is left out of what you spent and saved.',
+      ),
+    ).toBeInTheDocument()
+    expect(screen.getAllByText('$100.00').length).toBeGreaterThan(0) // the backpack only
+  })
+})

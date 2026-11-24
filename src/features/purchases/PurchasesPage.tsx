@@ -1,13 +1,12 @@
 import { Link } from 'react-router'
 import { useData } from '../../data/DataProvider'
-import { purchaseTotalCents, summarizeBudget } from '../../domain'
+import { summarizeBudget } from '../../domain'
 import { EmptyState } from '../../shared/ui/EmptyState'
-import { Money } from '../../shared/ui/Money'
 import { PageHeader } from '../../shared/ui/PageHeader'
 import { returnsClosingSoon } from '../dashboard/attention'
 import { useToday } from '../../shared/hooks/useToday'
 import { WhereYouStand } from './SpendingSummary'
-import { PurchaseSummary } from './PurchaseSummary'
+import { PurchaseSummary, TotalPaid } from './PurchaseSummary'
 
 export function PurchasesPage() {
   const { data } = useData()
@@ -83,7 +82,7 @@ export function PurchasesPage() {
                       )}
                     </h3>
                     <span className="shrink-0 text-ink">
-                      <Money cents={purchaseTotalCents(purchase)} />
+                      <TotalPaid purchase={purchase} />
                     </span>
                   </div>
                   <PurchaseSummary

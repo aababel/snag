@@ -45,7 +45,7 @@ Use exact variants. Nordstrom is the preferred UGG retailer. The app must eventu
 |---|------|---------|----------|-----------|--------|--------|
 | 0 | Supreme Fleece Backpack | — | — | $100.00 | — | Purchased, $100 paid |
 | 1 | UGG Classic Ultra Mini Platform | Chestnut, women's 7 | Nordstrom (preferred) | $174.95 | $145 | Unpurchased |
-| 2 | Aritzia Cozy Sweatfleece Perfect Hoodie | Heather Chrome, Small | — | $85.00 | $68 | Unpurchased |
+| 2 | Aritzia Cozy Sweatfleece MEGA Fit Hoodie | Heather Chrome, Small | Aritzia | — (unconfirmed) | — | Purchased, price paid not recorded (2026-11-23; it was the Perfect Fit hoodie at $85.00 / $68 until then) |
 | 3 | SKIMS Cotton Fleece Long Short | Light Heather Grey, Small | — | $68.00 | $54 | Unpurchased |
 | 4 | KAYALI Yum Boujee Marshmallow \| 81 | 3.4 oz / 100 mL | — | $150.00 | $120 | Unpurchased |
 | 5 | Revice TLC Jeans | Optical White, size 26 | — | $88.00 | $55 | Unpurchased |
@@ -53,9 +53,10 @@ Use exact variants. Nordstrom is the preferred UGG retailer. The app must eventu
 
 Expected totals (use as test fixtures; integer cents):
 
-- Total at reference prices, incl. backpack: **$703.95** (70395)
-- Remaining purchase estimate, excl. tax and shipping: **$603.95** (60395)
-- Target-price total, incl. backpack: **$571.00** (57100)
+- Total at reference prices, incl. backpack, excl. the hoodie (no reference price): **$618.95** (61895)
+- Remaining purchase estimate, excl. tax and shipping: **$518.95** (51895)
+- Target-price total, incl. backpack: **$503.00** (50300)
+- Spent: **$100.00** (the hoodie's price paid is unknown and adds nothing)
 
 ## Budget, Purchases and lists (added 2026-11-20)
 

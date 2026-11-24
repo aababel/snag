@@ -39,12 +39,14 @@ const envelopeOf = (data: SnagData): Envelope =>
   JSON.parse(createExport(data, NOW)) as Envelope
 
 /** Rewrites a current export as an older schema would have written it. */
-function asSchema(version: 1 | 2 | 3 | 4, data: SnagData): string {
+function asSchema(version: 1 | 2 | 3 | 4 | 5, data: SnagData): string {
   const file = envelopeOf(data)
   file.schemaVersion = version
   if (version < 4) {
     // Before schema 4 a purchase held an item price and a discount.
     file.data.purchases = file.data.purchases.map((p: Record<string, any>) => {
+      // An unknown price paid did not exist then; the record stays as it is.
+      if (p.paidCents === null) return p
       const { paidCents, ...rest } = p
       return { ...rest, itemCents: paidCents, discountCents: null }
     })
@@ -63,7 +65,7 @@ function rejection(text: string): string {
 }
 
 describe('export then import across schema versions', () => {
-  it.each([1, 2, 3, 4] as const)(
+  it.each([1, 2, 3, 4, 5] as const)(
     'a schema %i backup of a fuller dataset imports to the current shape',
     (version) => {
       const data = richData()
@@ -74,7 +76,7 @@ describe('export then import across schema versions', () => {
     },
   )
 
-  it.each([1, 2, 3, 4] as const)(
+  it.each([1, 2, 3, 4, 5] as const)(
     'a schema %i backup of the plain seed imports to the current shape',
     (version) => {
       const data = createSeedData(fixedClock)
@@ -100,6 +102,7 @@ describe('export then import across schema versions', () => {
         taxCents: 500,
         shippingCents: 300,
       },
+      ...file.data.purchases.slice(1), // the hoodie, price paid unknown
     ]
     const result = parseImport(JSON.stringify(file), TODAY)
     if (!result.ok) throw new Error(result.error)

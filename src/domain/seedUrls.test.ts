@@ -6,8 +6,8 @@ import { createSeedData, SEED_PRODUCT_IDS } from './seed'
 const EXPECTED: Record<string, string | undefined> = {
   [SEED_PRODUCT_IDS.ugg]:
     'https://www.nordstrom.com/s/ugg-classic-ultra-mini-platform-boot-women/7267060?origin=keywordsearch-personalizedsort&breadcrumb=Home%2FAll+Results&color=44444ASMBS',
-  [SEED_PRODUCT_IDS.hoodie]:
-    'https://www.aritzia.com/us/en/product/cozy-sweatfleece-perfect-hoodie/116209.html?color=4425',
+  // The MEGA Fit link has not been supplied; the Perfect Hoodie link is gone.
+  [SEED_PRODUCT_IDS.hoodie]: undefined,
   [SEED_PRODUCT_IDS.shorts]:
     'https://skims.com/products/cotton-fleece-long-short-light-heather-grey',
   [SEED_PRODUCT_IDS.perfume]:
@@ -20,7 +20,7 @@ const EXPECTED: Record<string, string | undefined> = {
 }
 
 describe('seed product links', () => {
-  it('gives each product exactly its link, and the purchased backpack none', () => {
+  it('gives each product exactly its link, and the purchased backpack and hoodie none', () => {
     const { products } = createSeedData(fixedClock)
     expect(products).toHaveLength(Object.keys(EXPECTED).length)
     for (const product of products) {

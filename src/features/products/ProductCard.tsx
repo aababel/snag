@@ -128,7 +128,13 @@ function PurchasedCard({
           <h3 className="font-serif text-lg text-ink">{product.name}</h3>
           {meta ? <p className="text-sm text-muted">{meta}</p> : null}
           <p className="mt-2 text-sm text-ink">
-            Paid <Money cents={purchase.paidCents} />
+            {purchase.paidCents === null ? (
+              'Price paid not recorded'
+            ) : (
+              <>
+                Paid <Money cents={purchase.paidCents} />
+              </>
+            )}
           </p>
           {saving ? <p className="text-sm text-muted">{saving}</p> : null}
           {purchase.purchasedOn ? (

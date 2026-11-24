@@ -3,6 +3,7 @@ import {
   addSuggestionDiscountDefault,
   backfillSeedLinks,
   pricePaidFromItemAndDiscount,
+  allowUnknownPricePaid,
 } from './migrations'
 import { createSeedData, SEED_PRODUCT_IDS } from './seed'
 
@@ -32,12 +33,12 @@ describe('backfillSeedLinks (schema 1 to 2)', () => {
     const result = productsOf(
       backfillSeedLinks(
         dataWith([
-          { id: SEED_PRODUCT_IDS.hoodie, url: '' },
+          { id: SEED_PRODUCT_IDS.ugg, url: '' },
           { id: SEED_PRODUCT_IDS.shorts, url: '   ' },
         ]),
       ),
     )
-    expect(result[0]?.url).toBe(seedUrl(SEED_PRODUCT_IDS.hoodie))
+    expect(result[0]?.url).toBe(seedUrl(SEED_PRODUCT_IDS.ugg))
     expect(result[1]?.url).toBe(seedUrl(SEED_PRODUCT_IDS.shorts))
   })
 
@@ -208,5 +209,20 @@ describe('pricePaidFromItemAndDiscount (schema 3 to 4)', () => {
     const copy = JSON.parse(JSON.stringify(data))
     pricePaidFromItemAndDiscount(data)
     expect(data).toEqual(copy)
+  })
+})
+
+describe('allowUnknownPricePaid (schema 4 to 5)', () => {
+  it('passes schema 4 data through unchanged, including a price paid of $0', () => {
+    const data = {
+      purchases: [{ id: 'purchase_a', paidCents: 0 }],
+      products: [],
+    }
+    expect(allowUnknownPricePaid(data)).toEqual(data)
+  })
+
+  it('leaves shapes it does not understand for the validator', () => {
+    expect(allowUnknownPricePaid('nope')).toBe('nope')
+    expect(allowUnknownPricePaid(null)).toBeNull()
   })
 })

@@ -53,6 +53,16 @@ export function addSuggestionDiscountDefault(data: unknown): unknown {
   }
 }
 
+/**
+ * Schema 4 to 5. `paidCents` on a purchase may now be `null` (bought, price not
+ * recorded). Every schema 4 record is already valid in the new shape, so the
+ * data passes through unchanged; the step exists so an older build, which
+ * cannot read a `null` price, refuses version 5 data instead of misreading it.
+ */
+export function allowUnknownPricePaid(data: unknown): unknown {
+  return data
+}
+
 function isCentsNumber(value: unknown): value is number {
   return typeof value === 'number' && Number.isSafeInteger(value) && value >= 0
 }

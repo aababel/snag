@@ -13,10 +13,10 @@ describe('Home (shopping actions only)', () => {
   it('shows today and what needs attention, and nothing about money spent', async () => {
     renderApp('/')
     await screen.findByRole('heading', { name: 'Home', level: 1 })
-    // Six unpurchased items have no price yet.
+    // Five unpurchased items have no price yet.
     expect(
       screen.getAllByText('No price recorded yet. Add one you have seen.'),
-    ).toHaveLength(6)
+    ).toHaveLength(5)
     expect(screen.getByText(/Nothing due today/)).toBeInTheDocument()
     // Purchase information lives on the Purchases tab only.
     for (const gone of [
@@ -125,8 +125,8 @@ describe('recording a purchase', () => {
   })
 
   it('has no discount field and does not prefill the price paid', async () => {
-    renderApp(productPath(SEED_PRODUCT_IDS.hoodie))
-    await screen.findByRole('heading', { name: /Aritzia/, level: 1 })
+    renderApp(productPath(SEED_PRODUCT_IDS.shorts))
+    await screen.findByRole('heading', { name: /SKIMS/, level: 1 })
     // Even with a price you have seen, the price paid starts empty.
     type('Price you saw', '70')
     fireEvent.click(screen.getByRole('button', { name: 'Save price' }))
@@ -135,36 +135,36 @@ describe('recording a purchase', () => {
     expect(screen.queryByLabelText(/discount/i)).not.toBeInTheDocument()
     const paid = screen.getByLabelText('Price you paid')
     expect(paid).toHaveValue('')
-    expect(paid).toHaveAccessibleDescription(/Reference price: \$85\.00/)
+    expect(paid).toHaveAccessibleDescription(/Reference price: \$68\.00/)
   })
 
   it('shows the saving live: saved, exactly the reference, and over it', async () => {
-    renderApp(productPath(SEED_PRODUCT_IDS.hoodie)) // reference $85.00
-    await screen.findByRole('heading', { name: /Aritzia/, level: 1 })
+    renderApp(productPath(SEED_PRODUCT_IDS.shorts)) // reference $68.00
+    await screen.findByRole('heading', { name: /SKIMS/, level: 1 })
     fireEvent.click(screen.getByRole('button', { name: 'Mark as purchased' }))
 
-    type('Price you paid', '68')
+    type('Price you paid', '54')
     expect(
       screen.getByText(
-        'You saved $17.00 compared to the $85.00 reference price',
+        'You saved $14.00 compared to the $68.00 reference price',
       ),
     ).toBeInTheDocument()
-    type('Price you paid', '85')
+    type('Price you paid', '68')
     expect(
-      screen.getByText('You paid the $85.00 reference price, so nothing saved'),
+      screen.getByText('You paid the $68.00 reference price, so nothing saved'),
     ).toBeInTheDocument()
-    type('Price you paid', '89.50')
+    type('Price you paid', '72.50')
     expect(
-      screen.getByText('$4.50 over the $85.00 reference price'),
+      screen.getByText('$4.50 over the $68.00 reference price'),
     ).toBeInTheDocument()
   })
 
   it('announces the saving politely to screen readers', async () => {
-    renderApp(productPath(SEED_PRODUCT_IDS.hoodie))
-    await screen.findByRole('heading', { name: /Aritzia/, level: 1 })
+    renderApp(productPath(SEED_PRODUCT_IDS.shorts))
+    await screen.findByRole('heading', { name: /SKIMS/, level: 1 })
     fireEvent.click(screen.getByRole('button', { name: 'Mark as purchased' }))
-    type('Price you paid', '68')
-    const live = screen.getByText(/You saved \$17\.00/)
+    type('Price you paid', '54')
+    const live = screen.getByText(/You saved \$14\.00/)
     expect(live).toHaveAttribute('aria-live', 'polite')
   })
 
@@ -184,19 +184,19 @@ describe('recording a purchase', () => {
   })
 
   it('records the price paid as typed, with the saving on the purchase', async () => {
-    renderApp(productPath(SEED_PRODUCT_IDS.hoodie))
-    await screen.findByRole('heading', { name: /Aritzia/, level: 1 })
+    renderApp(productPath(SEED_PRODUCT_IDS.shorts))
+    await screen.findByRole('heading', { name: /SKIMS/, level: 1 })
     fireEvent.click(screen.getByRole('button', { name: 'Mark as purchased' }))
-    type('Price you paid', '68')
+    type('Price you paid', '54')
     fireEvent.click(screen.getByRole('button', { name: 'Record purchase' }))
     const heading = await screen.findByRole('heading', {
       name: 'Your purchase',
     })
     const summary = heading.parentElement as HTMLElement
     expect(within(summary).getByText('Price paid')).toBeInTheDocument()
-    expect(within(summary).getAllByText('$68.00').length).toBeGreaterThan(0)
+    expect(within(summary).getAllByText('$54.00').length).toBeGreaterThan(0)
     expect(
-      within(summary).getByText(/You saved \$17\.00 compared to/),
+      within(summary).getByText(/You saved \$14\.00 compared to/),
     ).toBeInTheDocument()
   })
 })

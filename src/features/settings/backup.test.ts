@@ -1,4 +1,5 @@
 import { createSeedData, SEED_PRODUCT_IDS, type SnagData } from '../../domain'
+import { SCHEMA_VERSION } from '../../app/appStore'
 import { fixedClock, makeObservation } from '../../shared/test/factories'
 import {
   createExport,
@@ -26,7 +27,7 @@ describe('export and import round trip', () => {
     >
     expect(file).toMatchObject({
       app: 'snag',
-      schemaVersion: 4,
+      schemaVersion: SCHEMA_VERSION,
       exportedAt: NOW,
     })
     expect(exportFilename('2026-11-19')).toBe('snag-backup-2026-11-19.json')
@@ -104,9 +105,9 @@ describe('parseImport rejects bad files with a reason and without throwing', () 
       string,
       unknown
     >
-    expect(reason(JSON.stringify({ ...file, schemaVersion: 5 }))).toMatch(
-      /newer version/,
-    )
+    expect(
+      reason(JSON.stringify({ ...file, schemaVersion: SCHEMA_VERSION + 1 })),
+    ).toMatch(/newer version/)
     expect(reason(JSON.stringify({ ...file, schemaVersion: 0 }))).toMatch(
       /not a Snag backup/,
     )
@@ -152,7 +153,7 @@ describe('parseImport rejects bad files with a reason and without throwing', () 
 describe('describeData', () => {
   it('counts with correct plurals', () => {
     expect(describeData(seed())).toBe(
-      '1 list, 7 items, 0 prices, 1 purchase, 0 tasks',
+      '1 list, 7 items, 0 prices, 2 purchases, 0 tasks',
     )
   })
 })
@@ -234,7 +235,10 @@ describe('parseImport rejects data that is valid in shape but implausible', () =
     file.schemaVersion = 3
     const rest = { ...file.data.purchases[0] }
     delete rest.paidCents
-    file.data.purchases = [{ ...rest, itemCents: 0, discountCents: 100 }]
+    file.data.purchases = [
+      { ...rest, itemCents: 0, discountCents: 100 },
+      ...file.data.purchases.slice(1), // the hoodie, price paid unknown
+    ]
     const result = parseImport(JSON.stringify(file), TODAY)
     if (!result.ok) throw new Error(result.error)
     const [purchase] = result.value.data.purchases

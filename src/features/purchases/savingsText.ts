@@ -7,8 +7,11 @@ import { formatMoney, type Cents } from '../../domain/money'
  */
 export function describeSavings(
   referenceCents: Cents | null,
-  paidCents: Cents,
+  paidCents: Cents | null,
 ): string {
+  if (paidCents === null) {
+    return "The price paid was not recorded, so savings can't be calculated"
+  }
   const delta = signedSavingsCents(referenceCents, paidCents)
   if (delta === null || referenceCents === null) {
     return "No reference price set, so savings can't be calculated"
@@ -29,8 +32,9 @@ export function describeSavings(
  */
 export function describePurchasedSaving(
   referenceCents: Cents | null,
-  paidCents: Cents,
+  paidCents: Cents | null,
 ): string | null {
+  if (paidCents === null) return null
   const delta = signedSavingsCents(referenceCents, paidCents)
   if (delta === null || referenceCents === null) return null
   if (delta > 0) {

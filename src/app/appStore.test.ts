@@ -37,8 +37,8 @@ function v1Data(url?: string) {
 }
 
 describe('app store schema 1 to 2', () => {
-  it('is at schema version 4', () => {
-    expect(SCHEMA_VERSION).toBe(4)
+  it('is at schema version 5', () => {
+    expect(SCHEMA_VERSION).toBe(5)
   })
 
   it('backfills a saved product link on read without writing', async () => {
@@ -135,7 +135,10 @@ describe('app store schema 3 to 4', () => {
     return {
       ...seed,
       products: [
-        ...seed.products.filter((p) => p.id !== 'product_a'),
+        // The seed's hoodie is bought; this legacy data had no such purchase.
+        ...seed.products.filter(
+          (p) => p.id !== 'product_a' && p.id !== SEED_PRODUCT_IDS.hoodie,
+        ),
         {
           id: 'product_a',
           listId: seed.lists[0]?.id,
@@ -203,5 +206,30 @@ describe('app store schema 3 to 4', () => {
     const [p] = read.value.purchases
     expect(p?.paidCents).toBe(0)
     expect(p?.note).toMatch(/discount.*larger than the item price/i)
+  })
+})
+
+describe('app store schema 4 to 5', () => {
+  it('loads saved schema 4 data as it was and writes nothing', async () => {
+    const adapter = createMemoryAdapter()
+    // What a phone holds today: the old seed, hoodie unbought, every price known.
+    const seed = createSeedData(fixedClock)
+    const data = {
+      ...seed,
+      products: seed.products.map((p) =>
+        p.id === SEED_PRODUCT_IDS.hoodie
+          ? { ...p, status: 'wanted', referenceCents: 8500 }
+          : p,
+      ),
+      purchases: seed.purchases.filter(
+        (p) => p.productId !== SEED_PRODUCT_IDS.hoodie,
+      ),
+    }
+    const raw = JSON.stringify({ schemaVersion: 4, data })
+    await adapter.set('snag:data', raw)
+    const read = await createAppStore(adapter).read('data', validate)
+    if (!read.ok || !read.value) throw new Error('read failed')
+    expect(read.value).toEqual(data)
+    expect(await adapter.get('snag:data')).toEqual({ ok: true, value: raw })
   })
 })
