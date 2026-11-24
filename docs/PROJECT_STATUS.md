@@ -29,6 +29,8 @@ React 19, strict TypeScript, Vite, Tailwind 4, react-router, zod, lucide-react, 
 
 ## Recent Changes
 
+2026-11-23 (branch `feat/supabase-sync`): optional Supabase cloud sync (schema and RLS migration, email-link auth, local-first engine, first sign-in flows, status UI). Local-only behaviour is unchanged when no Supabase settings are present. **UNVERIFIED against a real project** until the owner applies the migration (`docs/SUPABASE_SETUP.md`). Scheduled price checks are only a PROPOSED ADR.
+
 2026-11-23 (branch `feat/auto-price-check`): hoodie correction (MEGA Fit, bought, price paid unknown; schema 5); user-triggered auto price check (`/api/check-price`, Check price, Check all, schema 6 provenance and check log). 941 unit tests and 128 e2e runs pass locally. The deployed function is unverified. See `CHANGELOG.md`, `docs/QA_LOG.md`, `docs/SESSION_HANDOFF.md`.
 
 2026-11-20 (branch `feat/day2-polish`, one PR): automatic budget; purchase information only on Purchases (with Returns closing soon); Calendar merged into Home; Spent and Saved per list; purchased cards show what was paid; automatic product images through `/api/link-preview`, Snag's first server-side piece. See `CHANGELOG.md`, `docs/DECISIONS.md` and `docs/SESSION_HANDOFF.md`.

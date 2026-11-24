@@ -60,10 +60,12 @@ _Last updated: 2026-11-20. Milestone-based; check items only when verified compl
 
 - [x] Auto price check, pulled forward on 2026-11-23 (user-triggered Check price / Check all, `/api/check-price`, schema 6; unit, component, runtime and mocked e2e tests; see DECISIONS). Not verified: the deployed Vercel function, and retailer behaviour from Vercel's network.
 
+- [x] Cross-device sync with Supabase, pulled forward on 2026-11-23 (schema and RLS migration, auth, local-first sync engine, first sign-in choices, status UI; unit, component and mocked-backend e2e tests; SQL and RLS run on a local Postgres engine). **UNVERIFIED against the real Supabase project**: apply the migration and follow `docs/SUPABASE_SETUP.md`.
+
 ## Backlog / Future
 
 - [ ] Before Black Friday: enable the deployed check on the preview, try one item, set `PRICE_CHECK_ALLOWED_HOSTS`.
-- [ ] Scheduled checks, alerts and a durable rate limit (need storage; Supabase is the planned path).
+- [ ] Scheduled checks (PROPOSED in DECISIONS: Vercel cron plus the secret key server-side), alerts, and a durable rate limit.
 - [ ] Edit a recorded purchase (needed to fill in the hoodie's price paid without undo and re-record).
 
 Images backlog (not built):
@@ -81,4 +83,4 @@ Calendar backlog (found 2026-11-20; not built):
 - [ ] Past activity. Acceptance: a completed task shows when it was completed; "Done" is ordered newest first by completion time; the list is limited (for example the last 30 days) with a way to see more; empty state when nothing is done.
 - [ ] Selected day follows the date. (Now on Home.) Acceptance: if the page is left open past local midnight and the selected day is still the old "today", it moves to the new today; if the user picked another day it is left alone; a test with the injected clock covers it.
 
-AI price prediction, push notifications, accounts, external shopping integrations, Supabase sync, CHANGELOG/ADR upkeep.
+AI price prediction, push notifications, accounts, external shopping integrations, CHANGELOG/ADR upkeep.
