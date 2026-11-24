@@ -1,4 +1,5 @@
 import { useLocation } from 'react-router'
+import { SyncSection } from '../../sync/SyncSection'
 import { PageHeader } from '../../shared/ui/PageHeader'
 import { BudgetSettings } from './BudgetSettings'
 import { DataTransfer } from './DataTransfer'
@@ -20,6 +21,7 @@ export function SettingsPage() {
     <>
       <PageHeader title="Settings" />
       <BudgetSettings focusBudget={focusBudget} />
+      <SyncSection />
       <DataTransfer />
       <section aria-labelledby="appearance-heading" className="max-w-prose">
         <h2 id="appearance-heading" className="font-serif text-lg text-ink">

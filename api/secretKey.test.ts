@@ -14,6 +14,13 @@ const SECRET_PATTERNS = [
   new RegExp(`SUPABASE_${'SECRET'}`, 'i'),
   new RegExp(`SUPABASE_${'SERVICE'}`, 'i'),
 ]
+// supabase-js itself contains the bare prefix text (it recognises key types),
+// so in the built bundle only an actual key value counts: the prefix followed
+// by a long token.
+const BUNDLE_PATTERNS = [
+  new RegExp(`sb_${'secret'}_[A-Za-z0-9_-]{16,}`),
+  ...SECRET_PATTERNS.slice(1),
+]
 
 function files(dir: string): string[] {
   return readdirSync(dir).flatMap((name) => {
@@ -40,8 +47,16 @@ describe('no secret key in the client', () => {
     const offenders = targets
       .filter((f) => /\.(js|css|html|map)$/.test(f))
       .filter((f) =>
-        SECRET_PATTERNS.some((re) => re.test(readFileSync(f, 'utf8'))),
+        BUNDLE_PATTERNS.some((re) => re.test(readFileSync(f, 'utf8'))),
       )
     expect(offenders).toEqual([])
+  })
+
+  it('the bundle pattern does catch a real-looking key', () => {
+    const fake = `sb_${'secret'}_` + 'a'.repeat(32)
+    expect(BUNDLE_PATTERNS.some((re) => re.test(fake))).toBe(true)
+    expect(
+      BUNDLE_PATTERNS.some((re) => re.test('e.startsWith(`sb_secret_`)')),
+    ).toBe(false)
   })
 })

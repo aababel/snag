@@ -201,7 +201,7 @@ test('automatic budget: labelled, links to the budget field, and replaced by you
   await page.getByLabel('Total budget').fill('2000')
   await page.getByRole('button', { name: 'Save settings' }).click()
   await expect(
-    page.getByRole('status').filter({ hasText: 'Saved' }),
+    page.getByRole('status').filter({ hasText: /^Saved\.$/ }),
   ).toBeVisible()
 
   await page.goto('/purchases')

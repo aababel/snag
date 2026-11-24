@@ -23,5 +23,12 @@ export default defineConfig({
     command: `npm run dev -- --port ${PORT} --strictPort`,
     url: `http://localhost:${PORT}`,
     reuseExistingServer: !process.env.CI,
+    // Tests never talk to a real Supabase project: the app is pointed at a
+    // placeholder address that the specs intercept. (Process variables win over
+    // a developer's .env.local.)
+    env: {
+      VITE_SUPABASE_URL: 'https://snag-mock.example.test',
+      VITE_SUPABASE_PUBLISHABLE_KEY: 'sb_publishable_mock_key_for_tests',
+    },
   },
 })

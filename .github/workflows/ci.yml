@@ -27,6 +27,8 @@ jobs:
       - run: npm run format:check
       - run: npm test
       - run: npm run build
+      # After the build, the same test also scans dist/ for a secret key.
+      - run: npx vitest run api/secretKey.test.ts
 
   e2e:
     runs-on: ubuntu-latest

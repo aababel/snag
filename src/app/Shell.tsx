@@ -1,4 +1,5 @@
 import { NavLink, Outlet } from 'react-router'
+import { SyncBadge } from '../sync/SyncBadge'
 import { useSaveFoundImages } from '../features/products/useAutoImages'
 import { NAV_ITEMS } from './nav'
 
@@ -43,6 +44,7 @@ export function Shell() {
         className="px-safe-gutter pt-safe pb-safe-tabbar lg:px-8 lg:pt-10 lg:pb-12"
       >
         <div className="mx-auto max-w-page">
+          <SyncBadge />
           <Outlet />
         </div>
       </main>
