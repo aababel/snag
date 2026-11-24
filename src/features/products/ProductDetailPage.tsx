@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router'
 import { useData } from '../../data/DataProvider'
 import {
@@ -9,6 +9,7 @@ import {
 } from '../../data/mutations'
 import {
   AVAILABILITY,
+  confidenceLabel,
   historyFor,
   recommend,
   type Availability,
@@ -23,6 +24,7 @@ import { SelectField } from '../../shared/ui/Field'
 import { Money } from '../../shared/ui/Money'
 import { PurchaseSection } from '../purchases/PurchaseSection'
 import { ObservationForm } from './ObservationForm'
+import { PriceCheckPanel } from './PriceCheckPanel'
 import { PriceChart } from './PriceChart'
 import { ProductImage } from './ProductImage'
 import { useAutoImages } from './useAutoImages'
@@ -43,6 +45,7 @@ export function ProductDetailPage() {
   const navigate = useNavigate()
   const today = useToday()
   const [deleteError, setDeleteError] = useState<string | null>(null)
+  const manualFormRef = useRef<HTMLElement>(null)
   const shown = data.products.find(
     (p) => p.id === productId && p.listId === listId,
   )
@@ -64,7 +67,13 @@ export function ProductDetailPage() {
 
   const list = data.lists.find((l) => l.id === product.listId)
   const history = historyFor(product.id, data.observations)
-  const verdict = recommend(product, data.observations, data.settings, today)
+  const verdict = recommend(
+    product,
+    data.observations,
+    data.settings,
+    today,
+    data.priceChecks,
+  )
   const meta = productMeta(product)
   const canObserve = product.status === 'wanted'
 
@@ -93,6 +102,7 @@ export function ProductDetailPage() {
                 data.observations,
                 data.settings,
                 today,
+                data.priceChecks,
               )}
             />
           </div>
@@ -157,6 +167,12 @@ export function ProductDetailPage() {
                   <td className="py-2 pr-4">{formatDate(o.observedOn)}</td>
                   <td className="py-2 pr-4">
                     <Money cents={o.observedCents} />
+                    <span className="block text-xs text-muted">
+                      {confidenceLabel(o)}
+                      {o.pageAvailability === 'out-of-stock'
+                        ? '; page says out of stock'
+                        : ''}
+                    </span>
                   </td>
                   <td className="py-2 text-muted [overflow-wrap:anywhere]">
                     {[o.retailer, o.note].filter(Boolean).join(', ') || '—'}
@@ -175,7 +191,23 @@ export function ProductDetailPage() {
       </section>
 
       {canObserve ? (
-        <section aria-labelledby="add-price-heading" className="mb-10">
+        <PriceCheckPanel
+          product={product}
+          checks={data.priceChecks}
+          onEnterManually={() => {
+            const input = manualFormRef.current?.querySelector('input')
+            input?.scrollIntoView({ block: 'center' })
+            input?.focus()
+          }}
+        />
+      ) : null}
+
+      {canObserve ? (
+        <section
+          ref={manualFormRef}
+          aria-labelledby="add-price-heading"
+          className="mb-10"
+        >
           <h2
             id="add-price-heading"
             className="mb-3 font-serif text-xl text-ink"

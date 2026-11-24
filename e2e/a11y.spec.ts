@@ -52,7 +52,9 @@ for (const scheme of ['light', 'dark'] as const) {
         await page.getByLabel('Price you saw').fill(price)
         await page.getByLabel('Date you saw it').fill(date)
         await page.getByRole('button', { name: 'Save price' }).click()
-        await expect(page.getByRole('status')).toHaveText('Price saved.')
+        await expect(
+          page.getByRole('status').filter({ hasText: 'Price saved.' }),
+        ).toHaveText('Price saved.')
       }
       await page.getByRole('button', { name: 'Mark as purchased' }).click()
       await expect(page.getByLabel('Price you paid')).toBeVisible()

@@ -82,7 +82,9 @@ test('keyboard only: add an item, record a price, buy it', async ({ page }) => {
   await page.getByLabel('Price you saw').focus()
   await page.keyboard.type('75')
   await page.keyboard.press('Enter') // submits the form
-  await expect(page.getByRole('status')).toHaveText('Price saved.')
+  await expect(
+    page.getByRole('status').filter({ hasText: 'Price saved.' }),
+  ).toHaveText('Price saved.')
 
   // Opening the form puts focus in the price paid, which starts empty.
   await press(page.getByRole('button', { name: 'Mark as purchased' }))

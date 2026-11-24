@@ -109,7 +109,7 @@ describe('adding an item and a price', () => {
       type('Date you saw it', date)
       fireEvent.click(screen.getByRole('button', { name: 'Save price' }))
       await waitFor(() =>
-        expect(screen.getByRole('status')).toHaveTextContent('Price saved.'),
+        expect(screen.getByText('Price saved.')).toBeInTheDocument(),
       )
     }
     expect(screen.getAllByRole('row')).toHaveLength(3) // header + two prices
