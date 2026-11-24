@@ -8,7 +8,13 @@ export default defineConfig({
     globals: true,
     // Date logic is local-time logic; pin the zone so tests are the same on a
     // laptop and in CI. Los Angeles has daylight-saving changes to exercise.
-    env: { TZ: 'America/Los_Angeles' },
+    // Tests never read a developer's .env.local: Supabase is always "not
+    // configured" unless a test passes its own settings.
+    env: {
+      TZ: 'America/Los_Angeles',
+      VITE_SUPABASE_URL: '',
+      VITE_SUPABASE_PUBLISHABLE_KEY: '',
+    },
     environment: 'jsdom',
     exclude: ['e2e/**', 'node_modules/**'],
     coverage: {
