@@ -42,6 +42,7 @@ async function sourceFiles(dir: string): Promise<string[]> {
 
 let tmp = ''
 let handlerUrl = ''
+let priceUrl = ''
 
 beforeAll(async () => {
   tmp = await mkdtemp(join(tmpdir(), 'snag-api-'))
@@ -63,6 +64,7 @@ beforeAll(async () => {
     await writeFile(target, output)
   }
   handlerUrl = pathToFileURL(join(tmp, 'api', 'link-preview.js')).href
+  priceUrl = pathToFileURL(join(tmp, 'api', 'check-price.js')).href
 })
 
 afterAll(async () => {
@@ -127,6 +129,49 @@ describe('the compiled api/ folder, run the way Vercel runs it (real Node, ES mo
     expect(result.status).toBe(200)
     expect(result.type).toMatch(/^application\/json/)
     expect(result.body).toEqual({ imageUrl: null, reason: expect.any(String) })
+  })
+
+  it('check-price loads too, and answers a request with no url as typed JSON', async () => {
+    const run = await runInNode(`
+      const { GET } = await import(${JSON.stringify(priceUrl)})
+      const r = await GET(new Request('https://snag.example/api/check-price'))
+      console.log(JSON.stringify({ status: r.status, type: r.headers.get('content-type'), body: await r.json() }))
+    `)
+    expect(run.err).not.toMatch(/ERR_MODULE_NOT_FOUND/)
+    expect(run.code, run.err).toBe(0)
+    const result = JSON.parse(run.out)
+    expect(result.status).toBe(400)
+    expect(result.type).toMatch(/^application\/json/)
+    expect(result.body).toEqual({
+      ok: false,
+      kind: 'invalid-url',
+      reason: expect.any(String),
+    })
+  })
+
+  it('check-price reads a price from a page through the compiled code', async () => {
+    const run = await runInNode(`
+      const { handleCheckPrice } = await import(${JSON.stringify(priceUrl)})
+      const { createRateLimiter } = await import(${JSON.stringify(priceUrl.replace('check-price.js', '_lib/rateLimit.js'))})
+      const page = '<script type="application/ld+json">{"@type":"Product","offers":{"@type":"Offer","price":"68.00","priceCurrency":"USD"}}</script>'
+      const r = await handleCheckPrice(
+        new Request('https://snag.example/api/check-price?url=' + encodeURIComponent('https://shop.example.com/p')),
+        {
+          resolve: async () => ['93.184.216.34'],
+          fetchOnce: async (url) => url.pathname === '/robots.txt'
+            ? { status: 404, contentType: 'text/plain', location: null, body: '' }
+            : { status: 200, contentType: 'text/html', location: null, body: page },
+          allowedHosts: null,
+        },
+        createRateLimiter({ limit: 5, windowMs: 1000 }),
+      )
+      console.log(JSON.stringify(await r.json()))
+    `)
+    expect(run.code, run.err).toBe(0)
+    expect(JSON.parse(run.out)).toMatchObject({
+      ok: true,
+      price: { priceCents: 6800, variant: 'not-confirmed' },
+    })
   })
 
   it('uses a throwaway folder outside the repo (removed afterwards)', () => {
