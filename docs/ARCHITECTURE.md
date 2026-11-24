@@ -71,6 +71,10 @@ Schemas are the source of truth; TypeScript types are inferred from them.
 - **Routing:** `vercel.json` rewrites every path except `/api/...` to the app.
 - **Deploy check:** after each deploy open `/api/link-preview?url=https://example.com` on the live site; expected JSON with `imageUrl: null`. Relative imports inside `api/` need a `.js` extension (the package is `"type": "module"`; Node's ES module loader does not add one). `api/_lib/runtime.test.ts` compiles `api/` to a temporary folder and runs it in a real Node process to catch this.
 
+## Server-side piece: `/api/check-price`
+
+User-triggered only (a button, never a schedule). `api/_lib/priceParsers.ts` is pure (HTML in; cents, availability, variant label or a typed failure out) with pluggable strategies, tested against small fixtures in `api/_lib/fixtures/`. `api/_lib/priceCheck.ts` does the one fetch, reusing the link preview's SSRF boundary (`linkPreview.ts`: https only, public addresses only, pinned DNS, redirects revalidated) and adding robots.txt (`robots.ts`), an honest User-Agent, size and time caps, and a typed "blocked" outcome with no retry. `api/check-price.ts` adds an in-memory per-caller rate limit (best effort on serverless; see DECISIONS). The browser (`src/features/products/priceCheck*.ts`) validates the answer, and `recordPriceCheck` appends a price observation (`source: 'auto'`, a confidence label, the page checked) and a line to the check log (`priceChecks`). Variant honesty: "matched" only when the linked `?variant=` id appears on exactly one JSON-LD offer. The recommendation uses automatic prices like any other, keeps the last good price when the newest check failed (stale), and says when it rests on an unconfirmed variant.
+
 ## UI
 
 - Tokens (colors, type scale, radii, layout sizes) are defined once in `src/app/index.css`; colors are CSS variables switched by `<html data-theme>`, so components do not need `dark:` variants. See `docs/DESIGN.md`.
