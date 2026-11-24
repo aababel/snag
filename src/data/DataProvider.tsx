@@ -130,6 +130,9 @@ export function DataProvider({ children }: { children: ReactNode }) {
         }
         const applied = mutation(fresh.value, realDeps)
         if (!applied.ok) return err(applied.error)
+        // The very same object back means "nothing to change" (sync uses this
+        // when the cloud and this device already agree): no write, no re-render.
+        if (applied.value.data === fresh.value) return ok(applied.value.value)
         const written = await store.write(DATA_KEY, applied.value.data)
         if (!written.ok) {
           const message = describeStorageError(written.error)

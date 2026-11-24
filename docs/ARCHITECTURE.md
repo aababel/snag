@@ -60,7 +60,7 @@ Schemas are the source of truth; TypeScript types are inferred from them.
 - Keys: `data` (the whole `SnagData` document) and `theme` (device preference, mirrored by the inline script in `index.html` to avoid a flash).
 - `data/mutations.ts`: every change is a pure `Mutation` (data in, data and value out, or an error string). Each result is re-validated as a whole.
 - `data/DataProvider.tsx`: loads and validates on start; first run writes the Christmas 2026 seed; applies mutations one at a time, saves, and only then updates the screen; shows loading, error (retry, guarded reset), and save-failure states. Unreadable data is never overwritten automatically.
-- Two tabs: the provider listens for `storage`, focus and visibility changes and reloads, and each commit is applied to freshly read data, so changes do not overwrite each other. A write from another tab can still land between a commit's read and write (localStorage has no compare-and-swap). Not handled: cross-device sync (Supabase is the planned future adapter).
+- Two tabs: the provider listens for `storage`, focus and visibility changes and reloads, and each commit is applied to freshly read data, so changes do not overwrite each other. A write from another tab can still land between a commit's read and write (localStorage has no compare-and-swap). Cross-device sync is the optional Supabase layer below.
 
 ## Server-side piece: `/api/link-preview` (the only one)
 
@@ -70,6 +70,14 @@ Schemas are the source of truth; TypeScript types are inferred from them.
 - **Client:** `features/products/linkPreview.ts` (`requestPreview`, and a queue that runs two requests at a time and asks once per item and link per session), `useAutoImages` (items shown with a link and no image), `useSaveFoundImages` (mounted in the shell, saves via `setImageIfEmpty`, which never overwrites an image and ignores a changed link), and a "Find image" button on the item form. Everything fails quietly: the local dev server answers `/api/...` with the app's own page, which is treated as "not available". Use `vercel dev` to run the function locally.
 - **Routing:** `vercel.json` rewrites every path except `/api/...` to the app.
 - **Deploy check:** after each deploy open `/api/link-preview?url=https://example.com` on the live site; expected JSON with `imageUrl: null`. Relative imports inside `api/` need a `.js` extension (the package is `"type": "module"`; Node's ES module loader does not add one). `api/_lib/runtime.test.ts` compiles `api/` to a temporary folder and runs it in a real Node process to catch this.
+
+## Cloud sync (optional, local-first)
+
+`src/sync/`. With no `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` the app is local-only and none of this runs (the library is not even loaded). The local store stays the source of truth for the screen; a sync engine reconciles it with Supabase afterwards.
+
+- `rows.ts` maps records to database rows and validates everything read back with the domain schemas. `plan.ts` is the pure planner (per-record comparison against the last-synced fingerprints, last write wins, append-only history merged by id, no orphaned children). `cloud.ts` is the `CloudRepository` interface with the Supabase implementation and an in-memory test double. `meta.ts` keeps the per-account sync notes under their own storage key. `engine.ts` runs sync, the first sign-in choices, retries and status; local changes enter only through `commit`, the same serialized path as every edit. `auth.ts` is email-link sign-in. `SyncProvider`, `SyncBadge`, `SyncSection` and `SetupPanel` are the UI. `supabaseClient.ts` reads the settings and loads the library lazily.
+- Security: the browser holds only the publishable key; every table has RLS enabled and forced with owner-only policies (`supabase/migrations`); a test scans `src/`, `index.html` and the built bundle for a secret key. Mapping: `docs/SUPABASE_MAPPING.md`. Setup: `docs/SUPABASE_SETUP.md`. Decisions and limits: DECISIONS.md.
+- The status line says "Up to date" only when the last sync finished and nothing is waiting; offline and errors keep edits pending and say so.
 
 ## Server-side piece: `/api/check-price`
 

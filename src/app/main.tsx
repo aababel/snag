@@ -4,6 +4,7 @@ import { BrowserRouter } from 'react-router'
 import './index.css'
 import { DataProvider } from '../data/DataProvider'
 import { ThemeProvider } from '../features/settings/ThemeProvider'
+import { SyncProvider } from '../sync/SyncProvider'
 import { createLocalStorageAdapter } from '../shared/storage'
 import { App } from './App'
 import { createAppStore } from './appStore'
@@ -19,9 +20,11 @@ createRoot(root).render(
     <StorageProvider store={store}>
       <ThemeProvider>
         <DataProvider>
-          <BrowserRouter>
-            <App />
-          </BrowserRouter>
+          <SyncProvider>
+            <BrowserRouter>
+              <App />
+            </BrowserRouter>
+          </SyncProvider>
         </DataProvider>
       </ThemeProvider>
     </StorageProvider>
