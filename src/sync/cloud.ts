@@ -28,6 +28,7 @@ import {
 
 export type SyncError =
   | { kind: 'network'; message: string }
+  | { kind: 'blocked'; message: string }
   | { kind: 'auth'; message: string }
   | { kind: 'server'; message: string }
   | { kind: 'invalid-data'; message: string }
@@ -60,11 +61,18 @@ export function classifyError(error: unknown): SyncError {
   const message =
     typeof e.message === 'string' && e.message ? e.message : 'Unknown error'
   const offline = typeof navigator !== 'undefined' && navigator.onLine === false
-  if (
-    offline ||
-    /failed to fetch|network|load failed|fetch failed|timeout/i.test(message)
-  ) {
+  if (offline || /timeout/i.test(message)) {
     return { kind: 'network', message: 'You appear to be offline.' }
+  }
+  // The browser reports a blocked or failed request as "Failed to fetch" (Chrome,
+  // Firefox) or "Load failed" (Safari) whether or not the device is online, so
+  // this is not proof of being offline. Say what happened, with the browser's
+  // own words, instead of hiding a CORS or content-blocker failure.
+  if (/failed to fetch|network|load failed|fetch failed/i.test(message)) {
+    return {
+      kind: 'blocked',
+      message: `The cloud request did not go through (the browser said "${message}"). Your device reports being online, so something may be blocking the request. Nothing on this device was changed.`,
+    }
   }
   if (
     e.status === 401 ||
