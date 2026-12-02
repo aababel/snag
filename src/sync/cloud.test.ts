@@ -392,7 +392,7 @@ describe('createSupabaseRepository.pull', () => {
     fake.failures['lists:select'] = { message: 'TypeError: Failed to fetch' }
     expect(
       await createSupabaseRepository(fake.client, USER).pull(),
-    ).toMatchObject({ ok: false, error: { kind: 'network' } })
+    ).toMatchObject({ ok: false, error: { kind: 'blocked' } })
     fake.failures['lists:select'] = { message: 'JWT expired', code: 'PGRST301' }
     expect(
       await createSupabaseRepository(fake.client, USER).pull(),
@@ -402,6 +402,19 @@ describe('createSupabaseRepository.pull', () => {
       await createSupabaseRepository(fake.client, USER).pull(),
     ).toMatchObject({ ok: false, error: { kind: 'server' } })
     expect(classifyError(undefined)).toMatchObject({ kind: 'server' })
+  })
+
+  it('only says offline when the browser is offline, and keeps the browser message otherwise', () => {
+    const blocked = classifyError({ message: 'TypeError: Load failed' })
+    expect(blocked.kind).toBe('blocked')
+    expect(blocked.message).toContain('Load failed')
+    expect(blocked.message).not.toContain('offline')
+    vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false)
+    expect(classifyError({ message: 'TypeError: Load failed' })).toEqual({
+      kind: 'network',
+      message: 'You appear to be offline.',
+    })
+    vi.restoreAllMocks()
   })
 })
 
