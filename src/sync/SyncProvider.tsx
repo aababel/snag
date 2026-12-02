@@ -74,6 +74,8 @@ export interface SyncContextValue {
 
 const SyncContext = createContext<SyncContextValue | null>(null)
 
+const DOWNLOAD_SETTLE_MS = 1200
+
 /** Saves a JSON copy of `data` as a file download. */
 export function downloadBackupFile(
   data: SnagData,
@@ -93,7 +95,11 @@ export function downloadBackupFile(
     link.remove()
     // Revoking at once can cancel the download in some browsers.
     setTimeout(() => URL.revokeObjectURL(url), 10_000)
-    return Promise.resolve(ok(undefined))
+    // iPhone Safari cancels a request that starts while a download is being
+    // handed off, so give the download a moment before the upload begins.
+    return new Promise((resolve) =>
+      setTimeout(() => resolve(ok(undefined)), DOWNLOAD_SETTLE_MS),
+    )
   } catch {
     return Promise.resolve(
       err('The backup file could not be saved by this browser.'),

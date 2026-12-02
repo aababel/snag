@@ -56,6 +56,42 @@ describe('first sign-in: empty cloud, data on this device', () => {
     expect(d.commits).toEqual([])
   })
 
+  it('retries once when the browser cancels the upload right after the backup download', async () => {
+    const d = createDevice()
+    await d.engine.start()
+    const realPush = d.cloud.repo.push
+    let attempts = 0
+    d.cloud.repo.push = async (plan) => {
+      attempts += 1
+      if (attempts === 1) {
+        return {
+          applied: [],
+          error: { kind: 'blocked', message: 'TypeError: Load failed' },
+        }
+      }
+      return realPush(plan)
+    }
+    await d.engine.uploadLocal()
+    expect(attempts).toBe(2)
+    expect(d.engine.getStatus()).toMatchObject({ phase: 'synced', pending: 0 })
+    expect(d.cloud.rows.size).toBe(1 + 7 + 2 + 1)
+  })
+
+  it('reports the browser message when the upload is blocked both times', async () => {
+    const d = createDevice()
+    await d.engine.start()
+    d.cloud.repo.push = async () => ({
+      applied: [],
+      error: { kind: 'blocked', message: 'blocked: TypeError: Load failed' },
+    })
+    await d.engine.uploadLocal()
+    expect(d.engine.getStatus()).toMatchObject({
+      phase: 'needs-setup',
+      error: expect.stringContaining('Load failed'),
+    })
+    expect(d.getLocal()).toEqual(seed())
+  })
+
   it('downloads a backup of the device data BEFORE the first write, then uploads', async () => {
     const d = createDevice()
     const before = d.getLocal()
