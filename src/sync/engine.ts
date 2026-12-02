@@ -2,7 +2,7 @@ import type { Mutation } from '../data/mutations'
 import { replaceAll } from '../data/mutations'
 import { parseSnagData, type SnagData } from '../domain'
 import { err, ok, type Result } from '../shared/storage/result'
-import type { CloudRepository, SyncError } from './cloud'
+import type { CloudRepository, PushResult, SyncError } from './cloud'
 import type { MetaStore } from './meta'
 import {
   concatData,
@@ -110,11 +110,24 @@ export interface SyncEngine {
   resetLinkage(): Promise<void>
 }
 
+const BLOCKED_RETRY_MS = 1000
+
 export function createSyncEngine(deps: EngineDeps): SyncEngine {
   const setTimer = deps.setTimer ?? ((fn, ms) => setTimeout(fn, ms))
   const clearTimer =
     deps.clearTimer ?? ((h) => clearTimeout(h as ReturnType<typeof setTimeout>))
   const listeners = new Set<() => void>()
+  /**
+   * A push the browser cancelled ("blocked") is tried once more after a pause.
+   * On iPhone Safari a file download that starts just before a request can
+   * cancel it, and pushes are safe to repeat (same ids, same content).
+   */
+  async function pushWithRetry(plan: PushPlan): Promise<PushResult> {
+    const first = await deps.repo.push(plan)
+    if (first.error?.kind !== 'blocked') return first
+    await new Promise((resolve) => setTimeout(resolve, BLOCKED_RETRY_MS))
+    return deps.repo.push(plan)
+  }
   let meta: SyncMeta | null = null
   let status: SyncStatus = {
     phase: 'inactive',
@@ -332,7 +345,7 @@ export function createSyncEngine(deps: EngineDeps): SyncEngine {
 
     let pushError: SyncError | null = null
     if (plan.push.upserts.length > 0 || plan.push.deletes.length > 0) {
-      const pushed = await deps.repo.push(plan.push)
+      const pushed = await pushWithRetry(plan.push)
       const { upserted, deletedKeys } = appliedPushes(plan.push, pushed.applied)
       next = baseFrom(next, {}, upserted, deletedKeys)
       pushError = pushed.error
@@ -404,7 +417,7 @@ export function createSyncEngine(deps: EngineDeps): SyncEngine {
       const saved = await deps.downloadBackup(local, 'before-upload')
       if (!saved.ok) return backupError(saved.error)
       const plan = fullPush(local)
-      const pushed = await deps.repo.push(plan)
+      const pushed = await pushWithRetry(plan)
       if (pushed.error) {
         // Local data was never touched. Some rows may already be in the cloud;
         // uploading again is safe (same ids, same content).
@@ -507,7 +520,7 @@ export function createSyncEngine(deps: EngineDeps): SyncEngine {
           })),
         deletes: [],
       }
-      const pushed = await deps.repo.push(plan)
+      const pushed = await pushWithRetry(plan)
       if (pushed.error) {
         set({
           error: `Keeping both did not finish: ${pushed.error.message} Your data on this device is unchanged.`,
@@ -580,7 +593,7 @@ export function createSyncEngine(deps: EngineDeps): SyncEngine {
         return
       }
       const plan = fullPush(local)
-      const pushed = await deps.repo.push(plan)
+      const pushed = await pushWithRetry(plan)
       if (pushed.error) {
         set({
           error: `The cloud was cleared but the upload did not finish: ${pushed.error.message} Your data on this device is unchanged and the backups were downloaded. Upload again to finish.`,

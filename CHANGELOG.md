@@ -4,6 +4,10 @@ All notable changes to Snag. Dates are absolute. The format follows [Keep a Chan
 
 ## [Unreleased]
 
+### Fixed
+
+- 2026-12-02: first upload on iPhone Safari failed with "Load failed" because the backup file download that precedes it cancelled the upload request (a preflight was answered, then no request was sent). The upload now waits briefly after the download and retries once if the browser cancels it (uploads are safe to repeat). A blocked request is no longer reported as "You appear to be offline"; the message now shows what the browser reported, and "offline" is shown only when the browser is offline.
+
 ### Added
 
 - 2026-11-23: optional cross-device sync with Supabase. Email-link sign-in; a local-first sync engine (per-record last write wins, price history merged by id, offline edits kept and retried); a first sign-in choice that backs up first and never merges silently (upload, use the cloud, keep both, or replace with a typed confirmation); a sync status line; an owner-only RLS migration in `supabase/migrations/`. Works fully without any Supabase settings. Setup: `docs/SUPABASE_SETUP.md`. Not yet verified against a real project.
