@@ -1,6 +1,6 @@
 import { createSeedData, SEED_LIST_ID, SEED_PRODUCT_IDS } from '../domain'
 import type { SnagData } from '../domain'
-import { counterTokens, fixedClock } from '../shared/test/factories'
+import { counterTokens, FIXED_NOW, fixedClock } from '../shared/test/factories'
 import {
   addList,
   addObservation,
@@ -10,6 +10,7 @@ import {
   deleteProduct,
   deleteTask,
   recordPurchase,
+  rescheduleTask,
   replaceAll,
   setAvailability,
   setImageIfEmpty,
@@ -329,6 +330,71 @@ describe('tasks', () => {
     ).toHaveLength(0)
     expect(fails(seed(), setTaskDone('task_nope', true))).toMatch(/no longer/)
     expect(fails(seed(), deleteTask('task_nope'))).toMatch(/no longer/)
+  })
+
+  it('reschedules a task, clears its date, and changes nothing else', () => {
+    const added = run(
+      seed(),
+      addTask({
+        title: 'Check Nordstrom',
+        kind: 'price-check',
+        dueOn: '2026-11-27',
+        productId: SEED_PRODUCT_IDS.ugg,
+        sourceNote: null,
+      }),
+    )
+    const moved = run(added.data, rescheduleTask(added.value.id, '2026-12-04'))
+    expect(moved.value).toEqual({ ...added.value, dueOn: '2026-12-04' })
+    expect(moved.data.tasks).toEqual([moved.value])
+    const cleared = run(moved.data, rescheduleTask(added.value.id, null))
+    expect(cleared.value).toEqual({ ...added.value, dueOn: null })
+  })
+
+  it('keeps the completion time when a completed task is rescheduled', () => {
+    const added = run(
+      seed(),
+      addTask({
+        title: 'Buy wrapping paper',
+        kind: 'custom',
+        dueOn: '2026-11-19',
+        productId: null,
+        sourceNote: null,
+      }),
+    )
+    const done = run(added.data, setTaskDone(added.value.id, true))
+    const later: Deps = {
+      clock: { nowIso: () => '2026-12-25T08:00:00.000Z' },
+      token,
+    }
+    const result = rescheduleTask(added.value.id, '2026-12-01')(
+      done.data,
+      later,
+    )
+    expect(result.ok && result.value.value).toMatchObject({
+      dueOn: '2026-12-01',
+      done: true,
+      completedAt: FIXED_NOW,
+    })
+  })
+
+  it('rejects an impossible date and an unknown task', () => {
+    const added = run(
+      seed(),
+      addTask({
+        title: 'Check',
+        kind: 'custom',
+        dueOn: null,
+        productId: null,
+        sourceNote: null,
+      }),
+    )
+    expect(
+      fails(added.data, rescheduleTask(added.value.id, '2026-02-30')),
+    ).toBeTruthy()
+    expect(added.data.tasks[0]?.dueOn).toBeNull()
+    expect(fails(seed(), rescheduleTask('task_nope', null))).toMatch(
+      /no longer/,
+    )
   })
 
   it('requires a source for promotions', () => {
