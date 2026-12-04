@@ -1,4 +1,4 @@
-import { fireEvent, screen } from '@testing-library/react'
+import { fireEvent, screen, within } from '@testing-library/react'
 import { createAppStore } from '../../app/appStore'
 import { createSeedData } from '../../domain'
 import { createMemoryAdapter } from '../../shared/storage'
@@ -53,5 +53,69 @@ describe('promotion labels', () => {
     expect(
       await screen.findByText(/Add a link, or say who announced it/),
     ).toBeInTheDocument()
+  })
+})
+
+describe('add a task: the date', () => {
+  beforeEach(() => {
+    // Only the clock is faked; timers stay real so async rendering still works.
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date(2026, 10, 20, 12, 0, 0))
+  })
+  afterEach(() => vi.useRealTimers())
+
+  const set = (label: string | RegExp, value: string) =>
+    fireEvent.change(screen.getByLabelText(label), { target: { value } })
+
+  async function openForm() {
+    renderApp('/')
+    fireEvent.click(await screen.findByRole('button', { name: 'Add a task' }))
+  }
+
+  it('is never pre-filled for a retailer promotion', async () => {
+    await openForm()
+    set('Type', 'promotion')
+    expect(screen.getByLabelText('Date')).toHaveValue('')
+
+    set('What to do', 'Holiday sale')
+    set(/Where did the retailer/, 'Retailer email')
+    fireEvent.click(screen.getByRole('button', { name: 'Add task' }))
+
+    const undated = await screen.findByRole('heading', { name: 'No date' })
+    expect(
+      within(undated.closest('section') as HTMLElement).getByText(
+        'Holiday sale',
+      ),
+    ).toBeInTheDocument()
+  })
+
+  it('starts on the selected day for your own tasks', async () => {
+    renderApp('/')
+    fireEvent.click(
+      await screen.findByRole('button', { name: /^Nov 25, 2026/ }),
+    )
+    fireEvent.click(screen.getByRole('button', { name: 'Add a task' }))
+    expect(screen.getByLabelText('Date')).toHaveValue('2026-11-25')
+
+    set('Type', 'promotion')
+    expect(screen.getByLabelText('Date')).toHaveValue('')
+    set('Type', 'custom')
+    expect(screen.getByLabelText('Date')).toHaveValue('2026-11-25')
+  })
+
+  it('keeps a date you typed yourself when the type changes', async () => {
+    await openForm()
+    set('Date', '2026-11-27')
+    set('Type', 'promotion')
+    expect(screen.getByLabelText('Date')).toHaveValue('2026-11-27')
+    set('Type', 'custom')
+    expect(screen.getByLabelText('Date')).toHaveValue('2026-11-27')
+  })
+
+  it('stays blank if you cleared it yourself', async () => {
+    await openForm()
+    set('Date', '')
+    set('Type', 'custom')
+    expect(screen.getByLabelText('Date')).toHaveValue('')
   })
 })

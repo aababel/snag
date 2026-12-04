@@ -17,7 +17,12 @@ export function TaskForm({
   const { data, commit } = useData()
   const [title, setTitle] = useState('')
   const [kind, setKind] = useState<TaskKind>('price-check')
-  const [dueOn, setDueOn] = useState(defaultDate)
+  const [initialDate] = useState(defaultDate)
+  // Null until the user edits the date. A promotion's date is never pre-filled:
+  // only the retailer can announce it. A date the user typed survives a change
+  // of type.
+  const [typedDate, setTypedDate] = useState<string | null>(null)
+  const dueOn = typedDate ?? (kind === 'promotion' ? '' : initialDate)
   const [productId, setProductId] = useState('')
   const [sourceNote, setSourceNote] = useState('')
   const [errors, setErrors] = useState<{ title?: string; source?: string }>({})
@@ -91,7 +96,7 @@ export function TaskForm({
         label="Date"
         type="date"
         value={dueOn}
-        onChange={(e) => setDueOn(e.target.value)}
+        onChange={(e) => setTypedDate(e.target.value)}
       />
       <SelectField
         label="Item"

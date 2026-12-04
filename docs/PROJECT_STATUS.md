@@ -1,6 +1,6 @@
 # Project Status — Snag
 
-_Last updated: 2026-11-23_
+_Last updated: 2026-12-03_
 
 ## Summary
 
@@ -28,6 +28,8 @@ MVP released as `v0.1.0`. Open: owner review of the provisional rules, targets a
 React 19, strict TypeScript, Vite, Tailwind 4, react-router, zod, lucide-react, @fontsource-variable (Newsreader, Instrument Sans), Vitest, React Testing Library, Playwright, @axe-core/playwright, ESLint, Prettier, npm, GitHub Actions. Exact versions are pinned in `package.json`.
 
 ## Recent Changes
+
+2026-12-03 (branch `fix/promotion-date-default`): the Add a task form starts with an empty date for retailer promotions. 1048 unit tests and 158 e2e runs pass locally (e2e on Playwright Chromium; Edge is not installed on this machine).
 
 2026-11-23 (branch `feat/supabase-sync`): optional Supabase cloud sync (schema and RLS migration, email-link auth, local-first engine, first sign-in flows, status UI). Local-only behaviour is unchanged when no Supabase settings are present. **UNVERIFIED against a real project** until the owner applies the migration (`docs/SUPABASE_SETUP.md`). Scheduled price checks are only a PROPOSED ADR.
 

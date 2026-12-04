@@ -1,12 +1,16 @@
 # Session Handoff
 
-_Overwritten each session. Written 2026-11-23 after the autonomous Supabase sync session._
+_Overwritten each session. Written 2026-12-03 after the promotion date fix._
 
 ## State
 
-Branch `feat/supabase-sync`, cut from `main` (PR #23 was already merged). One PR, not merged. Optional cloud sync is built and tested against fakes; **nothing has been applied to or run against your real Supabase project.** With no `VITE_SUPABASE_*` settings the app is exactly the local-only app it was.
+Branch `fix/promotion-date-default`, cut from `main` at `31f59cd`. `TaskForm` now leaves the date empty for retailer promotions until the user types one; typed or cleared dates survive a type change; other types still start on the selected day. Not merged. PR #27 (`feat/task-history`) was still open and does not touch `TaskForm.tsx` or `promotion.test.tsx`; expect a conflict only if it also edits these docs.
 
-## Owner to do (before you can sign in)
+## Verified
+
+Typecheck, lint, format check, build, 1048 unit tests, 158 e2e runs (`CI=1`, Playwright Chromium, because Edge is not installed here). Promotion form viewed once at phone width, light theme. Not checked: dark theme, desktop by eye, real iPhone Safari.
+
+## Carried over from 2026-11-23 (not rechecked this session): owner to do before sign-in
 
 Follow `docs/SUPABASE_SETUP.md`; in short:
 
