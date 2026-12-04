@@ -5,7 +5,13 @@ import {
   makeObservation,
 } from '../shared/test/factories'
 import { createMemoryCloud } from './cloud'
-import { createDevice } from './harness'
+import { createDevice, type Device } from './harness'
+import {
+  editPurchase,
+  recordPurchase,
+  undoPurchase,
+  type Mutation,
+} from '../data/mutations'
 import { REPLACE_PHRASE } from './engine'
 import { hashRecord } from './plan'
 
@@ -732,5 +738,172 @@ describe('counter used by tests', () => {
   it('is deterministic', () => {
     const t = counterTokens()
     expect([t(), t()]).toEqual(['t1', 't2'])
+  })
+})
+
+describe('editing a recorded purchase syncs', () => {
+  const HOODIE = SEED_PRODUCT_IDS.hoodie
+  const PURCHASE = 'purchase_seed-aritzia-cozy-sweatfleece-hoodie'
+  const DETAILS = {
+    purchasedOn: '2026-11-20',
+    paidCents: 4800,
+    taxCents: 420,
+    shippingCents: null,
+    returnDeadline: '2026-12-20',
+    retailer: 'Aritzia',
+    note: 'Gift receipt',
+  }
+
+  /** Two devices on one account, both settled on the same data. */
+  async function pair() {
+    const { clock, cloud } = shared()
+    const a = await synced({ clock, cloud })
+    const b = createDevice({ clock, cloud, local: seed() })
+    await b.engine.start()
+    await b.engine.useCloud()
+    return { clock, cloud, a, b }
+  }
+
+  async function apply<T>(d: Device, mutation: Mutation<T>) {
+    const result = mutation(d.getLocal(), {
+      clock: { nowIso: () => new Date(d.clock.t).toISOString() },
+      token: () => `again${d.clock.t}`,
+    })
+    if (!result.ok) throw new Error(result.error)
+    d.setLocal(result.value.data)
+    d.engine.localChanged()
+  }
+
+  async function expectAgreement(a: Device, b: Device) {
+    await a.engine.syncNow()
+    await b.engine.syncNow()
+    await a.engine.syncNow()
+    for (const d of [a, b]) {
+      expect(d.engine.getStatus()).toMatchObject({
+        phase: 'synced',
+        pending: 0,
+        error: null,
+      })
+    }
+    expect(b.getLocal().purchases).toEqual(a.getLocal().purchases)
+    expect(b.getLocal().products).toEqual(a.getLocal().products)
+  }
+
+  const purchaseOf = (d: Device) =>
+    d.getLocal().purchases.filter((p) => p.productId === HOODIE)
+  const statusOf = (d: Device) =>
+    d.getLocal().products.find((p) => p.id === HOODIE)?.status
+
+  it('an edit reaches the cloud and the other device, including cleared fields', async () => {
+    const { clock, cloud, a, b } = await pair()
+    clock.t += 1000
+    await apply(a, editPurchase(PURCHASE, DETAILS))
+    await expectAgreement(a, b)
+    expect(purchaseOf(b)[0]).toMatchObject(DETAILS)
+
+    clock.t += 1000
+    await apply(
+      b,
+      editPurchase(PURCHASE, { purchasedOn: null, paidCents: 5000 }),
+    )
+    await expectAgreement(b, a)
+    expect(purchaseOf(a)[0]).toMatchObject({
+      paidCents: 5000,
+      taxCents: null,
+      returnDeadline: null,
+    })
+    expect(purchaseOf(a)[0]?.note).toBeUndefined()
+    expect(cloud.rows.get(`purchases:${PURCHASE}`)?.record).toEqual(
+      purchaseOf(a)[0],
+    )
+  })
+
+  it('two edits of the same purchase: the later one wins and the other is kept', async () => {
+    const { clock, a, b } = await pair()
+    clock.t += 1000
+    await apply(a, editPurchase(PURCHASE, { ...DETAILS, paidCents: 4000 }))
+    clock.t += 1000
+    await apply(b, editPurchase(PURCHASE, { ...DETAILS, paidCents: 4500 }))
+    clock.t += 1000
+    await expectAgreement(b, a)
+    expect(purchaseOf(a)[0]?.paidCents).toBe(4500)
+    expect(a.engine.getStatus().conflicts).toHaveLength(1)
+  })
+
+  it.each(['the edit', 'the undo'])(
+    'edited on one device and undone on the other, %s syncing first: the edit is kept',
+    async (first) => {
+      const { clock, a, b } = await pair()
+      clock.t += 1000
+      await apply(a, editPurchase(PURCHASE, DETAILS))
+      await apply(b, undoPurchase(HOODIE))
+      clock.t += 1000
+      if (first === 'the edit') await expectAgreement(a, b)
+      else await expectAgreement(b, a)
+      expect(purchaseOf(a)).toHaveLength(1)
+      expect(purchaseOf(a)[0]).toMatchObject(DETAILS)
+      expect(statusOf(a)).toBe('purchased')
+    },
+  )
+
+  it.each([
+    ['edit', 'the edit'],
+    ['edit', 'the re-record'],
+    ['re-record', 'the edit'],
+    ['re-record', 'the re-record'],
+  ])(
+    'edited on one device, undone and recorded again on the other: the later %s wins (%s syncs first)',
+    async (later, first) => {
+      const { clock, a, b } = await pair()
+      const edit = () => apply(a, editPurchase(PURCHASE, DETAILS))
+      const again = async () => {
+        await apply(b, undoPurchase(HOODIE))
+        await apply(
+          b,
+          recordPurchase(HOODIE, { purchasedOn: null, paidCents: 7000 }),
+        )
+      }
+      clock.t += 1000
+      await (later === 'edit' ? again() : edit())
+      // The earlier change reaches the server clock before the later one is made.
+      const earlier = later === 'edit' ? 'the re-record' : 'the edit'
+      if (first === earlier) {
+        await (later === 'edit' ? b : a).engine.syncNow()
+      }
+      clock.t += 1000
+      await (later === 'edit' ? edit() : again())
+      if (first !== earlier) {
+        await (later === 'edit' ? a : b).engine.syncNow()
+      }
+      clock.t += 1000
+      if (first === 'the edit') await expectAgreement(a, b)
+      else await expectAgreement(b, a)
+      expect(purchaseOf(a)).toHaveLength(1)
+      expect(statusOf(a)).toBe('purchased')
+    },
+  )
+
+  it('two purchases of one item already in the cloud resolve to the later one', async () => {
+    const { clock, cloud, a, b } = await pair()
+    clock.t += 1000
+    // Both devices pushed a re-record before either had seen the other's.
+    const original = purchaseOf(a)[0]!
+    cloud.removeRecord('purchases', PURCHASE)
+    cloud.setRecord('purchases', 'purchase_first', {
+      ...original,
+      id: 'purchase_first',
+      paidCents: 1000,
+    })
+    await a.engine.syncNow()
+    clock.t += 1000
+    cloud.setRecord('purchases', 'purchase_second', {
+      ...original,
+      id: 'purchase_second',
+      paidCents: 2000,
+    })
+    clock.t += 1000
+    await expectAgreement(a, b)
+    expect(purchaseOf(a).map((p) => p.id)).toEqual(['purchase_second'])
+    expect(cloud.rows.has('purchases:purchase_first')).toBe(false)
   })
 })
