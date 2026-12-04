@@ -1,5 +1,5 @@
 import type { ProductInput } from '../../data/mutations'
-import type { PurchaseInput } from '../../domain'
+import type { Purchase, PurchaseInput } from '../../domain'
 import { AVAILABILITY, type Availability, type Product } from '../../domain'
 import { formatMoneyInput, parseMoney, type Cents } from '../../domain/money'
 
@@ -32,6 +32,21 @@ export const EMPTY_PRODUCT_FORM: ProductFormValues = {
   target: '',
   consider: '',
   availability: 'unknown',
+}
+
+/** Saved values as form text. Anything not recorded is left blank, never guessed. */
+export function formValuesFromPurchase(purchase: Purchase): PurchaseFormValues {
+  const money = (cents: Cents | null) =>
+    cents === null ? '' : formatMoneyInput(cents)
+  return {
+    paid: money(purchase.paidCents),
+    purchasedOn: purchase.purchasedOn ?? '',
+    tax: money(purchase.taxCents),
+    shipping: money(purchase.shippingCents),
+    returnDeadline: purchase.returnDeadline ?? '',
+    retailer: purchase.retailer ?? '',
+    note: purchase.note ?? '',
+  }
 }
 
 export function formValuesFromProduct(product: Product): ProductFormValues {
@@ -206,6 +221,8 @@ export type PurchaseFormResult =
 export function parsePurchaseForm(
   values: PurchaseFormValues,
   today: string,
+  /** Only for editing a purchase saved without a date: it may stay unknown. */
+  options: { allowUnknownDate?: boolean } = {},
 ): PurchaseFormResult {
   const errors: FieldErrors<keyof PurchaseFormValues> = {}
 
@@ -225,7 +242,11 @@ export function parsePurchaseForm(
   const shippingCents = optionalMoney('shipping')
 
   const isDate = (v: string) => /^\d{4}-\d{2}-\d{2}$/.test(v)
-  if (!isDate(values.purchasedOn)) {
+  const dateLeftUnknown =
+    options.allowUnknownDate === true && values.purchasedOn === ''
+  if (dateLeftUnknown) {
+    // Nothing to check: unknown stays unknown rather than being invented.
+  } else if (!isDate(values.purchasedOn)) {
     errors.purchasedOn = 'Pick the date you bought it.'
   } else if (values.purchasedOn > today) {
     errors.purchasedOn = 'You can only record a purchase you have already made.'
@@ -246,7 +267,7 @@ export function parsePurchaseForm(
   return {
     ok: true,
     value: {
-      purchasedOn: values.purchasedOn,
+      purchasedOn: dateLeftUnknown ? null : values.purchasedOn,
       paidCents: paid.value,
       taxCents,
       shippingCents,

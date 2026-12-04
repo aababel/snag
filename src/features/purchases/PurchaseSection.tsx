@@ -7,7 +7,7 @@ import { ConfirmButton } from '../../shared/ui/ConfirmButton'
 import { PurchaseForm } from './PurchaseForm'
 import { PurchaseSummary } from './PurchaseSummary'
 
-/** On a product page: record a purchase, or see (and undo) the one on file. */
+/** On a product page: record a purchase, or see, edit and undo the one on file. */
 export function PurchaseSection({ product }: { product: Product }) {
   const { data } = useData()
   const [recording, setRecording] = useState(false)
@@ -29,6 +29,7 @@ export function PurchaseSection({ product }: { product: Product }) {
     if (!purchase) return null
     return (
       <PurchasedView
+        key={purchase.id}
         product={product}
         purchase={purchase}
         focusHeading={justSaved}
@@ -76,6 +77,17 @@ function PurchasedView({
     if (focusHeading) headingRef.current?.focus()
   }, [focusHeading])
 
+  const [editing, setEditing] = useState(false)
+  const editRef = useRef<HTMLButtonElement>(null)
+  // Saving an edit hands focus to the heading; cancelling, back to the button.
+  const afterEdit = useRef<'saved' | 'cancelled' | null>(null)
+  useEffect(() => {
+    if (editing || afterEdit.current === null) return
+    const target = afterEdit.current === 'saved' ? headingRef : editRef
+    target.current?.focus()
+    afterEdit.current = null
+  }, [editing])
+
   return (
     <section aria-labelledby="purchase-heading" className="mb-10">
       <h2
@@ -86,18 +98,39 @@ function PurchasedView({
       >
         Your purchase
       </h2>
-      <PurchaseSummary
-        purchase={purchase}
-        referenceCents={product.referenceCents}
-      />
-      <div className="mt-4">
-        <ConfirmButton
-          label="Undo purchase"
-          question="Undo this purchase and put the item back on your list? The price paid, tax, shipping and return details you entered will be discarded."
-          confirmLabel="Undo purchase"
-          onConfirm={() => void commit(undoPurchase(product.id))}
+      {editing ? (
+        <PurchaseForm
+          productId={product.id}
+          referenceCents={product.referenceCents}
+          purchase={purchase}
+          onDone={(saved) => {
+            afterEdit.current = saved ? 'saved' : 'cancelled'
+            setEditing(false)
+          }}
         />
-      </div>
+      ) : (
+        <>
+          <PurchaseSummary
+            purchase={purchase}
+            referenceCents={product.referenceCents}
+          />
+          <div className="mt-4 flex flex-wrap items-center gap-3">
+            <Button
+              ref={editRef}
+              variant="secondary"
+              onClick={() => setEditing(true)}
+            >
+              Edit purchase
+            </Button>
+            <ConfirmButton
+              label="Undo purchase"
+              question="Undo this purchase and put the item back on your list? The price paid, tax, shipping and return details you entered will be discarded."
+              confirmLabel="Undo purchase"
+              onConfirm={() => void commit(undoPurchase(product.id))}
+            />
+          </div>
+        </>
+      )}
     </section>
   )
 }

@@ -3,6 +3,7 @@ import {
   createAutoObservation,
   createCheckRecord,
   createObservation,
+  editPurchase as editPurchaseRule,
   newId,
   parseSnagData,
   productSchema,
@@ -445,6 +446,28 @@ export function recordPurchase(
         purchases: [...data.purchases, recorded.value.purchase],
       },
       recorded.value.purchase,
+    )
+  }
+}
+
+/** Addressed by purchase id, so a form left open cannot overwrite a newer record. */
+export function editPurchase(
+  purchaseId: string,
+  input: PurchaseInput,
+): Mutation<Purchase> {
+  return (data) => {
+    const existing = data.purchases.find((p) => p.id === purchaseId)
+    if (!existing) return err('That purchase no longer exists.')
+    const edited = editPurchaseRule(existing, input)
+    if (!edited.ok) return err(edited.error)
+    return finish(
+      {
+        ...data,
+        purchases: data.purchases.map((p) =>
+          p.id === purchaseId ? edited.value : p,
+        ),
+      },
+      edited.value,
     )
   }
 }

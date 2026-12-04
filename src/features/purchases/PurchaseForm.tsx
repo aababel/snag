@@ -1,11 +1,13 @@
 import { useState, type FormEvent } from 'react'
 import { formatMoney, parseMoney, type Cents } from '../../domain/money'
 import { useData } from '../../data/DataProvider'
-import { recordPurchase } from '../../data/mutations'
+import { editPurchase, recordPurchase } from '../../data/mutations'
 import { useToday } from '../../shared/hooks/useToday'
 import { Button } from '../../shared/ui/Button'
 import { TextField } from '../../shared/ui/Field'
+import type { Purchase } from '../../domain'
 import {
+  formValuesFromPurchase,
   parsePurchaseForm,
   type FieldErrors,
   type PurchaseFormValues,
@@ -16,27 +18,35 @@ import { describeSavings } from './savingsText'
 export function PurchaseForm({
   productId,
   referenceCents,
-  initialRetailer,
+  initialRetailer = '',
+  purchase,
   onDone,
 }: {
   productId: string
   /** Shown as helper text and used for the live saving; never pre-fills the price. */
   referenceCents: Cents | null
-  initialRetailer: string
-  /** `saved` is true when a purchase was recorded, false when cancelled. */
+  initialRetailer?: string
+  /** The purchase being edited; leave out to record a new one. */
+  purchase?: Purchase
+  /** `saved` is true when the purchase was saved, false when cancelled. */
   onDone: (saved: boolean) => void
 }) {
   const { commit } = useData()
   const today = useToday()
-  const [values, setValues] = useState<PurchaseFormValues>({
-    paid: '',
-    purchasedOn: today,
-    tax: '',
-    shipping: '',
-    returnDeadline: '',
-    retailer: initialRetailer,
-    note: '',
-  })
+  const [values, setValues] = useState<PurchaseFormValues>(() =>
+    purchase
+      ? formValuesFromPurchase(purchase)
+      : {
+          paid: '',
+          purchasedOn: today,
+          tax: '',
+          shipping: '',
+          returnDeadline: '',
+          retailer: initialRetailer,
+          note: '',
+        },
+  )
+  const dateWasUnknown = purchase?.purchasedOn === null
   const [errors, setErrors] = useState<FieldErrors<keyof PurchaseFormValues>>(
     {},
   )
@@ -51,14 +61,20 @@ export function PurchaseForm({
 
   async function handleSubmit(event: FormEvent) {
     event.preventDefault()
-    const parsed = parsePurchaseForm(values, today)
+    const parsed = parsePurchaseForm(values, today, {
+      allowUnknownDate: dateWasUnknown,
+    })
     if (!parsed.ok) {
       setErrors(parsed.errors)
       setFormError(null)
       return
     }
     setErrors({})
-    const result = await commit(recordPurchase(productId, parsed.value))
+    const result = await commit(
+      purchase
+        ? editPurchase(purchase.id, parsed.value)
+        : recordPurchase(productId, parsed.value),
+    )
     if (!result.ok) {
       setFormError(result.error)
       return
@@ -96,6 +112,7 @@ export function PurchaseForm({
         </div>
         <TextField
           label="Date you bought it"
+          hint={dateWasUnknown ? 'Blank if unknown' : undefined}
           type="date"
           value={values.purchasedOn}
           onChange={set('purchasedOn')}
@@ -150,7 +167,9 @@ export function PurchaseForm({
         </p>
       ) : null}
       <div className="flex flex-wrap gap-3">
-        <Button type="submit">Record purchase</Button>
+        <Button type="submit">
+          {purchase ? 'Save changes' : 'Record purchase'}
+        </Button>
         <Button variant="secondary" onClick={() => onDone(false)}>
           Cancel
         </Button>

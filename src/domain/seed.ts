@@ -151,8 +151,7 @@ export function createSeedData(clock: Clock): SnagData {
   }
 
   // Bought, but the price paid and the date were never recorded here: unknown,
-  // not invented. The owner supplies them by undoing the purchase and recording it again
-  // (there is no edit-a-purchase feature yet).
+  // not invented. The owner supplies them by editing the purchase.
   const hoodiePurchase: Purchase = {
     id: 'purchase_seed-aritzia-cozy-sweatfleece-hoodie',
     productId: SEED_PRODUCT_IDS.hoodie,
