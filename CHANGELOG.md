@@ -6,6 +6,7 @@ All notable changes to Snag. Dates are absolute. The format follows [Keep a Chan
 
 ### Fixed
 
+- 2026-12-03: the Add a task form no longer pre-fills a date for a retailer promotion; a date you type yourself is kept when you change the type, and your own tasks still start on the selected day.
 - 2026-12-02: first upload on iPhone Safari failed with "Load failed" because the backup file download that precedes it cancelled the upload request (a preflight was answered, then no request was sent). The upload now waits briefly after the download and retries once if the browser cancels it (uploads are safe to repeat). A blocked request is no longer reported as "You appear to be offline"; the message now shows what the browser reported, and "offline" is shown only when the browser is offline.
 
 ### Added
