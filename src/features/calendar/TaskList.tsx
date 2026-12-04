@@ -1,11 +1,12 @@
-import { CalendarCheck, Tag, Trash2 } from 'lucide-react'
-import { useId } from 'react'
+import { CalendarCheck, CalendarClock, Tag, Trash2 } from 'lucide-react'
+import { useEffect, useId, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { useData } from '../../data/DataProvider'
 import { deleteTask, setTaskDone } from '../../data/mutations'
 import type { Task, TaskKind } from '../../domain'
 import { formatDate } from '../../domain/dates'
-import { isConfirmedPromotion } from './calendar'
+import { completedOn, isConfirmedPromotion } from './calendar'
+import { RescheduleForm } from './RescheduleForm'
 
 export const TASK_KIND_LABELS: Record<TaskKind, string> = {
   'price-check': 'Price check',
@@ -13,6 +14,12 @@ export const TASK_KIND_LABELS: Record<TaskKind, string> = {
   custom: 'Reminder',
   promotion: 'Retailer promotion',
 }
+
+/** Told after a date changes, because the row may move to another list. */
+export type OnRescheduled = (task: Task, dueOn: string | null) => void
+
+/** Marks a row's date button so focus can follow a task that moved. */
+export const DATE_BUTTON_ATTR = 'data-date-button'
 
 /**
  * A checklist. Promotions you confirmed are labelled as such and show their
@@ -22,20 +29,35 @@ export const TASK_KIND_LABELS: Record<TaskKind, string> = {
 export function TaskList({
   tasks,
   showDate = false,
+  onRescheduled,
 }: {
   tasks: readonly Task[]
   showDate?: boolean
+  onRescheduled: OnRescheduled
 }) {
   return (
     <ul className="grid grid-cols-1 gap-2">
       {tasks.map((task) => (
-        <TaskRow key={task.id} task={task} showDate={showDate} />
+        <TaskRow
+          key={task.id}
+          task={task}
+          showDate={showDate}
+          onRescheduled={onRescheduled}
+        />
       ))}
     </ul>
   )
 }
 
-function TaskRow({ task, showDate }: { task: Task; showDate: boolean }) {
+function TaskRow({
+  task,
+  showDate,
+  onRescheduled,
+}: {
+  task: Task
+  showDate: boolean
+  onRescheduled: OnRescheduled
+}) {
   const { data, commit } = useData()
   // A task can appear in two lists on one screen, so ids must be per instance.
   const checkboxId = useId()
@@ -45,6 +67,15 @@ function TaskRow({ task, showDate }: { task: Task; showDate: boolean }) {
   const isPromotion = task.kind === 'promotion'
   const confirmed = isConfirmedPromotion(task)
   const Icon = confirmed ? Tag : CalendarCheck
+  const finishedOn = task.done ? completedOn(task) : null
+  const [editing, setEditing] = useState(false)
+  const dateRef = useRef<HTMLButtonElement>(null)
+  const wasEditing = useRef(false)
+  // Closing the editor hands focus back to the button that opened it.
+  useEffect(() => {
+    if (wasEditing.current && !editing) dateRef.current?.focus()
+    wasEditing.current = editing
+  }, [editing])
 
   return (
     <li className="flex items-start gap-3 rounded-card border border-line bg-surface p-3">
@@ -86,7 +117,33 @@ function TaskRow({ task, showDate }: { task: Task; showDate: boolean }) {
         {isPromotion && task.sourceNote ? (
           <p className="mt-0.5 text-xs text-muted">Source: {task.sourceNote}</p>
         ) : null}
+        {finishedOn ? (
+          <p className="mt-0.5 text-xs text-muted">
+            Completed {formatDate(finishedOn)}
+          </p>
+        ) : null}
+        {editing ? (
+          <RescheduleForm
+            task={task}
+            onSaved={(dueOn) => {
+              setEditing(false)
+              onRescheduled(task, dueOn)
+            }}
+            onCancel={() => setEditing(false)}
+          />
+        ) : null}
       </div>
+      <button
+        ref={dateRef}
+        type="button"
+        onClick={() => setEditing((open) => !open)}
+        aria-expanded={editing}
+        aria-label={`Change date: ${task.title}`}
+        {...{ [DATE_BUTTON_ATTR]: task.id }}
+        className="-my-2 flex size-touch shrink-0 items-center justify-center rounded-control text-muted hover:text-ink"
+      >
+        <CalendarClock aria-hidden="true" size={18} />
+      </button>
       <button
         type="button"
         onClick={() => void commit(deleteTask(task.id))}

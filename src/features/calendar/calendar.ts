@@ -1,4 +1,5 @@
 import type { Task } from '../../domain'
+import { daysBetween, toIsoDate } from '../../domain/dates'
 
 export interface TaskGroups {
   overdue: Task[]
@@ -13,6 +14,44 @@ function byDueThenTitle(a: Task, b: Task): number {
     (a.dueOn ?? '9999-12-31').localeCompare(b.dueOn ?? '9999-12-31') ||
     a.title.localeCompare(b.title)
   )
+}
+
+function completedTime(task: Task): number {
+  return task.completedAt === null ? 0 : Date.parse(task.completedAt)
+}
+
+function newestCompletedFirst(a: Task, b: Task): number {
+  return completedTime(b) - completedTime(a) || a.title.localeCompare(b.title)
+}
+
+/** The local calendar date a task was completed on, if that was recorded. */
+export function completedOn(task: Task): string | null {
+  return task.completedAt === null
+    ? null
+    : toIsoDate(new Date(task.completedAt))
+}
+
+/** How many days of completed tasks are listed before asking for more. */
+export const RECENT_DONE_DAYS = 30
+
+/**
+ * Splits completed tasks (already newest first) into those finished in the last
+ * `RECENT_DONE_DAYS` calendar days, today included, and everything older. A
+ * task with no recorded completion time counts as older.
+ */
+export function splitDone(
+  done: readonly Task[],
+  today: string,
+): { recent: Task[]; older: Task[] } {
+  const recent: Task[] = []
+  const older: Task[] = []
+  for (const task of done) {
+    const date = completedOn(task)
+    if (date !== null && daysBetween(date, today) < RECENT_DONE_DAYS) {
+      recent.push(task)
+    } else older.push(task)
+  }
+  return { recent, older }
 }
 
 /** Splits tasks for the checklist views. `today` is `YYYY-MM-DD`. */
@@ -31,7 +70,9 @@ export function groupTasks(tasks: readonly Task[], today: string): TaskGroups {
     else if (task.dueOn === today) groups.today.push(task)
     else groups.upcoming.push(task)
   }
-  for (const list of Object.values(groups)) list.sort(byDueThenTitle)
+  const { done, ...open } = groups
+  for (const list of Object.values(open)) list.sort(byDueThenTitle)
+  done.sort(newestCompletedFirst)
   return groups
 }
 

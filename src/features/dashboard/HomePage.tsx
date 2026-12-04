@@ -2,6 +2,7 @@ import { Plus } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { useData } from '../../data/DataProvider'
+import type { Task } from '../../domain'
 import { formatDate } from '../../domain/dates'
 import { useToday } from '../../shared/hooks/useToday'
 import { Button } from '../../shared/ui/Button'
@@ -10,7 +11,12 @@ import { PageHeader } from '../../shared/ui/PageHeader'
 import { CalendarGrid } from '../calendar/CalendarGrid'
 import { groupTasks, tasksOn } from '../calendar/calendar'
 import { TaskForm } from '../calendar/TaskForm'
-import { TaskList } from '../calendar/TaskList'
+import { DoneSection } from '../calendar/DoneSection'
+import {
+  DATE_BUTTON_ATTR,
+  TaskList,
+  type OnRescheduled,
+} from '../calendar/TaskList'
 import { StatusChip } from '../products/StatusChip'
 import { attentionItems, type AttentionKind } from './attention'
 
@@ -53,6 +59,27 @@ export function HomePage() {
     if (wasAdding.current && !adding) addRef.current?.focus()
     wasAdding.current = adding
   }, [adding])
+  // A rescheduled task usually jumps to another list, which remounts its row.
+  // Follow it with focus and say where it went.
+  const [moved, setMoved] = useState<{ id: string; message: string } | null>(
+    null,
+  )
+  useEffect(() => {
+    if (!moved) return
+    const button = document.querySelector<HTMLElement>(
+      `[${DATE_BUTTON_ATTR}="${CSS.escape(moved.id)}"]`,
+    )
+    // The row can be out of sight (older than the Done list shows).
+    ;(button ?? addRef.current)?.focus()
+  }, [moved])
+  const onRescheduled: OnRescheduled = (task: Task, dueOn) =>
+    setMoved({
+      id: task.id,
+      message:
+        dueOn === null
+          ? `${task.title} no longer has a date.`
+          : `${task.title} moved to ${formatDate(dueOn)}.`,
+    })
 
   const attention = attentionItems(data, today)
   const groups = groupTasks(data.tasks, today)
@@ -82,6 +109,10 @@ export function HomePage() {
         }
       />
 
+      <p role="status" className="sr-only">
+        {moved?.message}
+      </p>
+
       {adding ? (
         <TaskForm defaultDate={selected} onDone={() => setAdding(false)} />
       ) : null}
@@ -96,7 +127,7 @@ export function HomePage() {
               Today
             </h2>
             {dueNow.length > 0 ? (
-              <TaskList tasks={dueNow} showDate />
+              <TaskList tasks={dueNow} showDate onRescheduled={onRescheduled} />
             ) : (
               <p className="text-muted">
                 Nothing due today. Use Add a task to plan a price check.
@@ -168,7 +199,7 @@ export function HomePage() {
                   {formatDate(selected)}
                 </h2>
                 {dayTasks.length > 0 ? (
-                  <TaskList tasks={dayTasks} />
+                  <TaskList tasks={dayTasks} onRescheduled={onRescheduled} />
                 ) : (
                   <p className="text-muted">
                     Nothing planned for this day. Add a price check so you
@@ -177,9 +208,24 @@ export function HomePage() {
                 )}
               </section>
             ) : null}
-            <TaskGroup title="Coming up" tasks={agendaGroups.upcoming} />
-            <TaskGroup title="No date" tasks={agendaGroups.undated} />
-            <TaskGroup title="Done" tasks={agendaGroups.done} />
+            <TaskGroup
+              title="Coming up"
+              tasks={agendaGroups.upcoming}
+              onRescheduled={onRescheduled}
+            />
+            <TaskGroup
+              title="No date"
+              tasks={agendaGroups.undated}
+              onRescheduled={onRescheduled}
+            />
+            {/* Not shown as empty when the selected day holds what is done. */}
+            {agendaGroups.done.length > 0 || groups.done.length === 0 ? (
+              <DoneSection
+                tasks={agendaGroups.done}
+                today={today}
+                onRescheduled={onRescheduled}
+              />
+            ) : null}
             {data.tasks.length === 0 ? (
               <p className="max-w-prose text-muted">
                 No tasks yet. Add a price check for an item you are watching, or
@@ -205,15 +251,17 @@ export function HomePage() {
 function TaskGroup({
   title,
   tasks,
+  onRescheduled,
 }: {
   title: string
-  tasks: ReturnType<typeof groupTasks>['upcoming']
+  tasks: readonly Task[]
+  onRescheduled: OnRescheduled
 }) {
   if (tasks.length === 0) return null
   return (
     <section className="mb-8 max-w-prose">
       <h2 className="mb-3 font-serif text-xl text-ink">{title}</h2>
-      <TaskList tasks={tasks} showDate />
+      <TaskList tasks={tasks} showDate onRescheduled={onRescheduled} />
     </section>
   )
 }

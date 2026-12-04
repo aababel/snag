@@ -530,6 +530,27 @@ export function setTaskDone(taskId: string, done: boolean): Mutation<Task> {
   }
 }
 
+/** Moves a task to another date, or removes its date with `null`. */
+export function rescheduleTask(
+  taskId: string,
+  dueOn: string | null,
+): Mutation<Task> {
+  return (data) => {
+    const existing = data.tasks.find((t) => t.id === taskId)
+    if (!existing) return err('That task no longer exists.')
+    // Only the date changes: a completed task keeps its completion time.
+    const parsed = taskSchema.safeParse({ ...existing, dueOn })
+    if (!parsed.success) return err(describeZodError(parsed.error))
+    return finish(
+      {
+        ...data,
+        tasks: data.tasks.map((t) => (t.id === taskId ? parsed.data : t)),
+      },
+      parsed.data,
+    )
+  }
+}
+
 export function deleteTask(taskId: string): Mutation<null> {
   return (data) => {
     if (!data.tasks.some((t) => t.id === taskId)) {

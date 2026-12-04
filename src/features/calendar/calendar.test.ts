@@ -4,6 +4,7 @@ import {
   isConfirmedPromotion,
   isSourceNoteEnough,
   marksFor,
+  splitDone,
   tasksOn,
 } from './calendar'
 
@@ -21,6 +22,56 @@ function task(overrides: Partial<Task>): Task {
     ...overrides,
   }
 }
+
+describe('completed tasks', () => {
+  // Local times, so the calendar date is the same in every time zone.
+  const at = (month: number, day: number, hour = 12) =>
+    new Date(2026, month - 1, day, hour).toISOString()
+  const finished = (id: string, completedAt: string | null, dueOn = null) =>
+    task({ id, title: id, done: true, completedAt, dueOn })
+
+  it('orders Done newest first by completion time, not due date', () => {
+    const groups = groupTasks(
+      [
+        task({
+          id: 'old',
+          done: true,
+          completedAt: at(11, 1),
+          dueOn: '2026-11-30',
+        }),
+        task({
+          id: 'new',
+          done: true,
+          completedAt: at(11, 19, 15),
+          dueOn: '2026-11-02',
+        }),
+        finished('unrecorded', null),
+        finished('earlier-that-day', at(11, 19, 9)),
+      ],
+      '2026-11-19',
+    )
+    expect(groups.done.map((t) => t.id)).toEqual([
+      'new',
+      'earlier-that-day',
+      'old',
+      'unrecorded',
+    ])
+  })
+
+  it('treats the last 30 calendar days, today included, as recent', () => {
+    const { recent, older } = splitDone(
+      [
+        finished('today', at(12, 3, 0)),
+        finished('day-29', at(11, 4, 0)),
+        finished('day-30', at(11, 3, 23)),
+        finished('unrecorded', null),
+      ],
+      '2026-12-03',
+    )
+    expect(recent.map((t) => t.id)).toEqual(['today', 'day-29'])
+    expect(older.map((t) => t.id)).toEqual(['day-30', 'unrecorded'])
+  })
+})
 
 describe('groupTasks', () => {
   const tasks = [
