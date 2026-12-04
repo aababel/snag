@@ -35,6 +35,9 @@ import {
  *   Deleted here but edited elsewhere: the edit wins too.
  * - A parent (list or item) is never removed while this device holds new,
  *   unsynced children for it.
+ * - An item has at most one purchase, and is `purchased` exactly when it has
+ *   one: a purchase edited in one place and undone in another keeps the item
+ *   purchased; of two purchases for one item, the later one is kept.
  */
 
 export type RecordKey = string
@@ -442,6 +445,9 @@ export function planSync(input: {
       discarded,
     })
 
+  /** Purchases kept although the other side had deleted them. */
+  const revivedPurchases = new Set<RecordKey>()
+
   const changedAt = (e: Entry): string => {
     const stamp = meta.stamps[e.key]
     return stamp && stamp.hash === e.hash ? stamp.at : now
@@ -496,6 +502,7 @@ export function planSync(input: {
       } else {
         upserts.set(key, l)
         if (b) {
+          if (l.table === 'purchases') revivedPurchases.add(key)
           note(
             l,
             'this-device',
@@ -510,6 +517,7 @@ export function planSync(input: {
       } else {
         takeRemote.set(key, r)
         if (b) {
+          if (r.table === 'purchases') revivedPurchases.add(key)
           note(
             r,
             'cloud',
@@ -639,6 +647,66 @@ export function planSync(input: {
   merged.tasks = merged.tasks.filter(
     (t) => t.productId === null || have('products', t.productId),
   )
+  // Purchases and item status are separate records but one fact. An edit that
+  // beats an undo (possibly followed by recording again) would otherwise leave
+  // them contradicting each other, and every later sync would be refused.
+  const byProduct = new Map<string, Purchase[]>()
+  for (const p of merged.purchases) {
+    byProduct.set(p.productId, [...(byProduct.get(p.productId) ?? []), p])
+  }
+  const timeOf = (p: Purchase): string => {
+    const key = keyOf('purchases', p.id)
+    const mine = L.get(key)
+    const theirs = R.get(key)
+    // The server's time for anything the cloud holds as-is.
+    if (theirs && (takeRemote.has(key) || theirs.hash === mine?.hash)) {
+      return theirs.updatedAt
+    }
+    return changedAt(mine as Entry)
+  }
+  for (const [productId, found] of byProduct) {
+    const [kept, ...extra] = [...found].sort((a, b) =>
+      timeOf(b).localeCompare(timeOf(a)),
+    ) as [Purchase, ...Purchase[]]
+    const product = merged.products.find((p) => p.id === productId) as Product
+    for (const loser of extra) {
+      const key = keyOf('purchases', loser.id)
+      const e = entry('purchases', loser.id, loser)
+      const fromCloud = takeRemote.delete(key)
+      upserts.delete(key)
+      if (R.has(key)) deletes.push({ table: 'purchases', id: loser.id })
+      else forget.push(key)
+      merged.purchases = merged.purchases.filter((p) => p.id !== loser.id)
+      // Replaces any earlier "it was kept" note about this record.
+      const earlier = conflicts.findIndex((c) => c.key === key)
+      if (earlier >= 0) conflicts.splice(earlier, 1)
+      note(
+        e,
+        fromCloud ? 'this-device' : 'cloud',
+        `"${product.name}" had two different purchase records; the later one was kept.`,
+        loser,
+      )
+    }
+    const disputed =
+      extra.length > 0 || revivedPurchases.has(keyOf('purchases', kept.id))
+    if (disputed && product.status !== 'purchased') {
+      const key = keyOf('products', productId)
+      const fixed: Product = { ...product, status: 'purchased' }
+      const fromCloud = takeRemote.delete(key)
+      delete settled[key]
+      upserts.set(key, entry('products', productId, fixed))
+      merged.products = merged.products.map((p) =>
+        p.id === productId ? fixed : p,
+      )
+      note(
+        entry('products', productId, product),
+        fromCloud ? 'this-device' : 'cloud',
+        `A purchase of "${product.name}" was undone in one place and changed in another, so the item stays purchased.`,
+        product,
+      )
+    }
+  }
+
   // A check pointing at a price that is no longer there goes with it.
   const obsIds = new Set(merged.observations.map((o) => o.id))
   merged.priceChecks = merged.priceChecks.filter(

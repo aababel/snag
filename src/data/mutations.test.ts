@@ -19,6 +19,7 @@ import {
   setProductStatus,
   setTaskDone,
   undoPurchase,
+  editPurchase,
   updateList,
   updateProduct,
   type Deps,
@@ -496,5 +497,62 @@ describe('setImageIfEmpty', () => {
     expect(
       fails(data, setImageIfEmpty(id, 'http://cdn.example.com/a.jpg', link)),
     ).toBeTruthy()
+  })
+})
+
+describe('editing a recorded purchase', () => {
+  const HOODIE = SEED_PRODUCT_IDS.hoodie
+  const HOODIE_PURCHASE = 'purchase_seed-aritzia-cozy-sweatfleece-hoodie'
+  const input = {
+    purchasedOn: '2026-11-18',
+    paidCents: 4800,
+    taxCents: 420,
+    shippingCents: 0,
+    returnDeadline: '2026-12-18',
+    retailer: 'Aritzia Online',
+    note: 'Gift receipt',
+  }
+
+  it('replaces what was entered and keeps the identity of the record', () => {
+    const before = seed()
+    const original = before.purchases.find((p) => p.id === HOODIE_PURCHASE)!
+    const after = run(before, editPurchase(HOODIE_PURCHASE, input)).data
+    expect(after.purchases).toHaveLength(before.purchases.length)
+    expect(after.purchases.find((p) => p.id === HOODIE_PURCHASE)).toEqual({
+      ...input,
+      id: HOODIE_PURCHASE,
+      productId: HOODIE,
+      recordedAt: original.recordedAt,
+    })
+    // The item itself is untouched: still purchased, nothing else rewritten.
+    expect(after.products).toEqual(before.products)
+    expect(after.observations).toEqual(before.observations)
+  })
+
+  it('clears optional fields that are left blank', () => {
+    const filled = run(seed(), editPurchase(HOODIE_PURCHASE, input)).data
+    const cleared = run(
+      filled,
+      editPurchase(HOODIE_PURCHASE, { purchasedOn: null, paidCents: 5000 }),
+    ).value
+    expect(cleared).toMatchObject({
+      purchasedOn: null,
+      paidCents: 5000,
+      taxCents: null,
+      shippingCents: null,
+      returnDeadline: null,
+    })
+    expect(cleared.retailer).toBeUndefined()
+    expect(cleared.note).toBeUndefined()
+  })
+
+  it('refuses invalid amounts and a purchase that is gone, changing nothing', () => {
+    expect(
+      fails(seed(), editPurchase(HOODIE_PURCHASE, { ...input, paidCents: -1 })),
+    ).toBeTruthy()
+    const undone = run(seed(), undoPurchase(HOODIE)).data
+    expect(fails(undone, editPurchase(HOODIE_PURCHASE, input))).toMatch(
+      /no longer/,
+    )
   })
 })

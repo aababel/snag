@@ -85,6 +85,29 @@ export function recordPurchase(
   })
 }
 
+/**
+ * Corrects what was entered for a purchase. The record keeps its id, product and
+ * first-recorded time; everything else is replaced, so a blank field clears.
+ */
+export function editPurchase(
+  purchase: Purchase,
+  input: PurchaseInput,
+): Result<Purchase, string> {
+  const parsed = purchaseSchema.safeParse({
+    id: purchase.id,
+    productId: purchase.productId,
+    purchasedOn: input.purchasedOn,
+    paidCents: input.paidCents,
+    taxCents: input.taxCents ?? null,
+    shippingCents: input.shippingCents ?? null,
+    returnDeadline: input.returnDeadline ?? null,
+    retailer: input.retailer,
+    note: input.note,
+    recordedAt: purchase.recordedAt,
+  })
+  return parsed.success ? ok(parsed.data) : err(describeZodError(parsed.error))
+}
+
 /** Reverses a purchase recorded by mistake: the product returns to wanted. */
 export function undoPurchase(
   product: Product,
