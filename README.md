@@ -4,7 +4,7 @@ _Know when to snag it._
 
 Snag is a mobile-first shopping intelligence and gift-planning web app. You keep shopping lists, record the prices you see, and Snag tells you whether to buy now, consider it, or wait. It also has a shopping calendar with a task checklist, purchase tracking (including tax and shipping), a budget, and JSON backup and restore.
 
-Everything is stored in your browser (localStorage). There is no backend, no account, and Snag never fetches live retailer prices: every price is one you entered. The first run starts with the owner's Christmas 2026 planning list (historical planning prices, not live prices).
+Data is stored in your browser (localStorage) first, so Snag works with no account and no setup. Two optional pieces sit on top: sign in with an email link to sync across devices through Supabase (a local-first engine that keeps offline edits; see [docs/SUPABASE_SETUP.md](docs/SUPABASE_SETUP.md)), and a "Check price" button that reads a single public product page you link to. Snag never runs background price tracking, so every price is either one you entered or one you asked it to check, and each is labelled with where it came from. The first run starts with the owner's Christmas 2026 planning list (historical planning prices, not live prices).
 
 Live at https://snag-ten-fawn.vercel.app/ (deployed on Vercel). Status: MVP, tagged `v0.1.0`. See [docs/PROJECT_STATUS.md](docs/PROJECT_STATUS.md) and [docs/ROADMAP.md](docs/ROADMAP.md). Scope is in [docs/PRODUCT_REQUIREMENTS.md](docs/PRODUCT_REQUIREMENTS.md).
 
@@ -17,6 +17,8 @@ Live at https://snag-ten-fawn.vercel.app/ (deployed on Vercel). Status: MVP, tag
 - **Calendar and tasks:** your own price checks and reminders, kept separate from promotions a retailer has confirmed (which require a source). Snag never guesses sale dates.
 - **Purchases and budget:** record what you paid with discount, tax, shipping, and a return deadline. The budget is optional and only what you set.
 - **Suggested targets:** a clearly labelled starting point for a buy target (reference price minus a percentage you set, default 20), with its reason; it never applies itself and is not a prediction of any sale.
+- **Check price and images:** Vercel functions (`/api/check-price`, `/api/link-preview`) read one public product page (JSON-LD, then Open Graph), obey robots.txt, block private addresses and never work around a 403, 429 or captcha. Failures are shown in plain words and the last good price stays, marked stale.
+- **Cross-device sync (optional):** Supabase email-link sign-in, owner-only row-level security, and a local-first sync engine. Not yet verified against a live project (see [docs/PROJECT_STATUS.md](docs/PROJECT_STATUS.md)).
 - **Backup:** export to JSON; import with validation and a confirmation step.
 - Light and dark themes (follows your device, with a manual override).
 
@@ -55,6 +57,8 @@ End-to-end tests start the dev server themselves. Locally they use the installed
 src/domain/      money, ids, dates, schemas, pricing, recommendations, budget, purchases, seed
 src/data/        pure mutations and the data provider (load, seed, validate, save)
 src/features/    dashboard, lists, products, calendar, purchases, settings
+src/sync/        optional Supabase sync (auth, engine, status UI)
+api/             Vercel functions (check-price, link-preview)
 src/shared/      storage layer, UI primitives, test helpers
 src/app/         entry point, shell, routing, theme tokens (index.css)
 e2e/             Playwright specs

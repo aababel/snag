@@ -43,7 +43,7 @@ React 19, strict TypeScript, Vite, Tailwind 4, react-router, zod, lucide-react, 
 - `/api/link-preview` is public and not rate limited; retailers may block it (see DECISIONS). It was not exercised against any real store.
 - Provisional decisions awaiting owner review: recommendation rules, budget/tax/shipping handling, data model, backup format, calendar rules.
 - Branch protection is not set up. TypeScript is pinned to 6.0.3 and jsdom to 29.1.1 (see DECISIONS.md).
-- Two tabs: changes no longer overwrite each other, but a write from another tab can still land between a commit's read and write (no compare-and-swap in localStorage). No cross-device sync.
+- Two tabs: changes no longer overwrite each other, but a write from another tab can still land between a commit's read and write (no compare-and-swap in localStorage). Cross-device sync is optional and still unverified against a real Supabase project.
 
 ## Open Questions
 
